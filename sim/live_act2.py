@@ -58,17 +58,19 @@ def main():
         ocd = subprocess.Popen(['openocd', '-f', os.path.join(ROOT, 'sim', 'openocd-fermata.cfg'), '-l', ocd_log],
                                stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT, cwd=ROOT)
         wait_for(ocd_log, 'Listening on port 3336', 900, ocd)
-        wait_for(vm_log, 'TEMP', 1200, vm)
-        while open(vm_log).read().count('TEMP') < 2:
-            time.sleep(0.2)
         sym = symbols()
         o = OpenOcd()
         o.cmd('targets fermata.hart2')
-        o.cmd('halt')
-        o.cmd('reg tselect 0')
-        o.cmd(f'reg tdata2 {sym["lm75_register"]:#x}')
-        o.cmd(f'reg tdata1 {2 << 28 | 1 << 27 | 1 << 12 | 1 << 6 | 1 << 2:#x}')     # execute, M mode, enter debug
-        o.cmd('resume')
+        wait_for(vm_log, 'TEMP', 1200, vm)
+        while open(vm_log).read().count('TEMP') < 2:
+            time.sleep(0.05)
+        # Arm the breakpoint between two reads (the VM waits 1 s after each):
+        # while its hart is stopped the sensor acknowledges no address, and a
+        # read then fails with ENXIO, as with a real sensor that is off.
+        t = time.time()
+        o.cmd(f'poll off; halt; reg tselect 0; reg tdata2 {sym["lm75_register"]:#x}; '
+              f'reg tdata1 {2 << 28 | 1 << 27 | 1 << 12 | 1 << 6 | 1 << 2:#x}; resume; poll on')   # execute, M mode, enter debug
+        r['arm_wall_s'] = round(time.time() - t, 2)
         t = time.time()
         while o.cmd('fermata.hart2 curstate').strip() != 'halted' and time.time() - t < 120:
             time.sleep(0.05)

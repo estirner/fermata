@@ -64,7 +64,8 @@ toggles, NAK handling, CRCs, ARP and ICMP framing, i2c-tiny-usb's request
 sequence) holds while a hart is stopped. The limit is speed: the simulation
 runs about five times slower than silicon, so usbcore's 5 s and
 i2c-tiny-usb's 2 s limits are tighter here than on the chip; act 2's edit
-fits (1.39 s) with a scripted debugger.
+fits (1.5 s, five runs of five) with a scripted debugger. Every session here,
+and the demo board's bridge, last ran on 2026-12-23 on the final RTL.
 
 ## 3. Protocol decoders as judges: the gallery
 
@@ -366,5 +367,6 @@ start and stops if any of the chip's inputs floats when reset ends.
 | the debug port's clock had no timing constraint, so the layout gave it 1.26 ns of skew and 0.01 ns of hold margin | a review of the final layout's clock report |
 | the test bench left the Ethernet input floating while reset ended; the RTL hid it | act 1 on the final netlist, then a flop-by-flop comparison with the RTL |
 | `sim/run.py` returned success when a test had failed (the scripts that call it read the result line, so none was fooled) | reading the log of that act 1 run |
+| the live Linux sessions had not been run since November, before the lane changed | the last review; they pass, after two races in their scripts were fixed (an old log read as new; the breakpoint armed while Linux was reading the sensor) |
 | (none found) the instruction set against Sail's expected values | the architecture tests, 64 of 64 |
 | routing signals on Metal1 gave a clean router report but 8,442 KLayout DRC errors and 3,417 LVS net differences | KLayout DRC and LVS in the full hardening run |

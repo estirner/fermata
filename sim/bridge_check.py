@@ -64,13 +64,16 @@ def main():
     os.makedirs(LOGS, exist_ok=True)
     sim_log, ocd_log, cfg = (os.path.join(LOGS, n) for n in ('bridge_sim.log', 'bridge_openocd.log',
                                                              'bridge_openocd.cfg'))
+    for f in (sim_log, ocd_log):                # an old log would satisfy wait_for at once
+        if os.path.exists(f):
+            os.remove(f)
     open(cfg, 'w').write(open(os.path.join(ROOT, 'sim', 'openocd-fermata.cfg')).read()
                          .replace(str(SIM_PORT), str(BRIDGE_PORT)))
     env = dict(os.environ, SPIKE_LIVE='1', SPIKE_JTAG_ONLY='1', SPIKE_LOAD='1', LIVE_IDLE_S='60')
     sim = subprocess.Popen(['systemd-run', '--user', '--scope', '-p', 'CPUQuota=100%', '-q', sys.executable,
                             os.path.join(ROOT, 'sim', 'run.py'), 'spike', '--testcase', 'live'],
                            stdout=open(sim_log, 'w'), stderr=subprocess.STDOUT, env=env, cwd=ROOT)
-    ok = False
+    ok, ocd = False, None
     try:
         wait_for(sim_log, 'READY:', 900, sim)
         threading.Thread(target=bridge, daemon=True).start()
@@ -107,6 +110,8 @@ def main():
         o.close()
         ocd.wait(30)
     finally:
+        if ocd is not None and ocd.poll() is None:      # it would hold the ports against the next run
+            ocd.terminate()
         try:
             sim.wait(120)
         except subprocess.TimeoutExpired:

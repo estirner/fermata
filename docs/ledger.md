@@ -365,4 +365,15 @@ Mistakes made during the review, and what caught them:
   seconds; that comparison should have come first. The first explanation
   written here was wrong as well (it read the reason off the source; the
   recording showed another), and no test had ever held that pin at 1 while
-  reset ended: `rx_pin_at_reset` does now.
+  reset ended: `rx_pin_at_reset` does now. Its first run on the
+  netlist failed too, by its own mistake: it started only hart 1, whose
+  start-up waits for hart 0, and on the RTL an earlier test had hidden that;
+- the live Linux sessions, which the README leads with, had last run in
+  November, before the lane changed. They were rerun on 2026-12-23 and all
+  pass. Two scripts failed first through races of their own: one took an old
+  log for the new one, and one armed its breakpoint while Linux was reading
+  the sensor, which answers nobody while its hart is stopped.
+
+The blind suite keeps lane spec 1.6 (`blind/specs/lane.md`): 1.7 adds one
+sentence, that RXLEN may change inside a chip select, and `target_reword`
+checks it, a test by the design agent and not the blind one.

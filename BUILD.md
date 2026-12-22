@@ -70,7 +70,7 @@ The short test that Tiny Tapeout's workflow runs is `test/` (`test/README.md`).
 | `gallery2` | `fw/gallery2`: DALI, DMX512, IR NEC, 1-Wire (a device model in `tb_chip.v`), judged as `gallery` |
 | `gallery3` | `fw/gallery3`: the chip as a SPI flash under the real `flashrom` (`harness/serprog_server.py`, `sim/spi_player.v`), with a halt on the erase command; a 15 MHz SPI master and I2S on lane 1 |
 | `gallery` | `fw/gallery`: UART, SPI, CAN 2.0A and WS2812, one per hart; the wire log (`sim/gallery/wire.log`, tb_chip's `+WIRELOG`) goes to sigrok's decoders (`sim/gallery_judge.py`, which reruns on a saved log); a polite and a forced halt mid-CAN-frame, a polite halt mid-SPI-transaction |
-| `haltmap` | act 3: one interrupt IN with the halt request at each bit offset (`HALTMAP_RUNS`, `HALTMAP_STEP`); writes `sim/haltmap.json` |
+| `haltmap` | act 3: one interrupt IN with the halt request at each bit offset (`HALTMAP_RUNS`, 181 for the published map; `HALTMAP_STEP`); writes `sim/haltmap.json` |
 | `figure` | records the session drawn in `docs/pause.svg`: USB polls and pings through a halt in the middle of a packet; `docs/figures.py` draws it |
 | `spike_gl` | the same tests on the hardened netlist (`FERMATA_NETLIST`, default `gds/tt_um_estirner_fermata.v`) in Icarus with IHP's cell models and zero delays; harts boot halted, so it runs `debug_resume` (JTAG resumes all four, halts hart 2 alone, reads its `sp` and `a0`) and `dmi_transport`, about a minute; `SPIKE_LOAD=1` runs `debug_load` instead. `debug_resume` writes `sim/debug_snapshot_{gl,rtl}.json`; the two files must be equal |
 
