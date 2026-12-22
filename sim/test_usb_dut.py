@@ -27,8 +27,9 @@ async def watch_contention(dut):
         raise AssertionError(f'host and device drove the bus together at {get_sim_time("ns"):.0f} ns')
 
 
-async def start(dut, own_clock=False):
-    """Clock (unless the testbench runs its own), reset, and a host model."""
+async def start(dut, own_clock=False, eth_rx=0):
+    """Clock (unless the testbench runs its own), reset, and a host model.
+    eth_rx is the Ethernet input's level through reset."""
     if not own_clock:
         period_ps = 2 * round(1e12 / CLK_HZ / 2)
         Clock(dut.clk, period_ps, unit='ps').start()
@@ -36,6 +37,8 @@ async def start(dut, own_clock=False):
         dut.ui_hi.value = 0
     if hasattr(dut, 'od_ext'):          # tb_chip's own pulls on the open-drain pins: none (Icarus leaves it Z)
         dut.od_ext.value = 0
+    if hasattr(dut, 'eth_rx'):
+        dut.eth_rx.value = eth_rx
     cocotb.start_soon(watch_contention(dut))
     # A real falling edge: flops clocked by an idle TCK see no clock during
     # reset, and a reset that starts at 0 gives Verilator no negedge.
@@ -44,6 +47,14 @@ async def start(dut, own_clock=False):
     dut.rst_n.value = 0
     host = UsbHost(dut)
     await Timer(1, unit='us')
+    # A floating input is unknown (x) in simulation. The RTL may shrug it off
+    # where the netlist's gates carry it into a counter that then never
+    # becomes known; on a chip the pin is 0 or 1. (Verilator has no x and
+    # does not show these nets.)
+    for name in ('ui_pads', 'uio_in'):
+        pads = getattr(dut, name, None)
+        if pads is not None and not pads.value.is_resolvable:
+            raise AssertionError(f'chip input {name} floats at the end of reset: {pads.value}')
     dut.rst_n.value = 1
     await Timer(1, unit='us')
     return host

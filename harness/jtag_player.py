@@ -13,8 +13,11 @@ N = 2048
 class Player:
     def __init__(self, dut):
         self.dut = dut
-        self.go = 0
-        dut.jp_go.value = 0
+        # a batch starts on a change of jp_go, so carry on from where an earlier
+        # test in the same simulation left it
+        v = dut.jp_go.value
+        self.go = int(v) if v.is_resolvable else 0
+        dut.jp_go.value = self.go
         dut.jp_ncmds.value = 0
         dut.jp_cmds.value = 0
 

@@ -125,6 +125,44 @@ async def act1(dut):
     log.info('Ethernet hart halted: ping 3 dropped, USB report delivered; resumed, ping 4 answered')
 
 
+@cocotb.test()
+@cocotb.parametrize(line=['low', 'high', 'toggling', 'rests_high'])
+async def rx_pin_at_reset(dut, line):
+    """Whatever the Ethernet input does while reset ends, the port answers.
+    act1 holds it low; here it is high, or a 5 MHz square wave until 20 us
+    after reset, or high whenever there is no frame, as a comparator with
+    hysteresis leaves it after TP_IDL."""
+    rest = int(line == 'rests_high')
+
+    async def toggle():
+        while True:
+            dut.eth_rx.value = 0
+            await Timer(100, unit='ns')
+            dut.eth_rx.value = 1
+            await Timer(100, unit='ns')
+    noise = cocotb.start_soon(toggle()) if line == 'toggling' else None
+    await start(dut, own_clock=True, eth_rx=int(line != 'low'))
+    await Timer(20, unit='us')
+    if noise:
+        noise.cancel()
+    dut.eth_rx.value = rest
+    from dm_driver import DebugModule
+    dm = DebugModule(dut)
+    await dm.start()
+    for h in range(4):                      # all: hart 1's start-up waits for hart 0 to clear .bss
+        if await dm.halted(h):
+            await dm.resume(h)
+    await Timer(100, unit='us')
+    for k in range(3):
+        cap = cocotb.start_soon(next_frame(dut))
+        await Timer(2, unit='us')
+        await inject(dut, E.arp_request())
+        dut.eth_rx.value = rest
+        f = await cap
+        assert fcs_ok(f) and f[20:22] == b'\x00\x02' and f[22:28] == E.DUT_MAC, (line, k, f and f.hex())
+    dut._log.info(f'{line}: 3 ARP requests answered')
+
+
 @cocotb.test(skip=os.environ.get('ETH_LIVE') != '1')
 async def eth_live(dut):
     """The chip's 10BASE-T port against the Linux network stack through a TAP

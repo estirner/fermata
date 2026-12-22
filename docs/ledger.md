@@ -356,4 +356,13 @@ Mistakes made during the review, and what caught them:
   not true (that FIFO has 8 entries): the proof itself refused it;
 - the first broken lane for `formal/iso` was reported as "missed", because
   the bounded search was shorter than a received word: read by hand, and the
-  script now says which of the two ways a fault was refused.
+  script now says which of the two ways a fault was refused;
+- the test bench released reset with the Ethernet input floating. November's
+  netlist passed act 1 that way; the final one kept an unknown bit and failed.
+  Two guesses came first, a race between clock branches and an unknown SRAM
+  word, and a run with a delay on every flip-flop ruled the first one out.
+  Comparing the flip-flops of both designs clock by clock named the bit in 20
+  seconds; that comparison should have come first. The first explanation
+  written here was wrong as well (it read the reason off the source; the
+  recording showed another), and no test had ever held that pin at 1 while
+  reset ended: `rx_pin_at_reset` does now.

@@ -295,22 +295,42 @@ over JTAG):
 |---|---|
 | `spike_gl`: the JTAG transport (IDCODE, DTMCS, DMI) and debug resume | pass |
 | `spike_gl` with `SPIKE_LOAD=1`: empty SRAMs, the firmware loaded through the program buffer (36 words in 1.18 ms of chip time), then all four harts count | pass |
-| the safepoint tests: a polite halt held off by lane 1 until its gap, a safe step, a forced halt while streaming (MSAFE.FORCED), firmware mode halting at `pe.safe`, an execute trigger and a `tmexttrigger` wire breakpoint | pass (98 min wall) |
-| act 1: USB HID enumeration and reports over the host model, ARP and ping over 10BASE-T; the USB hart halted (the lane NAKs, ping still answered) and the Ethernet hart halted (its ping dropped, USB still delivered, ping answered after resume) | pass (60 min wall) |
-| act 2: i2c-tiny-usb enumeration and requests over the USB host model, the I2C master and the LM75 on the chip's own pins (25.5 degrees), a breakpoint that holds SCL low, the edited 42.0 degrees read back | pass (77 min wall) |
-| the gallery: sigrok decodes UART, SPI (34 JEDEC reads), CAN (21 frames, the one cut by the forced halt the only bad one) and WS2812 (39 frames) from the netlist's pads; the polite, forced and SPI halts behave as on the RTL through JTAG | pass (the halt-timing judge reads signals the flat netlist does not have, so it runs on the RTL only) |
+| the safepoint tests: a polite halt held off by lane 1 until its gap, a safe step, a forced halt while streaming (MSAFE.FORCED), firmware mode halting at `pe.safe`, an execute trigger and a `tmexttrigger` wire breakpoint | pass (101 min wall) |
+| act 1: USB HID enumeration and reports over the host model, ARP and ping over 10BASE-T; the USB hart halted (the lane NAKs, ping still answered) and the Ethernet hart halted (its ping dropped, USB still delivered, ping answered after resume) | pass (68 min wall) |
+| act 1's Ethernet port with its input low, high, toggling, or high whenever there is no frame while reset ends | pass (15 min wall) |
+| act 2: i2c-tiny-usb enumeration and requests over the USB host model, the I2C master and the LM75 on the chip's own pins (25.5 degrees), a breakpoint that holds SCL low, the edited 42.0 degrees read back | pass (109 min wall, four runs at once) |
+| the gallery: sigrok decodes UART, SPI (34 JEDEC reads), CAN (21 frames, the one cut by the forced halt the only bad one) and WS2812 (39 frames) from the netlist's pads; the polite, forced and SPI halts behave as on the RTL through JTAG | pass (50 min wall; the halt-timing judge reads signals the flat netlist does not have, so it runs on the RTL only) |
 
-Three harness problems showed only here, none in the chip: Icarus starts the
-SRAM models at X, so a register the firmware never wrote scanned out as X
-(the JTAG player now counts an unknown bit as 0); an undriven testbench
-input is Z in Icarus and 0 in Verilator; and the wire log saw the JTAG pins
-undriven at time 0.
+Four harness problems showed only here, none in the chip. Icarus starts the
+SRAM models at X (unknown), so a register the firmware never wrote scanned out
+as X (the JTAG player now counts an unknown bit as 0). An undriven testbench
+input is Z (floating) in Icarus and 0 in Verilator. The wire log saw the JTAG
+pins undriven at time 0. And on the final netlist act 1 failed at first: USB
+enumerated, but the Ethernet hart never answered. With the same test and
+simulator the RTL passed, so the flip-flops of both were recorded and compared
+clock by clock (2,774 of the 4,124; Icarus does not record register arrays).
+The first difference was one unknown bit in lane 1's receive phase counter,
+five clocks after the test released reset with the Ethernet input still
+floating. An edge on that input was then unknown, and with it the choice
+"restart the counter or let it run". The RTL's `?:` still gives a known
+result, because at that moment both choices are 0; the mapped gates give
+unknown. From there it spread to the counter of quiet bit times, which decides
+whether the next edge may restart the phase, so it never cleared. A real pin
+is 0 or 1, and then the two designs are equal (section 5b).
+
+Nothing had tested that pin at 1 while reset ends, so `rx_pin_at_reset` now
+does: low, high, a 5 MHz square wave until 20 us after reset, and high whenever
+there is no frame. The port answers three ARP requests out of three each time,
+on the RTL and on the netlist. The chip bench now drives the pin from the
+start and stops if any of the chip's inputs floats when reset ends.
 
 ## 8. What is not verified (yet)
 
-- Gate level: the second gallery (80 ms of chip time, several hours in
-  Icarus) and the live sessions were not run on the netlist; timing is
-  covered by static analysis, not by delay-annotated simulation.
+- Gate level: the second and third galleries (83 and 201 ms of chip time,
+  about 9 and 20 hours in Icarus) and the live sessions were not run on the
+  netlist; for what they use, the proof that the netlist is the RTL (section
+  5b) stands alone. Timing is covered by static analysis, not by
+  delay-annotated simulation.
 - The layout's remaining warnings: at the slow corner 7 SRAM inputs see
   slower edges, and three SRAM outputs more wire, than the SRAMs' timing tables
   cover (`docs/layout.md`).
@@ -344,5 +364,7 @@ undriven at time 0.
 | the repair of that bug still asked twice when the firmware changed the word length after the command | rewriting the line to get a netlist that routes, then `target_reword` |
 | the I2S word select changed one bit late, so every word was shifted | sigrok's i2s decoder |
 | the debug port's clock had no timing constraint, so the layout gave it 1.26 ns of skew and 0.01 ns of hold margin | a review of the final layout's clock report |
+| the test bench left the Ethernet input floating while reset ended; the RTL hid it | act 1 on the final netlist, then a flop-by-flop comparison with the RTL |
+| `sim/run.py` returned success when a test had failed (the scripts that call it read the result line, so none was fooled) | reading the log of that act 1 run |
 | (none found) the instruction set against Sail's expected values | the architecture tests, 64 of 64 |
 | routing signals on Metal1 gave a clean router report but 8,442 KLayout DRC errors and 3,417 LVS net differences | KLayout DRC and LVS in the full hardening run |

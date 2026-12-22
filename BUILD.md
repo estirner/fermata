@@ -104,7 +104,7 @@ prints a probe's global-routing overflow and the guide boxes inside macros.
 `harden/paths.sh STEP_DIR [COUNT [CORNER [max|min]]]` lists the worst setup or
 hold paths of any step's database.
 Gate level: `sim/run.py <target> --gl` uses `FERMATA_NETLIST` (default
-`gds/tt_um_estirner_fermata.v`); Icarus is slow (act 2 takes about 77 minutes).
+`gds/tt_um_estirner_fermata.v`); Icarus is slow (act 2 takes 80 to 110 minutes).
 Proofs (OSS CAD Suite, found on the `PATH` or in `~/.local/share/fermata`).
 The first seven also run on GitHub (`.github/workflows/formal.yaml`):
 

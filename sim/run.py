@@ -12,7 +12,7 @@ import subprocess
 import sys
 import urllib.request
 
-from cocotb_tools.runner import Verilator, VerilatorControlFile, get_runner
+from cocotb_tools.runner import Verilator, VerilatorControlFile, get_results, get_runner
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIM = os.path.join(ROOT, 'sim')
@@ -132,7 +132,8 @@ def main():
                 params['BOOT_HALTED'] = 15              # as the chip is built; the netlist has no parameter
             plusargs = [f'+{n}={os.path.join(fw, n)}.hex' for n in ('imem_even', 'imem_odd', 'dmem')]
     if a.which in ('gallery', 'gallery2', 'gallery3') and not os.environ.get('WIRELOG'):
-        os.environ['WIRELOG'] = os.path.join(SIM, a.which, 'wire.log')
+        # the netlist's outputs apart: sim/gallery*/ holds the RTL's, committed
+        os.environ['WIRELOG'] = os.path.join(SIM, *(['logs', 'gl'] if a.gl else []), a.which, 'wire.log')
         os.makedirs(os.path.dirname(os.environ['WIRELOG']), exist_ok=True)
     if os.environ.get('WIRELOG'):                       # tb_chip's pad log, for sim/wirelog.py and sigrok
         os.environ['WIRELOG'] = os.path.abspath(os.environ['WIRELOG'])
@@ -163,8 +164,11 @@ def main():
     sys.path[:0] = [HARNESS, SIM]
     os.environ['PYTHONPATH'] = os.pathsep.join([HARNESS, SIM, os.environ.get('PYTHONPATH', '')])
     os.environ['CLK_HZ'] = str(a.clk)
-    runner.test(hdl_toplevel=t['top'], test_module=t['module'], test_dir=SIM, build_dir=build_dir,
-                testcase=a.testcase, waves=a.dump, plusargs=plusargs)
+    results = runner.test(hdl_toplevel=t['top'], test_module=t['module'], test_dir=SIM, build_dir=build_dir,
+                          testcase=a.testcase, waves=a.dump, plusargs=plusargs)
+    tests, failed = get_results(results)        # the runner itself returns normally when a test fails
+    if failed or not tests:
+        raise SystemExit(f'{a.which}: {failed} of {tests} tests failed')
 
 
 if __name__ == '__main__':

@@ -1,9 +1,5 @@
 # Fermata: a protocol chip you can pause
 
-> 22 December 2026: this is the final layout. Four long gate-level simulations
-> of it (the safepoint tests, acts 1 and 2, the gallery) are still running; what
-> `docs/verification.md` section 7 says about them was true of the layout before.
-
 Fermata is a programmable I/O processor for Tiny Tapeout's IHP shuttle (8x4
 tiles), an entry to Jane Street's protocol emulator ASIC competition. Its
 protocols are firmware: four RISC-V hardware threads (harts) and two

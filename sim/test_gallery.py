@@ -23,7 +23,6 @@ from test_usb_dut import start
 UART_BIT_NS = 1e9 / 115200
 CAN_BIT_NS = 2000.0
 LOG = os.environ.get('WIRELOG', '')
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gallery')
 MSAFE = 0x7c0
 
 
