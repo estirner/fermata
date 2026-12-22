@@ -1,6 +1,6 @@
 # Block spec: `fermata_lane`, a programmable serial lane
 
-Version 1.5, 2026-12-22 (1.5 adds what a real line and a clock line need: SE0LEN and the pair's held level, AVG, DUPLEX, CLKIN, CLKPOL, CLKOUT, ENDMODE 3 and `rx_sel`; every one of them is off when its field is 0, and the lane is then the 1.4 lane, proven in `formal/lane15`; 1.1 adds TXGO bit 19, flush; 1.4 adds the parameter FULL, lane 1 without the reply engine, for area; 1.3 counts a scheduled start against `at_safe`, found by proof 2; 1.2 states the transmit timing, when an entry leaves the TX FIFO, and that bits outside a register's fields read 0, after the blind suite's first run against the RTL). Fermata has two lanes. Lane 0 serves low-speed USB and
+Version 1.6, 2026-12-22 (1.6 fixes five points the blind suite's round on 1.5 found open: what AVG truncates, when a pushed entry shows, when a reply starts, a Manchester pair with equal halves inside a unit, and what one clock behind means for `at_safe`; 1.5 adds what a real line and a clock line need: SE0LEN and the pair's held level, AVG, DUPLEX, CLKIN, CLKPOL, CLKOUT, ENDMODE 3 and `rx_sel`; every one of them is off when its field is 0, and the lane is then the 1.4 lane, proven in `formal/lane15`; 1.1 adds TXGO bit 19, flush; 1.4 adds the parameter FULL, lane 1 without the reply engine, for area; 1.3 counts a scheduled start against `at_safe`, found by proof 2; 1.2 states the transmit timing, when an entry leaves the TX FIFO, and that bits outside a register's fields read 0, after the blind suite's first run against the RTL). Fermata has two lanes. Lane 0 serves low-speed USB and
 lane 1 10BASE-T in half duplex, but nothing in a lane is specific to either:
 firmware chooses the line code, rate, start pattern, end rule, CRCs and the
 automatic replies, so the same block can carry protocols the chip was not
@@ -76,9 +76,10 @@ and samples at its own ticks; an edge on `rx_a` restarts the RX accumulator at
 its whole error on. With AVG = 1 only the first edge after a pause (four or
 more ticks with no edge) restarts it, and only while hunting; every other edge
 inside the window moves it by a fraction of its error: the error is RSPH/16
-minus the phase the accumulator reaches in that clock, as a fraction of a
-symbol taken modulo 1 into [-1/2, 1/2) and truncated to 1/256, and the phase
-moves by 1/8 of it while hunting and 1/64 inside a unit. The edge's clock
+minus the phase the accumulator reaches in that clock, that phase cut down to a
+whole number of 1/256 symbols first; the difference is taken modulo 1 into
+[-1/2, 1/2), and the phase moves by 1/8 of it while hunting and 1/64 inside a
+unit. The edge's clock
 still samples if its phase overflows. A phase pulled below 0 just after a tick
 does not tick again until it passes 1.
 
@@ -111,7 +112,7 @@ its own clock pad back to `rx_b` and samples with the clock the peer saw.
 | 0 RAW | each tick, `tx_a` = word bit 2k, `tx_b` = bit 2k+1 (two bits per symbol) | not supported |
 | 1 NRZ | `tx_a` = bit; `tx_b` = the clock if CLKOUT, else ~bit if DIFFOUT, else IDLE_B | bit = `rx_a` at the tick |
 | 2 NRZI | a 0 toggles the level, a 1 keeps it (USB); the level starts at IDLE_A for each packet; `tx_a` = level, `tx_b` = ~level if DIFFOUT | bit = 1 if `rx_a` at this tick equals `rx_a` at the previous tick, else 0 |
-| 3 MAN | bit b: first half (`tx_a`, `tx_b`) = (~b, b), second half (b, ~b) | half-bit samples are paired; bit = the second sample; a pair with equal halves while hunting shifts the pairing by one half |
+| 3 MAN | bit b: first half (`tx_a`, `tx_b`) = (~b, b), second half (b, ~b) | half-bit samples are paired; bit = the second sample; a pair with equal halves gives no bit and shifts the pairing by one half: while hunting this finds the pairing, and after a frame it keeps the idle line from adding a bit |
 
 When not transmitting, (`tx_a`, `tx_b`) = (IDLE_A, IDLE_B) and `tx_oe` = 0,
 except while the pulse generator fires (section 8).
@@ -196,7 +197,8 @@ QUIET = 1 (section 6), or when the unit is the data unit of an ACCEPT
 (section 6). These are judged as each word is pushed, with the type taken
 from the bits received so far (bits not yet received count as 0); a full
 word is pushed when the next bit arrives or at the unit's end, so that the
-unit's last word carries `last`.
+unit's last word carries `last`. A pushed entry is in the FIFO two clocks
+later: `ev`, STAT and RXD show it from then on.
 Reading RXD returns the head entry with bit 31 set and pops it (the pop
 happens with the W read strobe, and only if the value read in X was an
 entry); reading an empty FIFO returns 0.
@@ -258,7 +260,10 @@ If they hold, TRIG pulses `trig` for one clock, and the action (PARK if
 `parked`, else RUN) runs:
 
 - **REPLY**: after DELAY clocks the lane sends a reply (if the transmitter is
-  busy then, the reply waits for it). Running, if a packet is
+  busy then, the reply waits for it). Exactly: asked at clock E (the end event,
+  whose `cycle` is TEND, or with ENDMODE 3 the clock after the first word's
+  last bit), the reply starts at E + DELAY + 1 at the earliest, and its first
+  symbol is on the line one clock after that. Running, if a packet is
   armed and `arm_ok`, the reply is the armed TX FIFO contents (the arm is used
   up); otherwise, and always when parked, it is the 16-bit word R[RSEL] as one
   16-bit TX word. A sent armed packet makes the lane *await* for WINDOW
@@ -317,7 +322,9 @@ section 1.1). A reply word (R0, R1) is sent the same way, with the tail.
 **At-safepoint.** `at_safe` = 1 when the lane is hunting (no unit in
 progress), not transmitting, owes no reply (no DELAY count running), has no
 start scheduled by a TXGO cycle (bit 16) or waiting for a peer's clock, and is not awaiting. An armed packet
-does not count: it waits for its IN, and is not sent while parked. It is a register, one clock behind those conditions.
+does not count: it waits for its IN, and is not sent while parked. It is a
+register, one clock behind those conditions: after a packet, for example, it
+rises one clock after `tx_oe` falls.
 
 The pulse generator gives way to a packet: a start during a pulse ends the
 pulse.

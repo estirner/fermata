@@ -18,6 +18,7 @@ jobs:
         uses: YosysHQ/setup-oss-cad-suite@v4
         with:
           version: '2026-10-26'
+          github-token: ${{ github.token }}   # seven jobs at once pass the anonymous rate limit
 
       # The cells' logic functions, from the process kit that the layout used
       - name: Fetch the Liberty file

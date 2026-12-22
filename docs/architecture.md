@@ -368,7 +368,7 @@ every halt judged by Linux, sigrok and OpenOCD, written by other people.
 ## 6. Layout
 
 The design is hardened in 8x4 tiles (1724.16 x 710.64 um) on sg13cmos5l with
-Tiny Tapeout's own tools. It meets 60 MHz at every corner, with 0.38 ns to
+Tiny Tapeout's own tools. It meets 60 MHz at every corner, with 0.79 ns to
 spare at the slowest (1.08 V, 125 C), and passes the design-rule check, the
 layout-against-circuit check and Tiny Tapeout's precheck. The five SRAM macros
 take 28 percent of the die and decide the floorplan. `docs/layout.md` has the

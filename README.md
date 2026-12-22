@@ -1,9 +1,8 @@
 # Fermata: a protocol chip you can pause
 
-> Work in progress, 22 December 2026. The blind test suite has just found a bug
-> in this snapshot's lane (with 8-bit words, a chip select's second byte asks
-> the action table again). It is fixed, and the layout is being redone; both
-> follow here.
+> 22 December 2026: this is the final layout. Four long gate-level simulations
+> of it (the safepoint tests, acts 1 and 2, the gallery) are still running; what
+> `docs/verification.md` section 7 says about them was true of the layout before.
 
 Fermata is a programmable I/O processor for Tiny Tapeout's IHP shuttle (8x4
 tiles), an entry to Jane Street's protocol emulator ASIC competition. Its
@@ -90,8 +89,9 @@ firmware through JTAG. On the demo board the RP2350 is the JTAG adapter
   against the spec. `docs/ledger.md` records each round, including who was
   wrong: the lane's first run found two RTL bugs, a timing the RTL then
   adopted, and two gaps in the spec; the pins' found a latency the RTL then
-  adopted, two ambiguous rules and three undefined codes. 35 of 35 checks
-  pass now.
+  adopted, two ambiguous rules and three undefined codes; December's lane
+  features had one more RTL bug, which `flashrom` and our own tests had both
+  missed. 46 of 46 checks pass now.
 - **The RISC-V architecture tests** (riscv-arch-test's ACT4, with Sail's
   expected values): 64 of 64 (38 RV32E base, 26 Zca) pass on the RTL
   (`sim/arch_run.py`).
@@ -99,7 +99,7 @@ firmware through JTAG. On the demo board the RP2350 is the JTAG adapter
   jitter, clock offset and end of packet that USB 2.0 allows, all at once;
   10BASE-T receives every frame up to 12 ns of edge jitter (the standard's
   limit is 13.5 ns, where 18 of 20 arrive). `sim/run.py phy`.
-- **The netlist is the RTL**: all 4,126 flip-flops, SRAM pins and outputs of
+- **The netlist is the RTL**: all 4,124 flip-flops, SRAM pins and outputs of
   the laid-out netlist are proven equal to the Verilog in 20 seconds
   (`formal/gate`), and copies with one gate changed are refused.
 - **One stops, the others do not**: proven for all time (`formal/iso`).
@@ -124,9 +124,11 @@ result, its limits, and which check caught each mistake.
 
 ## Status and limits (December 2026)
 
+![The finished die: five SRAMs on the edges, lane 1 on the left, lane 0 in the middle, the core on the right, pins, debug logic and clock tree in the upper corners.](docs/die.png)
+
 - The full design is laid out in 8x4 tiles with Tiny Tapeout's own tools; the
   files are in `gds/`. Design rules, layout against circuit and Tiny Tapeout's
-  precheck are clean, and 60 MHz is met at every corner (0.38 ns to spare at
+  precheck are clean, and 60 MHz is met at every corner (0.79 ns to spare at
   the slowest). `docs/layout.md` has the numbers, the warnings left and the
   floorplans that failed first.
 - Nothing here has met silicon. The demo board's JTAG bridge is checked only

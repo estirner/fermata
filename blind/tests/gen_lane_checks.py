@@ -307,9 +307,10 @@ def sc_lane_tx(outdir):
              tx_slots(raw, 2, 6, False, 0, 1, 1, 0x20, 3)[1],
              decode="usb_frame",
              data_slots=len(tx_slots(raw, 2, 6, False, 0, 1, 1, 0x20, 3)[0]))
-    # during the packet: busy, hunting, not at_safe
+    # during the packet: busy, hunting, not at_safe (at_safe is a
+    # register one clock behind, so it falls one clock after the start)
     s.r(start + 40, 0x1B, 0x00000C00)
-    s.level("at_safe", start, start + 900, 0)
+    s.level("at_safe", start + 1, start + 900, 0)
     end1 = start + (len(tx_slots(raw, 2, 6, False, 0, 1, 1, 0x20, 3)[1]) *
                     USB_BIT)
     s.level("at_safe", end1 + 6, end1 + 60, 1)
@@ -390,12 +391,12 @@ def sc_lane_usb_in(outdir):
     # 1. a good IN token to our endpoint: NAK after DELAY
     t0 = 1000
     t_after, t_se0, _ = usb_host(s, t0, tok)
-    s.packet(t0 + 1285 + 200 - 4, t0 + 1285 + 200 + 4, USB_BIT,
+    s.packet(t0 + 1284 + 202, t0 + 1284 + 202, USB_BIT,
              usb_reply(0x5A80), decode="usb_pid", pid=0xA)
-    s.reply_after_tend(0, 200, 4)
+    s.reply_after_tend(0, 202, 0)
     # USB allows 2 to 6.5 bit times between the two packets
     eop_end = t0 + 32 * USB_BIT + 2 * USB_BIT
-    s.level("tx", eop_end + 80, t0 + 1285 + 200 - 8, 0)
+    s.level("tx", eop_end + 80, t0 + 1284 + 201, 0)
     s.level("at_safe", t0 + 400, t0 + 1200, 0)    # a unit is running
     s.level("at_safe", t0 - 100, t0 + 200, 1)
     s.level("at_safe", t0 + 1300, t0 + 1400, 0)   # owes the reply
@@ -427,7 +428,7 @@ def sc_lane_usb_in(outdir):
     # 4. our address, another endpoint: still a NAK (the reply needs no arm)
     t3 = 10000
     usb_host(s, t3, usb_token(PID_IN, USB_ADDR, 3))
-    s.packet(t3 + 1285 + 200 - 4, t3 + 1285 + 200 + 4, USB_BIT,
+    s.packet(t3 + 1284 + 202, t3 + 1284 + 202, USB_BIT,
              usb_reply(0x5A80), decode="usb_pid", pid=0xA)
     s.end(t3 + 3000)
     return s.write(outdir)
@@ -459,13 +460,13 @@ def sc_lane_usb_armed(outdir):
     # an IN to another endpoint: NAK, arm survives
     t1 = 2000
     usb_host(s, t1, usb_token(PID_IN, USB_ADDR, 3))
-    s.packet(t1 + 1285 + 200 - 4, t1 + 1285 + 200 + 4, USB_BIT, nak, decode="usb_pid", pid=0xA)
+    s.packet(t1 + 1284 + 202, t1 + 1284 + 202, USB_BIT, nak, decode="usb_pid", pid=0xA)
     s.r(t1 + 1400, 0x19, 0x2)
 
     # an IN to our endpoint: the armed packet, then not armed
     t2 = 6000
     usb_host(s, t2, usb_token(PID_IN, USB_ADDR, USB_EP))
-    s.packet(t2 + 1285 + 200 - 4, t2 + 1285 + 200 + 4, USB_BIT,
+    s.packet(t2 + 1284 + 202, t2 + 1284 + 202, USB_BIT,
              syms_arm, decode="usb_pid", pid=0xA, data_slots=16)
     s.r(t2 + 3000, 0x19, 0x0)
     s.r(t2 + 3010, 0x18, 6)
@@ -473,7 +474,7 @@ def sc_lane_usb_armed(outdir):
     # a second IN: NAK again
     t3 = 10000
     usb_host(s, t3, usb_token(PID_IN, USB_ADDR, USB_EP))
-    s.packet(t3 + 1285 + 200 - 4, t3 + 1285 + 200 + 4, USB_BIT, nak, decode="usb_pid", pid=0xA)
+    s.packet(t3 + 1284 + 202, t3 + 1284 + 202, USB_BIT, nak, decode="usb_pid", pid=0xA)
     s.end(t3 + 3000)
     return s.write(outdir)
 
@@ -503,8 +504,8 @@ def sc_lane_usb_setup(outdir):
 
     # 1. a good SETUP + DATA0: ACK, mailbox, no RX entry
     t_d = pair(1000, data0)
-    s.packet(t_d + DEND + 200 - 4, t_d + DEND + 200 + 4, USB_BIT, ack, decode="usb_pid", pid=0x2)
-    s.reply_after_tend(0, 200, 4)
+    s.packet(t_d + DEND + 202, t_d + DEND + 202, USB_BIT, ack, decode="usb_pid", pid=0x2)
+    s.reply_after_tend(0, 202, 0)
     s.level("at_safe", 1000 + 1290, 1000 + 1500, 0)     # awaiting
     s.level("at_safe", t_d + 3600, t_d + DEND - 100, 0)  # in the data unit
     s.r(t_d + 4000, 0x1E, mbox0)
@@ -518,7 +519,7 @@ def sc_lane_usb_setup(outdir):
 
     # 2. a newer SETUP replaces an unread mailbox
     t_d2 = pair(8000, data0)
-    s.packet(t_d2 + DEND + 200 - 4, t_d2 + DEND + 200 + 4, USB_BIT, ack, decode="usb_pid", pid=0x2)
+    s.packet(t_d2 + DEND + 202, t_d2 + DEND + 202, USB_BIT, ack, decode="usb_pid", pid=0x2)
     s.r(t_d2 + 4000, 0x1E, mbox0)
     s.r(t_d2 + 4020, 0x1B, 0x00000700, 0x000047FF)
     s.w(t_d2 + 4100, 0x1F, 0x0)
@@ -576,8 +577,8 @@ def sc_lane_usb_out(outdir):
     usb_host(s, t0, out_tok)
     t_d = t0 + 1560
     usb_host(s, t_d, data1)
-    s.packet(t_d + L + 200 - 4, t_d + L + 200 + 4, USB_BIT, ack, decode="usb_pid", pid=0x2)
-    s.reply_after_tend(0, 200, 4)
+    s.packet(t_d + L + 202, t_d + L + 202, USB_BIT, ack, decode="usb_pid", pid=0x2)
+    s.reply_after_tend(0, 202, 0)
     s.level("at_safe", t0 + 1290, t0 + 1500, 0)
     s.level("ev", t_d + L + 30, t_d + L + 40, 0b0111)
     s.level("at_safe", t_d + L + 20, t_d + L + 150, 0)
@@ -599,7 +600,7 @@ def sc_lane_usb_out(outdir):
     usb_host(s, t1, out_tok)
     t_d2 = t1 + 1560
     usb_host(s, t_d2, data1)
-    s.packet(t_d2 + L + 200 - 4, t_d2 + L + 200 + 4, USB_BIT, ack, decode="usb_pid", pid=0x2)
+    s.packet(t_d2 + L + 202, t_d2 + L + 202, USB_BIT, ack, decode="usb_pid", pid=0x2)
     s.r(t_d2 + L + 60, 0x1B, 0x00000608)
 
     # 3. a third pair: every push meets a full FIFO, so OVERRUN and drops
@@ -607,7 +608,7 @@ def sc_lane_usb_out(outdir):
     usb_host(s, t2, out_tok)
     t_d3 = t2 + 1560
     usb_host(s, t_d3, data1)
-    s.packet(t_d3 + L + 200 - 4, t_d3 + L + 200 + 4, USB_BIT, ack, decode="usb_pid", pid=0x2)
+    s.packet(t_d3 + L + 202, t_d3 + L + 202, USB_BIT, ack, decode="usb_pid", pid=0x2)
     s.r(t_d3 + L + 60, 0x1B, 0x00000618)             # OVERRUN, still 8
     s.w(t_d3 + L + 80, 0x1B, 0x0010)                 # clear OVERRUN
     s.r(t_d3 + L + 90, 0x1B, 0x00000608)
@@ -649,7 +650,7 @@ def sc_lane_usb_parked(outdir):
     # IN: NAK, and the arm is untouched
     t1 = 1000
     usb_host(s, t1, usb_token(PID_IN, USB_ADDR, USB_EP))
-    s.packet(t1 + 1284 + 200 - 4, t1 + 1284 + 200 + 4, USB_BIT, nak, decode="usb_pid", pid=0xA)
+    s.packet(t1 + 1284 + 202, t1 + 1284 + 202, USB_BIT, nak, decode="usb_pid", pid=0xA)
     s.r(t1 + 2700, 0x19, 0x2)
 
     # OUT + DATA1: NAK after the data, and nothing enters the FIFO
@@ -657,7 +658,7 @@ def sc_lane_usb_parked(outdir):
     usb_host(s, t2, usb_token(PID_OUT, USB_ADDR, USB_EP))
     t_d = t2 + 1560
     usb_host(s, t_d, data1)
-    s.packet(t_d + L + 200 - 4, t_d + L + 200 + 4, USB_BIT, nak, decode="usb_pid", pid=0xA)
+    s.packet(t_d + L + 202, t_d + L + 202, USB_BIT, nak, decode="usb_pid", pid=0xA)
     s.r(t_d + L + 30, 0x1B, 0x00000600, 0x000047FF)
 
     # SETUP + DATA0: still accepted into the mailbox, with ACK
@@ -665,7 +666,7 @@ def sc_lane_usb_parked(outdir):
     usb_host(s, t3, usb_token(PID_SETUP, USB_ADDR, USB_EP))
     t_d3 = t3 + 1560
     usb_host(s, t_d3, data0)
-    s.packet(t_d3 + L + 200 - 4, t_d3 + L + 200 + 4, USB_BIT, ack, decode="usb_pid", pid=0x2)
+    s.packet(t_d3 + L + 202, t_d3 + L + 202, USB_BIT, ack, decode="usb_pid", pid=0x2)
     s.r(t_d3 + L + 30, 0x1E, 0xD3C2B1A0)
     s.r(t_d3 + L + 36, 0x1F, 0x1706F5E4)
     s.r(t_d3 + L + 50, 0x1B, 0x00000700, 0x000047FF)
@@ -675,7 +676,7 @@ def sc_lane_usb_parked(outdir):
     s.k(t4, 0)
     t5 = t4 + 200
     usb_host(s, t5, usb_token(PID_IN, USB_ADDR, USB_EP))
-    s.packet(t5 + 1284 + 200 - 4, t5 + 1284 + 200 + 4, USB_BIT, arm_syms,
+    s.packet(t5 + 1284 + 202, t5 + 1284 + 202, USB_BIT, arm_syms,
              decode="usb_pid", pid=0xA, data_slots=16)
     s.r(t5 + 1284 + 200 + len(arm_syms) * USB_BIT + 40, 0x19, 0x0)
     s.end(t5 + 1284 + 200 + len(arm_syms) * USB_BIT + 200)
@@ -707,7 +708,7 @@ def sc_lane_usb_reset(outdir):
     # the lane still answers after all this
     t3 = 2000
     usb_host(s, t3, usb_token(PID_IN, USB_ADDR, USB_EP))
-    s.packet(t3 + 1285 + 200 - 4, t3 + 1285 + 200 + 4, USB_BIT, nak, decode="usb_pid", pid=0xA)
+    s.packet(t3 + 1284 + 202, t3 + 1284 + 202, USB_BIT, nak, decode="usb_pid", pid=0xA)
     s.end(t3 + 2600)
     return s.write(outdir)
 
@@ -1308,8 +1309,8 @@ def sc_lane_duplex(outdir):
     t_pkend = t_tx + 3 + len(syms) * USB_BIT
     # the unit is still running through the transmission, and the lane
     # is not at a safepoint until both the unit and the packet are done
-    s.level("at_safe", t_tx, t_pkend - 1, 0)
-    s.level("at_safe", t_pkend, t_pkend + 200, 1)
+    s.level("at_safe", t_tx, t_pkend, 0)
+    s.level("at_safe", t_pkend + 1, t_pkend + 200, 1)
     t_end = t_pkend + 60
     # the degenerate CRC configs pass, and MATCH0/CARE0 0 match; 20
     # bits is not a multiple of 8, so err is set (ENDMODE 1, SE0LEN 0)
@@ -1512,8 +1513,11 @@ def sc_lane_spi_word(outdir):
     edges = ck.bytes(data)
     t_rise = ck.end()
     e8 = edges[7][0]
-    s.sample("ev", e8 + 3, 0b0010)         # the last bit's own clock
-    s.sample("ev", e8 + 4, 0b0011)         # one clock later: pushed
+    # the push happens one clock after the last bit; the entry shows
+    # in ev two clocks after that (1.6)
+    s.sample("ev", e8 + 3, 0b0010)
+    s.sample("ev", e8 + 4, 0b0010)
+    s.sample("ev", e8 + 5, 0b0011)
     # the entries: full words, no flags, last clear on every one, and
     # the whole-word unit ends with no entry of its own
     for i, byte in enumerate(data):
@@ -1648,21 +1652,34 @@ def sc_lane_spi_reply(outdir):
         return ck, e8, rets, t_rise
 
     def fire_stamp(ck, e8, delay=3):
-        """The reply's fire stamp: DELAY clocks after the action (one
-        clock after the first word's last bit, stamp e8 + 2), at the
-        first clock where the synchronised clock is at CLKPOL: the raw
-        value two clocks before."""
-        st = e8 + 2 + 1 + delay
+        """The reply's start stamp (1.6): asked at clock E (the action,
+        stamp e8 + 3), it starts at E + DELAY + 1 at the earliest, at
+        the first clock where the synchronised clock is at CLKPOL (the
+        raw value two clocks before); the first symbol is on the line
+        one clock after that."""
+        st = e8 + 2 + 1 + delay + 1
         while ck.bval(st - 2) != ck.clkpol:
             st += 1
         return st
 
     def expect_reply(ck, fire, bits, rets):
         """bit 0 at the fire stamp, bit k at the k-th return edge after
-        it (stamp r + 2, so the capture shows r + 3)."""
+        it (stamp r + 2, so the capture shows r + 3).  One sample sits
+        just after the next sampling edge, before the return: the
+        target must not have stepped yet (it steps on the return)."""
         s.sample("txa", fire + 1, bits[0])
         s.sample("tx", fire + 1, 1)
         nxt = [r for r in rets if r + 2 > fire]
+        # between a sampling edge and the return that follows it the
+        # target still holds the bit the last return gave it; a lane
+        # that stepped on the sampling edge instead would already be
+        # one bit further (each level lasts at least three clocks,
+        # so es + 4 is strictly inside)
+        es = [c for (c, v) in ck.bcmd
+              if v == 1 - ck.clkpol and c + 2 > fire]
+        for j in range(min(len(es), len(bits)) - 1):
+            if bits[j] != bits[j + 1]:
+                s.sample("txa", es[j] + 4, bits[j])
         for k in range(1, len(bits)):
             s.sample("txa", nxt[k - 1] + 3, bits[k])
         return nxt[len(bits) - 2]
@@ -1904,7 +1921,7 @@ def sc_lane_spi_modes(outdir):
             rbits = [(r0 >> (15 - k)) & 1 for k in range(16)]
         else:
             rbits = [(r0 >> k) & 1 for k in range(16)]
-        fire = e8 + 2 + 1 + 2
+        fire = e8 + 2 + 1 + 2 + 1     # 1.6: E + DELAY + 1
         while ck.bval(fire - 2) != ck.clkpol:
             fire += 1
         s.sample("txa", fire + 1, rbits[0])
@@ -2110,91 +2127,117 @@ def sc_lane_avg(outdir):
     ends.append(drive_frame(t))              # every edge jittered
     words = unit_words(frame, 15, False)
     assert len(words) == 8
+    # 1.6: a pair with equal halves gives no bit, so the idle line
+    # after the frame adds none: the unit is the 128 frame bits, and
+    # the eighth word, pushed at the QUIET end, is its last word and
+    # carries the flags
     for i, te in enumerate(ends):
-        for j, (wd, nb) in enumerate(words):
-            # every word is pushed as the next bit arrives, so no flags
-            # and last clear on all eight
+        for j in range(7):
+            wd, nb = words[j]
             v = entry_value(wd, nb, 0, 0, 0, 0, 0)
             s.r(te + 6 * j, 0x1A, 0x80000000 | v, 0x81FFFFFF)
-        # the QUIET end's partial word meets a full FIFO: OVERRUN
+        wd8, _ = words[7]
+        v8 = entry_value(wd8, 16, 1, 1, ca, 1, 0)
+        s.r(te + 6 * 7, 0x1A, 0x80000000 | v8, 0x81FFFFFF)
         s.r(te + 6 * 8, 0x1A, 0)
-        s.r(te + 6 * 9, 0x1B, 0x00000610, 0x00000610)
-        s.w(te + 6 * 9 + 4, 0x1B, 1 << 4)    # clear OVERRUN
-        # the unit: 128 frame bits and the one idle bit that pushed
-        # the eighth word, CRC-32 good, the degenerate CRC B good
-        s.r(te + 6 * 9 + 10, 0x1D,
-            (1 << 19) | (1 << 18) | (1 << 17) | (1 << 16) | 129,
+        s.r(te + 6 * 9, 0x1B, 0x00004600, 0x00006600)
+        # the unit: the 128 frame bits, CRC-32 good, the degenerate
+        # CRC B good
+        s.r(te + 6 * 10, 0x1D,
+            (1 << 19) | (1 << 18) | (1 << 17) | (1 << 16) | 128,
             0x001FFFFF)
 
-    # ---- part B: the exact phase arithmetic.  A slow line (one bit
-    # 2048 clocks) makes every move a whole number of clocks, so the
-    # received word pins the restart on the first edge after a pause,
-    # the 1/8 and 1/64 gains, the truncation toward zero, and a phase
-    # pulled below 0 just after a tick.  The drive is fixed; the
-    # reference (section 3's words) predicts the received bits.
+    # ---- part B: the exact phase arithmetic, made observable
+    # through the match and end stamps.  RSPH is 0, so a move pulls
+    # the phase away from the tick point and no later edge re-anchors
+    # a disagreeing lane onto the same tick.  The drive: a pause,
+    # then a wide blip -- the first edge after the pause, which
+    # restarts the phase under every reading -- and a second blip
+    # shortly after, whose move, 1/8 of its error, is where the
+    # readings disagree; then seven quiet periods, the pattern's 1
+    # and the unit's word bits at full periods.  A lane whose
+    # arithmetic differs puts its ticks elsewhere: the match happens
+    # at another clock (TSTART) and the sixteenth bit lands at
+    # another clock (TEND), both of which the check pins exactly
     tB = ends[-1] + 300 * ETH_HALF
     write_regs(s, tB, [
         (0x00, 1 | (1 << 10)),          # NRZ, ENDMODE 0, RXEN
         (0x01, AVG_RATE),
-        (0x02, 0x80 | (7 << 8) | (15 << 12) | (15 << 20) |
-           (15 << 24) | (1 << 28)),     # RSPH 15, window 0..15, AVG
+        (0x02, 0x80 | (7 << 8) | (15 << 20) |
+           (15 << 24) | (1 << 28)),     # RSPH 0, window 0..15, AVG
         (0x04, 0), (0x05, 0), (0x07, 0), (0x08, 0), (0x09, 0),
     ])
-    # the stream: a long idle (a pause of many ticks), then 8 zero
-    # bits and 16 word bits, a bit per 2048 clocks, edges only at the
-    # boundaries; the first received 1 completes the hunt pattern and
-    # the next 16 received bits are the unit's word
-    stream = [0] * 8 + bits_lsb(0x5AC3, 16) + [0] * 4
-    t_stream = tB + 4 + 6 * AVG_BIT     # the idle before it
+    t_idle = tB + 6                     # the reference starts here
+    t_blip = t_idle + 4 * AVG_BIT       # the pause before the blips
+    # the wide blip's rise is the first edge after the pause and so
+    # restarts the phase; the second blip is not the first and so
+    # moves it.  The pre-edge keeps the pattern's rise from being the
+    # first edge after a pause too: without it the phase would restart
+    # there and the match tick would land one period late, dropping
+    # the word's first bit
+    blips = [(t_blip, 1), (t_blip + 300, 0),
+             (t_blip + 900, 1), (t_blip + 1200, 0)]
+    t_bits = t_blip + 8 * AVG_BIT
+    blips += [(t_bits + 5 * AVG_BIT, 1),
+              (t_bits + 5 * AVG_BIT + 300, 0)]
+    stream = [0] * 7 + [1] + bits_lsb(0x5AC3, 16) + [0] * 2
+    edges = list(blips)
     a = 0
-    drive = []
     for k, b in enumerate(stream):
         if b != a:
-            drive.append((t_stream + k * AVG_BIT, b))
+            edges.append((t_bits + k * AVG_BIT, b))
             a = b
-    for (c, v) in drive:
+    for (c, v) in edges:
         s.x(c, v, 1)
 
     def level_at(c):
         v = 0
-        for (dc, dv) in drive:
+        for (dc, dv) in edges:
             if dc <= c:
                 v = dv
             else:
                 break
         return v
 
-    ref = AvgReceiver(AVG_RATE, 15, 0, 15)
-    curs = tB + 6
+    # the reference (section 3's words, 1.6's cut-down) predicts the
+    # match tick and the sixteenth bit's tick exactly
+    ref = AvgReceiver(AVG_RATE, 0, 0, 15)
+    curs = t_idle
     hist = []
     unit_bits = []
     matched = False
-    while curs < t_stream + len(stream) * AVG_BIT + 4 * AVG_BIT:
-        ticked, sampled = ref.step(level_at(curs - 2), matched)
+    tstart = None
+    tend = None
+    stop = t_bits + len(stream) * AVG_BIT + 4 * AVG_BIT
+    while curs < stop:
+        lvl = level_at(curs - 2)
+        ticked, sampled = ref.step(lvl, matched)
         if ticked:
             hist.append(sampled)
             if not matched and len(hist) >= 8 and \
                     hist[-8:] == [0] * 7 + [1]:
-                # the pattern completes: the unit starts, and the
-                # next received bits are its bits
                 matched = True
+                tstart = curs
             elif matched:
                 unit_bits.append(sampled)
+                if len(unit_bits) == 16:
+                    tend = curs + 1      # the end event's stamp
+                    break
         curs += 1
-    # the 16 unit bits the reference predicts
-    assert len(unit_bits) >= 16, "reference saw too few bits"
-    word = bits_to_int(unit_bits[:16])
-    # the degenerate CRC configs pass, and MATCH0/CARE0 0 match; the
-    # unit's type is its first four bits
+    assert matched and tend is not None, "the reference never matched"
+    word = bits_to_int(unit_bits)
     v = entry_value(word, 16, 1, 1, 1, 1, 0)
-    t_end = t_stream + len(stream) * AVG_BIT + 4 * AVG_BIT + 20
+    t_end = t_bits + len(stream) * AVG_BIT + 40
     s.r(t_end, 0x1A, 0x80000000 | v, 0x81FFFFFF)
     s.r(t_end + 6, 0x1A, 0)
     ty = bits_to_int(unit_bits[:4])
     s.r(t_end + 12, 0x1D,
         (1 << 19) | (1 << 18) | (1 << 17) | (1 << 16) | (ty << 12) | 16,
         0x001DFFFF)
-    s.level("at_safe", tB - 100, t_stream - 10, 1)
+    # TSTART at the match tick and TEND one clock after the sixteenth
+    # bit's tick, exactly as the reference predicts them
+    s.r(t_end + 18, 0x1C, (tend << 16) | tstart, 0x00FFFFFF)
+    s.level("at_safe", tB - 100, t_blip - 10, 1)
     s.end(t_end + 100)
     return s.write(outdir)
 
@@ -2259,7 +2302,9 @@ def sc_lane_se0len_extra(outdir):
     # the reply) comes 15 clocks later than the 1.4 flow; the six RX
     # entries are the two tokens of parts 1 and 2
     L = 4 + len(stuff(sync + extra, 6, False)[0]) * USB_BIT
-    s.packet(t_d + L + 211, t_d + L + 221, USB_BIT,
+    # the EOP needs SE0LEN + 1 clocks, so TEND is 15 clocks past the
+    # nominal L, and the reply's first symbol at TEND + DELAY + 2
+    s.packet(t_d + L + 217, t_d + L + 217, USB_BIT,
              usb_reply(0xD280), decode="usb_pid", pid=0x2)
     s.r(t_d + L + 60, 0x1E, 0x76543210)
     s.r(t_d + L + 66, 0x1F, 0xFEDCBA98)

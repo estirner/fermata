@@ -23,14 +23,14 @@ every corner, and section 7 lists what runs on its netlist.
 | Galleries 1 and 2 | sigrok's uart, spi + spiflash, can, rgb_led_ws281x, dali, dmx512, ir_nec, onewire decoders | eight protocols the chip was not designed for, as firmware | all eight decode; a polite halt mid-CAN-frame leaves the frame whole, a forced one cuts it | `sim/run.py gallery`, `gallery2` |
 | Gallery 3 | the real `flashrom` program; sigrok's spi, spiflash and i2s decoders | the chip as a SPI flash, as a 15 MHz SPI master and as an I2S source, at the same time | flashrom identifies, reads, erases, writes and verifies the chip while a debugger halts it on the erase command | `sim/run.py gallery3` |
 | Real lines | the limits in USB 2.0 and IEEE 802.3 | line crossovers, edge jitter, clock offset, short and long end-of-packet | USB: every packet at every limit; Ethernet: every frame up to 12 ns of jitter, 18 of 20 at the standard's 13.5 ns | `sim/run.py phy` |
-| Netlist equals RTL | Yosys, ABC | all 4,126 flip-flops, every SRAM pin and output | proven (section 5b) | `formal/gate/run.sh` |
+| Netlist equals RTL | Yosys, ABC | all 4,124 flip-flops, every SRAM pin and output | proven (section 5b) | `formal/gate/run.sh` |
 | Act 3, halt map | the harness's USB host model | a halt request at every bit of a USB transaction (181 offsets) | every transaction intact | `sim/run.py haltmap` |
 | Architecture tests | riscv-arch-test (ACT4), expected values from Sail | RV32E base and Zca: every instruction the core implements | 64 of 64 on the RTL | `sim/arch_run.py` |
-| Blind suites | a second model's tests and reference model, from the specs | `fermata_rvc`, `fermata_crc`, `fermata_lane`, `fermata_pins` | 35 of 35 against the RTL, after the settlements in section 4 | `blind/run.sh src` |
+| Blind suites | a second model's tests and reference model, from the specs | `fermata_rvc`, `fermata_crc`, `fermata_lane`, `fermata_pins` | 46 of 46 against the RTL, after the settlements in section 4 | `blind/run.sh src` |
 | Proofs | SymbiYosys, Yosys SAT | parked lanes, the halt bound, the safepoint logic, the pipeline splits, isolation between harts, the later lane and core changes | all hold (section 5) | `formal/*/run.sh` |
 | Gate level | IHP's cell models in Icarus | the final netlist: debug access, JTAG load, safepoints and triggers, acts 1 and 2, the gallery | pass (section 7) | `sim/run.py <target> --gl` |
 | RTL unit tests | the harness's USB host model, Manchester decoder, SPI peers | the lane's codings, replies, stuffing, clocked modes; safepoints and triggers | pass | `sim/run.py lane`, `sync`, `safept` |
-| Mutants | the line and clock tests | ten planted bugs in the lane | 10 of 10 caught | `sim/mutants.py` |
+| Mutants | the line and clock tests | twelve planted bugs in the lane | 12 of 12 caught | `sim/mutants.py` |
 
 `sim/all.sh` runs every RTL suite in about two and a half minutes, and
 `test/` holds one short test that runs the same on the RTL and the netlist.
@@ -152,8 +152,9 @@ with the new fields at 0 it is proven to be the old lane
 The last row is a limit of the chip: it samples every 16.7 ns, and at
 13.5 ns of jitter the usable part of a bit is 23 ns wide.
 
-Ten planted bugs in the new logic are all caught by these tests
-(`sim/mutants.py`).
+Eleven planted bugs in the new logic are all caught by these tests
+(`sim/mutants.py`). One of them is the bug the blind suite found first
+(section 4); the test that catches it was written afterwards.
 
 ## 4. Blind verification by a second model
 
@@ -171,7 +172,8 @@ read its own rules.
 |---|---|---|---|---|
 | `fermata_rvc`, `fermata_crc` | 8; all 65,536 halfwords, `llvm-mc` on all 49,152 compressed encodings, five catalogue CRCs | 8 of 8 | none needed; Yosys also proves model and RTL equal for every input | 8 of 8 |
 | `fermata_lane` | 16: the bus, coding and stuffing, USB IN/SETUP/OUT/reset, 10BASE-T with CRC-32 and link pulses, CAN-like and UART-like settings, a scheduled start, FULL = 0 | 11 of 22 (with its sub-checks) | 2 RTL bugs (a flush also started a packet; TEND a clock early), 1 timing the RTL adopted, 2 spec gaps | 16 of 16 |
-| `fermata_pins` | 11: sources, open drain over four harts, a two-hart I2C exchange, every park rule, safepoint conditions, events, latencies, reserved codes | 9 of 10 | 1 RTL change (hold-low latency), 2 spec ambiguities, 1 RTL change from the agent's notes (reserved codes) | 11 of 11 |
+| `fermata_lane` 1.5 and 1.6 (December: pairs, averaged edges, clock line, chip select) | 10 more | 41 of 46, every block | 1 RTL bug (the action table asked again at a chip select's second byte; the first repair missed a case, which our own `target_reword` now holds), 3 gaps in the spec, 1 error in the suite | 26 of 26 |
+| `fermata_pins` | 12: sources, open drain over four harts, a two-hart I2C exchange, every park rule, safepoint conditions, events, latencies, reserved codes, chip-select routing | 9 of 10 | 1 RTL change (hold-low latency), 2 spec ambiguities, 1 RTL change from the agent's notes (reserved codes) | 12 of 12 |
 
 Limit: one agent wrote both the spec and the RTL, so a misreading shared by
 both passes. External oracles guard where they exist (`llvm-mc`, the CRC
@@ -232,13 +234,13 @@ conditions, and otherwise waits for the bound and is marked forced
 
 `formal/gate/gate_eq.py` proves that the laid-out netlist computes what the
 Verilog says, in about 20 seconds. It cuts both designs at every flip-flop
-and SRAM pin, ties each of the netlist's 4,126 flip-flops to its RTL
+and SRAM pin, ties each of the netlist's 4,124 flip-flops to its RTL
 register, and lets ABC prove that the logic between them is the same: the
 input, clock and reset of every flip-flop, every SRAM input and every chip
-output, 13,250 functions. By induction the two then never differ.
+output, 13,246 functions. By induction the two then never differ.
 
 - The ties come from names, and ABC judges them: a wrong tie shows up as a
-  difference. Yosys keeps an RTL name on 4,045 of the flip-flops and stores
+  difference. Yosys keeps an RTL name on 4,043 of the flip-flops and stores
   the registers that reset to 1 inverted; the JTAG state is re-encoded from
   4 bits to 16.
 - The proof needed one fact that the RTL leaves implicit. Lane 0's transmit
@@ -309,8 +311,8 @@ undriven at time 0.
 - Gate level: the second gallery (80 ms of chip time, several hours in
   Icarus) and the live sessions were not run on the netlist; timing is
   covered by static analysis, not by delay-annotated simulation.
-- The layout's remaining warnings: at the slow corner 23 SRAM inputs see
-  slower edges, and six SRAM outputs more wire, than the SRAMs' timing tables
+- The layout's remaining warnings: at the slow corner 7 SRAM inputs see
+  slower edges, and three SRAM outputs more wire, than the SRAMs' timing tables
   cover (`docs/layout.md`).
 - 10BASE-T reception between 12 and 13.5 ns of jitter loses some frames
   (section 3b).
@@ -338,6 +340,8 @@ undriven at time 0.
 | the WS2812 loop missed its deadlines (compiled code too slow for a 1.25 us bit) | sigrok's decoder on the gallery's wire |
 | a USB line crossover longer than 33 ns ended the packet (the standard allows 210), and 4 ns of jitter lost Ethernet frames | the line-level tests, after every other check had passed |
 | the flash firmware rearmed its ID while the last one was going out: every second read garbled | sigrok's decoder; flashrom had accepted it |
+| a flash chip's lane answered twice: with 8-bit words, the second byte of a chip select asked the action table again | the blind suite; `flashrom` and our own test had read no further than the first answer |
+| the repair of that bug still asked twice when the firmware changed the word length after the command | rewriting the line to get a netlist that routes, then `target_reword` |
 | the I2S word select changed one bit late, so every word was shifted | sigrok's i2s decoder |
 | the debug port's clock had no timing constraint, so the layout gave it 1.26 ns of skew and 0.01 ns of hold margin | a review of the final layout's clock report |
 | (none found) the instruction set against Sail's expected values | the architecture tests, 64 of 64 |

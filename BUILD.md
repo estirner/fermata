@@ -120,7 +120,7 @@ The first seven also run on GitHub (`.github/workflows/formal.yaml`):
 | `formal/xw/run.sh`, `formal/iow/run.sh` | the earlier pipeline steps change nothing (`formal/ref` holds the versions they compare) | 30 min each |
 
 `formal/cap.sh` keeps each job to one CPU core where systemd allows it.
-`sim/mutants.py` plants ten bugs in the lane; each must fail its test.
+`sim/mutants.py` plants twelve bugs in the lane; each must fail its test.
 
 Root setup, once per boot (the user runs it; only for `--host` and the
 spike's own live session):

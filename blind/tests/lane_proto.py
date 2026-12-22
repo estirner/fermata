@@ -563,15 +563,14 @@ class AvgReceiver:
         self.prev = None                # the level of the last stamp
 
     def _wrap_err(self, e):
-        """e in 1/2^24 units, taken modulo 1 into [-1/2, 1/2), then
-        truncated toward zero to 1/256 of a symbol."""
+        """e in 1/2^24 units, taken modulo 1 into [-1/2, 1/2).  The
+        caller cuts the reached phase down to a whole number of 1/256
+        symbols first (1.6), so e is already a multiple of 1/256."""
         two24 = 1 << 24
         e %= two24
         if e >= two24 // 2:
             e -= two24
-        if e >= 0:
-            return e >> 16
-        return -((-e) >> 16)
+        return e >> 16
 
     def step(self, level, in_unit=False):
         """One stamp; returns (ticked, sampled_level).  in_unit picks
@@ -593,14 +592,16 @@ class AvgReceiver:
                 # only while hunting
                 self.acc = self.rsph << 20
             elif in_win:
-                # the error of the phase this clock reaches, wrapped
-                # into [-1/2, 1/2) and truncated toward zero to 1/256,
-                # and the phase moves by 1/8 of it hunting, 1/64 in a
-                # unit
+                # the error of the phase this clock reaches, that
+                # phase cut down to a whole number of 1/256 symbols
+                # first; the difference wrapped into [-1/2, 1/2), and
+                # the phase itself (uncut) moves by 1/8 of it hunting,
+                # 1/64 in a unit
                 reach = acc + self.rate
                 if reach >= (1 << 24):
                     reach -= (1 << 24)
-                e = self._wrap_err((self.rsph << 20) - reach)
+                cut = reach % (1 << 24) & 0xff0000
+                e = self._wrap_err((self.rsph << 20) - cut)
                 self.acc = reach + (e << (13 if not in_unit else 10))
                 moved = True
             if not moved and not first:
@@ -616,4 +617,5 @@ class AvgReceiver:
             self.av_ticks = 0
         elif ticked:
             self.av_ticks = min(7, self.av_ticks + 1)
-        return ticked, prev_level
+        # the bit a tick lands on is the line at the tick's own stamp
+        return ticked, level

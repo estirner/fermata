@@ -454,7 +454,7 @@ module fermata_lane #(
                     rx_push_d <= {5'b00000, pend_n, pend_d};
                 end
             end
-            head_q <= selmode && word_done && ubits[11:4] == 8'd0;
+            head_q <= selmode && word_done && ubits == {8'd0, wcnt};  // the first word is complete
 
             // A data bit
             if (dbit) begin

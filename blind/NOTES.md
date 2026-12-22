@@ -229,13 +229,20 @@ the block's step recurrence before being written to the vectors; all 20
 
 ## fermata_lane
 
-The lane's contract is `specs/lane.md`, version 1.4 (1.1 adds TXGO bit 19;
+The lane's contract is `specs/lane.md`, version 1.6.  1.5 adds what a real
+line and a clock line need: SE0LEN and the Manchester pair's held level,
+AVG, DUPLEX, CLKIN, CLKPOL, CLKOUT, ENDMODE 3 and `rx_sel`, every one of
+them off when its field is 0 (the lane is then the 1.4 lane, proven in
+`formal/lane15`); 1.6 fixes five points this suite's round on 1.5 found
+open: what AVG truncates, when a pushed entry shows, when a reply starts,
+a Manchester pair with equal halves inside a unit, and what one clock
+behind means for `at_safe`.  Earlier versions: 1.1 adds TXGO bit 19, flush;
 1.2 states the transmit timing, when an entry leaves the TX FIFO, the reply
-delay's 3.1 bit times and that bits outside a register's fields read 0, after
-this suite's first run against the RTL; 1.3 counts a start scheduled by a TXGO
-cycle against `at_safe`; 1.4 adds the parameter FULL, lane 1 having no reply
-engine).  `tests/tb_lane.v` instantiates lane 0 with FULL = 1 and lane 1 with
-FULL = 0, as the stub says.
+delay and that bits outside a register's fields read 0; 1.3 counts a start
+scheduled by a TXGO cycle against `at_safe`, found by proof 2; 1.4 adds the
+parameter FULL, lane 1 having no reply engine.  `tests/tb_lane.v`
+instantiates lane 0 with FULL = 1 and lane 1 with FULL = 0, as the stub
+says.
 `model/fermata_lane.v` is this repo's implementation; `tests/tb_lane.v`
 instantiates it twice exactly as `stubs/fermata_lane.v` says (lane 0 with
 `TXD_DEPTH` 6, `RXD_DEPTH` 8, `HAS_MBOX` 1; lane 1 with 2, 2, 0), and each
@@ -265,6 +272,16 @@ names, not from any implementation of the lane.
 | `lane_full0` | 1.4, lane 1: ACT0-7, MATCH1, CARE1, REPLY and CRCB read 0 after writes of all ones; MATCH0/CARE0, CRCA and CFG still store; a TXGO bit-17 write arms nothing (TXGO and STAT read 0, the entry stays, nothing is sent); two units with the MATCH0/CARE0 match reach the RX FIFO with `crcb_ok` 0, `arm_ok` 1 and `pat_ok` 1, and each pulses `trig` once even though the ACT0 write asked for QUIET and NEEDCRC |
 | `lane_alien_can` | NRZ with STUFF 5 STUFFANY 1 and an MSB-first CRC-15: a frame transmitted through the two-entry FIFO, each streamed entry written when TXD reports room, decoded with the stuffed bits removed and the CRC-15 residue checked, and the same frame received with `crca_ok` |
 | `lane_alien_uart` | NRZ ENDMODE 0, one word per unit: two UART frames received as two 8-bit entries, and a frame sent and received with MSB = 1 (top bit first) |
+| `lane_newregs` | 1.5 register fields: HUNT's AVG/RSPH/WLO/WHI, TIMES' SE0LEN, WIN's window edges, CRCCFG and the `rx_sel` route, read back with only their named bits stored; the AVG window applied on the phase the accumulator reaches |
+| `lane_se0len` | SE0LEN: the pair's level held while both lines are low for SE0LEN clocks or more, and a crossover held that long ending the unit; the end event's reply and the entry's flags |
+| `lane_se0len_extra` | SE0LEN tails: the end count across crossovers inside a unit, a tail too short flagged `err` and not answering, ACCEPT's length condition with SE0LEN's extra clock, and the reply's exact window |
+| `lane_duplex` | DUPLEX: with DUPLEX 1 a start while receiving abandons nothing (the receiver keeps its unit), with DUPLEX 0 it does; `at_safe` through both |
+| `lane_spi_word` | CLKIN target: a word driven bit by bit on the sample edges, its push at the word's completion visible in `ev`/STAT/RXD two clocks later (1.6), enabled while selected is low, and the end event's reply |
+| `lane_spi_reply` | the four reply kinds over a CLKIN unit: the reply starts at TEND + DELAY + 1 with its first symbol at TEND + DELAY + 2 (1.6), the clock-wait holding a reply past its delay, REPLY_NEXT doing nothing at the first word, and the armed path with TXGO |
+| `lane_spi_select` | the select line: a start waits for the select's fall and for the clock, the select rise stops the unit, flushes the RX FIFO, drops the owed reply and the waiting start but not a TXGO-scheduled one, and `at_safe` one clock behind the state (1.6) |
+| `lane_spi_modes` | all four ENDMODEs over a CLKIN line, MSB 0 and 1: word boundaries, the unit's end, the action table run at the unit's last word only, and the entries' flags |
+| `lane_spi_master` | CLKOUT: all four ENDMODEs as the clock's master (NRZ two-phase per bit, first half at CLKPOL), plus CLKOUT-only with no CLKIN; the master's own receive path stays off |
+| `lane_avg` | part A: four 128-bit frames at 1/8-line rate through a preamble-locked AVG receiver (three start phases 0/1/2 and one with every edge jittered), their words and `crca_ok` checked; part B: the exact phase arithmetic made observable — a pause, a restart edge, a move edge, then the hunt pattern and the word — with the match stamp (TSTART) and the sixteenth bit's stamp (TEND) pinned to the clock, which a lane whose restart rule, 1/8 or 1/64 gain, 1/256 cut-down or phase wrap differs cannot match |
 
 Reference decoding: 13 of the checks also *decode* the transmitted line and
 verify the protocol content independently of the DUT (SYNC, the PID's
@@ -447,6 +464,97 @@ and separately the 2 to 6.5 bit-time window from the end of the host's EOP.
     the read-back and through QUIET/TRIG no longer mattering, since the ACT
     entry that would have suppressed the push was ignored.
 
+### Lane 1.5 / 1.6: readings the text left open
+
+1. **AVG's error.**  1.6 corrected section 3's wording: the phase the
+   accumulator reaches in that clock is cut down to a whole number of 1/256
+   symbols *before* RSPH/16 is subtracted from it; the difference is taken
+   modulo 1 into [-1/2, 1/2) and the phase moves by exactly 1/8 (hunting)
+   or 1/64 (in a unit) of it.  The first model truncated the *error*
+   toward zero instead, which differs by 1/256 whenever the error is
+   positive and not exact; the model and the check now follow the
+   corrected text.  The reached phase itself (uncut) is what then moves.
+2. **When a pushed entry shows.**  1.6: an entry pushed at a unit's end
+   shows in `ev`, STAT and the RXD gate two clocks after the push; the
+   count that drives them is registered.
+3. **When a reply starts.**  1.6: a reply asked at the end event starts at
+   E + DELAY + 1 and its first symbol is on the line at E + DELAY + 2; the
+   suite's windows are exact to the clock.
+4. **Equal halves inside a unit.**  1.6: the Manchester pairing shift
+   applies to a pair with equal halves inside a unit too (an idle line's
+   equal halves add no bit, as 1.4 said).
+5. **`at_safe` one clock behind.**  1.6: the state is registered, so
+   `at_safe` follows the conditions one clock behind; a start waiting for
+   the clock (or a reply whose delay has run out but which waits for the
+   clock) keeps it low.
+6. **The clock-wait's value.**  A start or reply waiting for the clock
+   uses the pre-update synchronised `rx_b`/`rx_sel`: a raw drive change at
+   cycle c is seen at stamp c + 2, the same value the receiver samples.
+7. **The select-wait.**  A start's select-wait is gated on CLKIN &&
+   !CLKOUT only: a CLKOUT master does not wait.
+8. **What the select rise drops.**  The CLKIN select-rise FIFO flush drops
+   the owed reply and the clock-waiting start, but not a TXGO-scheduled
+   start (`start_pending`).
+9. **The unit's first and last words.**  A bit received in the same clock
+   as the select rise counts, and a word completing in that clock is the
+   unit's last word; REPLY_NEXT at the first word does not change
+   ENDED/UNIT.
+10. **CLKOUT with CODE ≠ 1.**  Ignored: the spec ties CLKOUT to CODE 1.
+11. **LANEIN's upper bits.**  Bits 31:24 are not stored (the register's
+    fields are [23:0]).
+
+Two model bugs the suite's own round found, both fixed:
+
+- ACCEPT's reply was gated only on the CRC condition, not on the
+  MBLEN + 1 (+ 2 with SE0LEN) length; section 6 says "if the condition
+  fails, nothing is stored and nothing is sent".
+- `se0_cnt` was not reset while inside a unit with the lines not both low,
+  so separate crossovers could add up toward one end; fixed by
+  restructuring the end rule (a 1.4 latent bug, surfaced by
+  `lane_se0len`).
+
+### Planted bugs (negative controls)
+
+The 1.5/1.6 round plants one bug per rule into a copy of `model/` and runs
+the whole suite against it; every plant is caught:
+
+| plant | rule broken | caught by |
+|---|---|---|
+| newregs_avg | HUNT's AVG field not stored | lane_newregs |
+| newregs_se0len | TIMES' SE0LEN field not stored | lane_newregs |
+| newregs_win | WIN's window-edge fields not stored | lane_newregs |
+| se0len_hold | the pair's level not held under SE0LEN | lane_se0len |
+| se0len_end | the SE0LEN crossover-end threshold ignored | lane_se0len |
+| se0len_err | a short SE0LEN tail not flagged `err` | lane_se0len_extra |
+| se0len_accept | ACCEPT's reply not gated on length | lane_se0len_extra |
+| duplex_abandon | with DUPLEX 1 a start abandons the receiver | lane_duplex, lane_spi_master, lane_spi_select |
+| clkin_rxedge | CLKIN: the sample taken on the wrong edge | lane_spi_word, lane_spi_reply, lane_spi_select, lane_spi_modes |
+| clkin_txedge | CLKIN: the drive taken on the sample edge, not the return edge | lane_spi_reply |
+| startwait_clock | the start's clock-wait dropped | lane_spi_select |
+| startwait_select | the start's select-wait dropped | lane_spi_select |
+| selrise_stop | the select rise does not stop the unit | lane_spi_select |
+| selrise_flush | the select rise does not flush the RX FIFO | lane_spi_select |
+| push_timing | the word's push one clock early | lane_spi_word, lane_spi_modes, lane_spi_master |
+| action_at_end | the action taken only at the end event, not the last word | lane_spi_modes, lane_spi_reply |
+| sel_level_start | a start accepted whenever selected is low | lane_spi_word |
+| selrise_last | the select rise's push of the unit's last word dropped | lane_spi_word |
+| action_every_word | the action table asked at every word, not the unit's last | lane_spi_modes, lane_spi_reply |
+| avg_restart | every in-window edge restarts the phase | lane_avg |
+| avg_gain | the hunting move 1/2 of the error, not 1/8 | lane_avg |
+| avg_floor | the reached phase not cut down to 1/256 first | lane_avg |
+| avg_gain_unit | the in-unit move 1/16 of the error, not 1/64 | lane_avg |
+| avg_wrap | the phase not wrapped at the tick | 14 checks, incl. lane_avg |
+| clkout_halves | CLKOUT's second half at the wrong level | lane_spi_master |
+| clkout_idle | CLKOUT's level driven while not transmitting | lane_spi_master |
+| atsafe_wait | `at_safe` ignores a start waiting for the clock | lane_spi_select |
+| pins_selroute | LANEIN's select-route fields swapped | pins_lanein |
+| pins_lanedir | a lane's `uio` OD-0 pin ignores DIR | pins_lanedir |
+
+`action_every_word` is the chip's own bug at commit 690bfa2: the action
+table was asked again at the second word with RXLEN 7.  The suite runs the
+whole round in under three minutes; the harness holds the 28 plants as
+one-line string replacements over `model/`.
+
 ### Test infrastructure notes (lane)
 
 - `tests/gen_lane_checks.py` writes, per check, `<name>.stim` (bus and line
@@ -467,7 +575,7 @@ and separately the 2 to 6.5 bit-time window from the end of the host's EOP.
 - `tests/tb_lane.v` also has a `P` command: it queues a write and the
   testbench issues it as soon as a read of TXD (0x18) reports a free entry,
   which is how the CAN-like check streams its frame.
-- Negative controls run during development, all caught: a DELAY changed by
+- Negative controls from the earlier rounds, all caught: a DELAY changed by
   10, a CRC polynomial bit flipped, the hunt shift reversed, the stuffing
   threshold off by one, the mailbox byte order or word order changed, a STAT
   bit misplaced, `at_safe` forced high, Manchester halves swapped, the bus
@@ -475,17 +583,21 @@ and separately the 2 to 6.5 bit-time window from the end of the host's EOP.
   suppressed, the quiet end rule disabled, the link pulse width or period off
   by one, the pulse disabled while parked, the armed reply not using up the
   arm, the parked RSEL ignored, TXGO's flush removed, ENDMODE 1 counting
-  three clocks, and the MSB transmit order ignored.
+  three clocks, and the MSB transmit order ignored.  The 1.5/1.6 round's
+  28 plants are tabulated above.
 
 ## fermata_pins
 
-The pins contract is `specs/pins.md`, version 1.2.  `model/fermata_pins.v` is
-this repo's implementation, written from the spec; `tests/tb_pins.v`
-instantiates it with the exact ports of `stubs/fermata_pins.v` and is
-self-checking: one named check per simulation (`+NAME=<check>`), one PASS or
-FAIL line (at most 20 FAIL lines then a count).  The table below names the
-checks; `run.sh` adds all eleven to its total (35 checks with the RVC, CRC
-and lane suites).
+The pins contract is `specs/pins.md`, version 1.3 (1.3 adds the 24-bit LANEIN
+register with its reset routing and both lanes' select routes, and the rule
+that a lane-sourced `uio` pin with OD 0 drives when its lane's `tx_oe` is 1
+or DIR is 1; 1.2 reserves SRC 5-7, SAFE 3 and edge code 0 and says the halt
+waits for the bound).  `model/fermata_pins.v` is this repo's implementation,
+written from the spec; `tests/tb_pins.v` instantiates it with the exact
+ports of `stubs/fermata_pins.v` and is self-checking: one named check per
+simulation (`+NAME=<check>`), one PASS or FAIL line (at most 20 FAIL lines
+then a count).  The table below names the checks; `run.sh` adds all twelve
+to its total (46 checks with the RVC, CRC and lane suites).
 
 ### What the suite checks
 
@@ -498,7 +610,8 @@ and lane suites).
 | `pins_i2c` | a two-hart I2C conversation on `uio[0]` (SCL) and `uio[1]` (SDA) with an external pull-up in the testbench: START, eight bits, a slave ACK, STOP, both harts pulling SDA, and IN reading the pads back |
 | `pins_park` | PARK 0/1/3 on `uo` push-pull and `uio` push-pull, PARK 1/2/3 on `uo` open-drain, PARK 0-3 on `uio` open-drain, halting and resuming; release on a `uo` OD pin showing 1 unless another hart pulls; lane pins with PARK 1/2/3 following the lane (PARK ignored); hold-low waiting for the read-low, already-low at halt, and re-arming after resume; an owner that is not enabled; other harts' pulls while the owner is parked |
 | `pins_safe` | SAFE 0/1/2 (including a `uo` pin reading its own output), lane `at_safe`, several pins and a lane for one hart, a hart owning nothing, `res_safe`'s register latency, its OWN read bits, and `l_parked` for each lane |
-| `pins_lanein` | every pin 0-15 routed to each of lane 0's `rx_a`/`rx_b` and lane 1's `rx_a`/`rx_b`; the reset routing (8, 9, 3, 4); changes on the raw pads |
+| `pins_lanein` | 1.3: the 24-bit LANEIN register (reset `0x5D4398`, bits 31:24 not stored), the reset routing selects on `uio[5]`/`ui[5]`, every pin 0-15 routed to each of lane 0's `rx_a`/`rx_b` and lane 1's `rx_a`/`rx_b`, both lanes' `rx_sel` routes, and changes on the raw pads |
+| `pins_lanedir` | 1.3: a lane-sourced `uio` pin with OD 0 drives when its lane's `tx_oe` is 1 or DIR is 1, idle and transmitting, DIR 0 and 1, OD 1 ignoring DIR, and `uo` push-pull pins ignoring DIR |
 | `pins_events` | all six slots on rising, falling and either edges, with qualifiers at both levels; all six firing in one clock; the one-clock `ev_pulse`; sticky EVSTAT and write-1-to-clear (whole and partial); edge 0 off; an I2C START (SDA falling while SCL is high) on the `uio` bus |
 | `pins_reserved` | SRC 5/6/7 act as SRC 0 on `uo` and `uio` pins, push-pull and open-drain, with the lanes driving a different level; SAFE 3 never safe for its owner on a `uo` output and a `uio` input, low and high, while a hart owning nothing stays 1; edge code 0 never pulses or sets EVSTAT on `ui` and `uio` pad changes, qualifier off and on (both levels) |
 | `pins_sync` | the two-flop input synchroniser through IN and its effect on the events, the output flop on `uo_out`/`uio_out`/`uio_oe`, and the register latencies of `res_safe` from `l_at_safe`, a `uo` pin and a `uio` pin |

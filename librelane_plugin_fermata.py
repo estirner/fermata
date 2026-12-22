@@ -3,9 +3,11 @@
 LibreLane imports every module on its Python path whose name starts with
 `librelane_plugin_`; `tt_tool.py --harden` runs it from this directory, so
 the plugin needs no installation. `src/config.json` puts its steps into the
-flow, one after GeneratePDN and one in place of LibreLane's IR-drop report:
+flow, after GeneratePDN, after detailed placement, and in place of LibreLane's
+IR-drop report:
 
     "meta": {"substituting_steps": {"+OpenROAD.GeneratePDN": "Fermata.SramStripes",
+                                    "+OpenROAD.DetailedPlacement": "Fermata.ImprovePlacement",
                                     "OpenROAD.IRDropReport": "Fermata.IRDropReport"}}
 """
 import json as _json
@@ -21,6 +23,7 @@ from librelane.config import Variable
 from librelane.state import DesignFormat
 from librelane.steps import Step
 from librelane.steps.odb import OdbpyStep
+from librelane.steps.openroad import DetailedPlacement as _DetailedPlacement
 from librelane.steps.openroad import IRDropReport as _IRDropReport
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,6 +44,16 @@ class SramStripes(OdbpyStep):
 
     def get_command(self):
         return super().get_command() + ["--pick", str(self.config["FERMATA_SRAM_PICK"])]
+
+
+@Step.factory.register()
+class ImprovePlacement(_DetailedPlacement):
+    """harden/improve.tcl: shorter wires by moving and swapping legally placed cells."""
+    id = "Fermata.ImprovePlacement"
+    name = "Improve Detailed Placement"
+
+    def get_script_path(self):
+        return os.path.join(HERE, "harden", "improve.tcl")
 
 
 @Step.factory.register()

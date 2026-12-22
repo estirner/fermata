@@ -17,6 +17,10 @@ MUTANTS = [
     ('sync', 'target_modes', 'ck == ckpol);   // a start', '1\'b1);   // a start'),
     ('sync', 'target_modes', 'wire       rx_edge = ck != ckpol && ck_q == ckpol;', 'wire       rx_edge = ck == ckpol && ck_q != ckpol;'),
     ('sync', 'target_modes', 'act_q = selmode ? head_q : end_q', 'act_q = end_q'),
+    # the bug the blind suite found in December
+    ('sync', 'target_once', 'word_done && ubits == {8\'d0, wcnt};', 'word_done && ubits[11:4] == 8\'d0;'),
+    # the first repair of it, which a new word length in mid-select still fooled
+    ('sync', 'target_reword', 'word_done && ubits == {8\'d0, wcnt};', 'dbit && ubits == {8\'d0, rxlen};'),
     ('sync', 'target_duplex', '(desel && sel_q && !armed)', '1\'b0'),
     ('sync', 'target_duplex', 'rxen && (duplex || ', 'rxen && ('),
     ('sync', 'master_modes', 'tx_b <= clkout ? ~ckpol : ~man_bit;', 'tx_b <= ~man_bit;'),

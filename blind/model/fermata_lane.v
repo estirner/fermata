@@ -85,6 +85,7 @@ module fermata_lane #(
     reg [24:0] rxq [0:7];
     reg [2:0]  rx_rd, rx_wr;
     reg [3:0]  rx_cnt;
+    reg [3:0]  rx_cnt_d, rx_cnt_vis;  // 1.6: the count the bus sees
 
     // ------------------------------------------------------------------
     // Field aliases of the current clock
@@ -139,6 +140,7 @@ module fermata_lane #(
     reg        armed;
     reg        start_pending;
     reg        start_wait;           // a start waiting for the clock (1.5)
+    reg        at_safe_d;            // 1.6: at_safe's conditions, held
     reg        wait_armed;           // ... of an armed packet
     reg        wait_word;            // ... of one reply word
     reg [15:0] wait_word_v;
@@ -221,7 +223,7 @@ module fermata_lane #(
     reg        cond;
     integer    i;
 
-    assign ev = {mbfull, ended, (tx_cnt < TXD_DEPTH), (rx_cnt != 0)};
+    assign ev = {mbfull, ended, (tx_cnt < TXD_DEPTH), (rx_cnt_vis != 0)};
 
     // ------------------------------------------------------------------
     // Helpers
@@ -298,12 +300,12 @@ module fermata_lane #(
                     rd_mux = (FULL != 0) ? r_act[a[2:0]] : 32'h0;
                 5'h18: rd_mux = TXD_DEPTH - tx_cnt;
                 5'h19: rd_mux = {30'h0, armed, tx_active};
-                5'h1a: rd_mux = (rx_cnt != 4'd0)
+                5'h1a: rd_mux = (rx_cnt_vis != 4'd0)
                                  ? (32'h8000_0000 | {7'h0, rxq[rx_rd]})
                                  : 32'h0;
                 5'h1b: rd_mux = {17'h0, at_safe, (await != AW_NONE), armed,
                                  tx_active, !rx_active, ended, mbfull, coll,
-                                 busreset, txovf, overrun, rx_cnt};
+                                 busreset, txovf, overrun, rx_cnt_vis};
                 5'h1c: rd_mux = {tend, tstart};
                 5'h1d: rd_mux = {11'h0, err_u, arm_u, cb_u, ca_u, pat_u,
                                  type_u, len_u};
@@ -578,6 +580,7 @@ module fermata_lane #(
             start_cycle = 16'h0;
             txl_a = 1'b0; txl_b = 1'b0; pulse_on = 1'b0; pulse_cnt = 4'd0;
             pper_cnt = 21'h0;
+            rx_cnt_d = 4'd0; rx_cnt_vis = 4'd0;
             qa1 = 1'b0; qa2 = 1'b0; qb1 = 1'b0; qb2 = 1'b0;
             qb2_d = 1'b0; qs1 = 1'b0; qs2 = 1'b0; qs2_d = 1'b0;
             lvl = 1'b0; lvl_d = 1'b0; av_ticks = 3'd0;
@@ -597,7 +600,8 @@ module fermata_lane #(
             err_u = 1'b0; await = AW_NONE; win_cnt = 16'd0;
             pending_reply = 1'b0; delay_cnt = 10'd0; rep_rsel = 16'h0;
             rep_arm_ok = 1'b0; aw_rsel = 16'h0; aw_delay = 10'd0;
-            at_safe = 1'b0; trig = 1'b0; rdata = 32'h0;
+            at_safe = 1'b0; at_safe_d = 1'b0; trig = 1'b0;
+            rdata = 32'h0;
             tx_a = 1'b0; tx_b = 1'b0; tx_oe = 1'b0;
         end else begin
             // ----------------------------------------------------------
@@ -648,6 +652,11 @@ module fermata_lane #(
             toff      = r_care0[28:24];
             rep0      = r_reply[15:0];
             rep1      = r_reply[31:16];
+
+            // 1.6: a pushed entry shows in ev, STAT and RXD two
+            // clocks after its push: the count the bus sees is the
+            // count as it stood at the end of the previous clock
+            rx_cnt_vis = rx_cnt_d;
 
             // ----------------------------------------------------------
             // Input synchronisers, the sample the receiver sees, the edge,
@@ -717,6 +726,7 @@ module fermata_lane #(
             if (re && addr == 5'h1a && rdata[31] && rx_cnt != 4'd0) begin
                 rx_rd  = rx_rd + 3'd1;
                 rx_cnt = rx_cnt - 4'd1;
+                rx_cnt_d = rx_cnt_d - 4'd1;   // the visible copy follows
             end
 
             // ----------------------------------------------------------
@@ -756,7 +766,9 @@ module fermata_lane #(
                         case (parked ? ew_v[4:3] : ew_v[1:0])
                             ACT_REPLY: begin
                                 pending_reply = 1'b1;
-                                delay_cnt     = delay_t;
+                                // 1.6: asked at E, the reply starts at
+                                // E + DELAY + 1 at the earliest
+                                delay_cnt     = delay_t + 10'd1;
                                 rep_rsel      = parked ? ew_v[5] : ew_v[2];
                                 // parked replies are always the word
                                 rep_arm_ok    = arm_v && !parked;
@@ -789,7 +801,7 @@ module fermata_lane #(
                              ulen == ({9'h0, mblen} + 16'd2));
                     if (crc_cond_v && aw_ok) begin
                         pending_reply = 1'b1;
-                        delay_cnt     = aw_delay;
+                        delay_cnt     = aw_delay + 10'd1;   // 1.6 as REPLY
                         rep_rsel      = aw_rsel;
                         rep_arm_ok    = 1'b0;
                         if (role == AW_ACCEPT) begin
@@ -901,7 +913,7 @@ module fermata_lane #(
                         case (parked ? ew_v[4:3] : ew_v[1:0])
                             ACT_REPLY: begin
                                 pending_reply = 1'b1;
-                                delay_cnt     = delay_t;
+                                delay_cnt     = delay_t + 10'd1;
                                 rep_rsel      = parked ? ew_v[5] : ew_v[2];
                                 // parked replies are always the word
                                 rep_arm_ok    = arm_v && !parked;
@@ -1168,26 +1180,23 @@ module fermata_lane #(
                                  - 25'h100_0000;
                     else
                         rx_acc = rx_acc + {1'b0, r_rate[23:0]};
-                    // the phase this clock reached, as a fraction of a
-                    // symbol taken modulo 1
-                    rx_p24 = rx_acc[23:0];
-                    // 1.5 AVG: an edge inside the window that is not the
-                    // first after a pause moves the phase by a fraction
-                    // of its error: RSPH/16 minus that phase, wrapped
-                    // into [-1/2, 1/2) and truncated to 1/256
+                    // 1.6 AVG: an edge inside the window that is not
+                    // the first after a pause moves the phase by a
+                    // fraction of its error: RSPH/16 minus the phase
+                    // this clock reaches, that phase cut down to a
+                    // whole number of 1/256 symbols first; the
+                    // difference modulo 1 into [-1/2, 1/2), and the
+                    // phase moves by 1/8 of it while hunting and
+                    // 1/64 inside a unit
                     if (avg && avg_win && !avg_first) begin
+                        rx_p24 = rx_acc[23:0] & 24'hff0000;
                         e25 = $signed({1'b0, rsph, 20'h0}) -
                               $signed({1'b0, rx_p24[23:0]});
                         if (e25 >= 25'sd8388608)
                             e25 = e25 - 25'sd16777216;
                         else if (e25 < -25'sd8388608)
                             e25 = e25 + 25'sd16777216;
-                        if (e25 >= 0) begin
-                            e256 = e25[23:16];
-                        end else begin
-                            e_neg = -e25[23:0];
-                            e256  = -$signed({1'b0, e_neg[23:16]});
-                        end
+                        e256 = e25[23:16];
                         // 1/8 of the error while hunting, 1/64 inside
                         if (!rx_active)
                             avg_move = {{17{e256[7]}}, e256} <<< 13;
@@ -1231,7 +1240,7 @@ module fermata_lane #(
                         if (!man_have) begin
                             man_prev = smp;
                             man_have = 1'b1;
-                        end else if (!rx_active && smp == man_prev) begin
+                        end else if (smp == man_prev) begin
                             man_prev = smp;              // shift the pairing
                         end else begin
                             rb       = smp;
@@ -1404,10 +1413,12 @@ module fermata_lane #(
             // ----------------------------------------------------------
             // 1.3: a start scheduled by TXGO bit 16 counts; an armed packet
             // does not, it waits for its IN.  1.5: a start waiting for a
-            // peer's clock counts too
-            at_safe = !rx_active && !tx_active && !pending_reply &&
-                      (delay_cnt == 10'd0) && !start_pending &&
-                      !start_wait && (await == AW_NONE);
+            // peer's clock counts too.  1.6: a register, one clock
+            // behind those conditions
+            at_safe = at_safe_d;
+            at_safe_d = !rx_active && !tx_active && !pending_reply &&
+                        (delay_cnt == 10'd0) && !start_pending &&
+                        !start_wait && (await == AW_NONE);
 
             if (tx_active) begin
                 tx_a  = txl_a;
@@ -1422,6 +1433,8 @@ module fermata_lane #(
                 tx_b  = idle_b;
                 tx_oe = 1'b0;
             end
+
+            rx_cnt_d = rx_cnt;
 
             rdata = rd_mux(raddr);
         end

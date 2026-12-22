@@ -5,6 +5,10 @@ target_modes   lane 0 as an SPI target in modes 0-3, MSB and LSB first, with the
                the armed answer to a matched command starts on the next bit, an
                unmatched command gets none, every byte reaches the FIFO, and MISO
                lets go when chip select rises.
+target_once    a read longer than the answer: the action table is asked once per
+               chip select, so one trigger, one answer, then MISO lets go.
+target_reword  the firmware changes the word length after the command byte (8-bit
+               command, 16-bit data): still one trigger and one answer.
 target_park    halted, the same command gets the prepared word instead.
 target_duplex  words queued before chip select go out from the first bit while
                the lane receives.
@@ -140,6 +144,65 @@ async def target_modes(dut):
                     st = await bus.read(0, A['STAT'])
                     assert st >> 9 & 1 and not st >> 4 & 3, f'{where}: STAT {st:x}'
                     await bus.write(0, A['STAT'], 1 << 9)
+
+
+@cocotb.test()
+async def target_once(dut):
+    bus = await sync_start(dut)
+    await config_target(bus, 0, 1, 0x9f)
+    pulses = []
+
+    async def count():
+        while True:
+            await Edge(dut.trig)
+            if int(dut.trig.value) & 1:
+                pulses.append(get_sim_time('ns'))
+    counter = cocotb.start_soon(count())
+    for armed in (1, 0, 1):
+        await bus.write(0, A['TXGO'], 3 << 18)
+        if armed:
+            await arm_id(bus, 1)
+        pulses.clear()
+        got, oe = await spi_xfer(dut, b'\x9f', 8, 0, 250_000)
+        want = ID if armed else b'\x01\x80'
+        assert got[1:1 + len(want)] == want, got.hex()
+        assert oe == [False] + [True] * len(want) + [False] * (7 - len(want)), f'answered again: {got.hex()} {oe}'
+        assert len(pulses) == 1, f'{len(pulses)} triggers in one chip select'
+        await drain(bus)
+    counter.cancel()
+
+
+@cocotb.test()
+async def target_reword(dut):
+    bus = await sync_start(dut)
+    rnd = random.Random(9)
+    pulses = []
+
+    async def count():
+        while True:
+            await Edge(dut.trig)
+            if int(dut.trig.value) & 1:
+                pulses.append(get_sim_time('ns'))
+
+    async def reword(bit):
+        await FallingEdge(dut.cs_n)
+        await Timer(500_000 * bit + 120_000, unit='ps')
+        await bus.write(0, A['HUNT'], 15 << 24)
+    counter = cocotb.start_soon(count())
+    for bit in (9, 11, 14):                                        # inside the second byte
+        await config_target(bus, 0, 1, 0x9f)
+        await arm_id(bus, 1)
+        pulses.clear()
+        task = cocotb.start_soon(reword(bit))
+        args = b'\x9f' + rnd.randbytes(6)
+        got, oe = await spi_xfer(dut, args, 9, 0, 250_000)
+        await task
+        assert got[1:4] == ID and oe == [False] + [True] * 3 + [False] * 5, f'answered again: {got.hex()} {oe}'
+        assert len(pulses) == 1, f'{len(pulses)} triggers in one chip select'
+        words = [(e >> 16 & 15, e & 0xffff) for e in await drain(bus)]
+        data = args + bytes(2)
+        assert words == [(7, 0x9f)] + [(15, data[k] << 8 | data[k + 1]) for k in (1, 3, 5, 7)], words
+    counter.cancel()
 
 
 @cocotb.test()

@@ -272,6 +272,54 @@ entry per block, with every disagreement and who was wrong. Commit names
   passes every test: the tests check the specification's corner values, not
   every value. The blind suites and the chip tests cover the rest.
 
+### `fermata_lane` 1.5 and `fermata_pins` 1.3, 2026-12-22
+
+- Spec: lane 1.5 (a differential pair's held level, averaged edges, full
+  duplex, a clock line in or out, chip select) and pins 1.3 (chip-select
+  routing). The RTL and its own tests (`sim/test_phy.py`, `sim/test_sync.py`)
+  came first; the same blind agent then extended its model and suite from the
+  spec alone: 10 new lane checks and 1 for the pins, 46 in all.
+- Against the RTL, first run: 41 of 46. Settled against the spec:
+  1. **RTL wrong.** In a chip select the action table is asked once, after the
+     first word. The RTL's test for "first word" was "fewer than 16 bits so
+     far", so with 8-bit words the second one asked again: two triggers, and a
+     second answer. On a flash chip's bus the lane sent its status word after
+     the ID, unasked. Our own test and `flashrom` had both read exactly as many
+     bytes as the first answer held. The layout finished an hour earlier had
+     the bug and was thrown away. `sim/test_sync.py` now reads on past the
+     answer (`target_once`); it fails on the old RTL.
+  2. Inside a frame, a Manchester pair with equal halves: the spec had the
+     receiver take a bit, the RTL skips it. Neither the earlier suite nor ours
+     had noticed since November. The RTL's way keeps the idle line from adding
+     a bit to a frame, so lane 1.6 says that.
+  3. When a pushed entry shows in `ev`, STAT and RXD: the spec did not say.
+     1.6 states the RTL's two clocks.
+  4. When a reply starts: the spec said "after DELAY clocks", and the old
+     check allowed 4 clocks either way. The new one was exact, and a clock
+     early. 1.6 states the clock.
+  5. The suite expected `at_safe` in the clock the packet ends; the spec says
+     one clock behind. Suite wrong.
+  6. AVG's error: the spec truncated the error to 1/256, the RTL truncates the
+     phase before subtracting, 1/256 of a symbol apart for some edges. Found by
+     reading, while the agent was making its check of that arithmetic exact.
+     That is far below what the lane can see (at 10BASE-T one clock is a third
+     of a symbol); 1.6 says what the RTL does.
+- Second run, on lane 1.6 and the fixed RTL: 46 of 46. The agent also
+  tightened its November checks (USB replies are now held to the exact clock)
+  and planted 28 bugs in its model. Four of the averaging ones got through at
+  first, so it made that check exact; now all 28 are caught, the chip's real
+  bug among them.
+- Audit: none of the 380 tool calls in the agent's transcript names the chip's
+  repository or any note outside its own.
+- The repair itself was wrong too, and no suite said so. It read "the unit has
+  exactly RXLEN+1 bits", which holds a second time when the firmware changes
+  RXLEN after an 8-bit command to read 16-bit data. That came out by accident:
+  the repaired RTL routed badly, and writing the line in other ways to get a
+  different netlist showed that the ways were not equal. The line now asks
+  whether the word that just ended is the unit's first (as many bits in the
+  unit as in the word); `target_reword` fails on the first repair and passes on
+  this one, and lane 1.7 says that firmware may do this.
+
 ### Review of December 2026: what the first round had missed
 
 After the layout of November every check was green. A second look at the whole

@@ -3,6 +3,7 @@
     "flow": "Classic",
     "substituting_steps": {
       "+OpenROAD.GeneratePDN": "Fermata.SramStripes",
+      "+OpenROAD.DetailedPlacement": "Fermata.ImprovePlacement",
       "OpenROAD.STAMidPNR*": null,
       "OpenROAD.IRDropReport": "Fermata.IRDropReport"
     }
@@ -11,8 +12,9 @@
   "//irdrop": "OpenROAD 26 takes the power stripes that join each SRAM's two supply pins for shorts, because the abstracts block the gap between them; harden/sram_gaps.py opens a gap for this one check where the macro's real layout is empty.",
   "//": "Tiny Tapeout's cmos5l template configuration, plus Fermata's five SRAM macros.",
   "//floorplan": "Every macro on a die edge (8x4, docs/layout.md, probes A-E13 on 2026-11-14/15): the data SRAM bottom left from x 20.16 (the tile stripes at 12.88 and 16.98 must survive beside it), regs1 bottom middle and regs2 at the top directly above it (both from x 447.36, so their supply columns line up and the core's vertical traffic between the banks and the register files has an open column), the instruction banks bottom right with their right edge at 1709.56 (the stripes at 1712.88 and 1716.98 must survive); every SRAM's pins face the logic. A data SRAM inside the logic drew 6,816 Metal4 shorts from nets crossing it; regs2 over the column's top left 56 violations, aligned with regs1 none (probe E13: global routing overflow 71, detailed routing clean after six iterations).",
-  "//density": "Placement density 58 percent of a 54 percent utilisation: 70 left global routing overflow at 12,993 against 11,174 (probes A and B, 2026-11-14).",
-  "PL_TARGET_DENSITY_PCT": 58,
+  "//density": "Placement density 61 percent of a 54 percent utilisation. How crowded Metal3, the only horizontal layer, gets depends on the netlist more than on the density: one changed line of logic took global routing overflow from 643 to 3,190 at 58 percent, and detailed routing then stalled near 200 shorts over the SRAMs. Over 57 to 64 percent the new netlist gave 1,127 to 1,619, best at 61 (2026-12-22). 70 is far worse (probe B, 2026-11-14).",
+  "PL_TARGET_DENSITY_PCT": 61,
+  "//improve": "Fermata.ImprovePlacement moves and swaps cells after detailed placement: 3 percent less wire.",
   "CLOCK_PERIOD": 16.667,
   "//synth": "AREA 0 was LibreLane's default for this PDK until 3.1.0rc1 took DELAY 4, which makes 39,229 nets of the same RTL instead of 29,769 and global routing overflow 28,617 instead of 238 (probe T2, 2026-12-22).",
   "SYNTH_STRATEGY": "AREA 0",
@@ -186,7 +188,7 @@
   "PDN_MULTILAYER": 0,
   "MAGIC_DEF_LABELS": 0,
   "MAGIC_WRITE_LEF_PINONLY": 1,
-  "OPENROAD_THREADS": 2,
+  "OPENROAD_THREADS": 4,
   "IO_PIN_H_LENGTH": 2,
   "IO_PIN_V_LENGTH": 2,
   "DRT_SAVE_DRC_REPORT_ITERS": 4,
@@ -365,13 +367,13 @@
     "Metal3",
     "Metal4"
   ],
-  "//post_grt_repair": "Slew and capacitance repair also runs after global routing, with its parasitics, and keeps 30 percent slew margin (default 10). Without it the slow corner had 71 SRAM input pins slower than their 0.595 ns tables, and setup on the data SRAM's write enable was read off the end of them. Timing repair after global routing keeps 0.8 ns of setup margin, an allowance for spread: over five runs sign-off came out 0.76 ns worse to 0.37 ns better than that repair's final estimate. Hold repair at that step receives the same margin and in run lrE inserted nothing (RSZ-0064, ending at +0.048 ns against its 0.05 target); hold passes at sign-off (+0.058 ns). Both design repairs buffer wires longer than 700 um: the worst paths were weak gates on 0.9-1.4 mm nets (2026-11-12; runs lrB, lrC, lrE).",
+  "//post_grt_repair": "Slew and capacitance repair also runs after global routing, with its parasitics, and keeps 55 percent slew margin (default 10): with 30, one read path through two small gates on long wires passed repair with 1.9 ns to spare and failed sign-off by 0.17 (run cand3, 2026-12-22), since a detour hurts a weak gate most. Without it the slow corner had 71 SRAM input pins slower than their 0.595 ns tables, and setup on the data SRAM's write enable was read off the end of them. Hold repair at that step receives the same margin and in run lrE inserted nothing (RSZ-0064, ending at +0.048 ns against its 0.05 target); hold passes at sign-off (+0.058 ns). Both design repairs buffer wires longer than 700 um: the worst paths were weak gates on 0.9-1.4 mm nets (2026-11-12; runs lrB, lrC, lrE).",
   "RUN_POST_GRT_DESIGN_REPAIR": true,
-  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 30,
-  "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 55,
+  "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.6,
   "DESIGN_REPAIR_MAX_WIRE_LENGTH": 700,
   "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 700,
-  "//post_grt_timing": "Timing repair after global routing works to 2.0 ns of setup margin and 0.1 ns of hold margin. Its parasitics come from global routing, and detailed routing's detours make some wires longer: with 1.2 ns the repair believed the worst path had 1.07 ns of slack and sign-off after routing (extracted) found -0.214 ns at the slow corner on 20 paths from one control flop; with 0.8 ns, -0.304 ns (2026-11-15).",
+  "//post_grt_timing": "Timing repair after global routing works to 2.6 ns of setup margin and 0.1 ns of hold margin. Its parasitics come from global routing, and detailed routing's detours make some wires longer: with 1.2 ns the repair believed the worst path had 1.07 ns of slack and sign-off after routing (extracted) found -0.214 ns at the slow corner on 20 paths from one control flop; with 0.8 ns, -0.304 ns (2026-11-15); with 2.0 ns, +0.38 on one netlist and -0.17 on the next (2026-12-22).",
   "RUN_POST_GRT_RESIZER_TIMING": true,
   "//keep_hierarchy": "fermata_region (in fermata_core.v) is synthesized on its own: in one module, ABC (mapping for area) folds its AND/NOR trees into the high half's carry chain, and the address region came 5 ns after the low carry at the slow corner (2026-11-10).",
   "SYNTH_KEEP_HIERARCHY_MODULES": [
@@ -390,6 +392,8 @@
   "//layers": "Signals route on Metal2-4 only. Routing them on Metal1 as well (probes E7-E13, 2026-11-15) eased global routing, but the cells' abstracts do not show all their Metal1: the full run drew 8,442 KLayout DRC errors (M1.b spacing, M1.a width) and 3,417 LVS net differences (26,903 layout nets against 30,310: shorts into the cells). 10 congestion iterations: 50 raised the overflow with longer detours (4,119 on probe E2's placement).",
   "//antenna": "Antenna repair runs after global routing, with 25 percent of margin because detailed routing makes some wires longer, and again inside detailed routing. The second was off in November: on the congested floorplans each round of diodes reopened 200-450 routing violations (probe E6), and the final layout kept 56 nets over the ratio. This floorplan routes clean in five passes, so there is room for it.",
   "//cts": "LibreLane 3.1.0rc1 roots the clock tree in buf_16 and drops buf_1. With 3.1.0.dev3's choice the same placement needed 1,034 hold buffers instead of 1,230 and routed with 4 percent less wire (probes T6 and T7, 2026-12-22).",
+  "//cts_ndr": "LibreLane 3.1.0rc1 gives the upper half of the clock tree double spacing. That takes Metal3 tracks this floorplan does not have: when the global router ran out it dropped the rule halfway and ended worse. Without it the same placements overflow 1,127 instead of 1,496 and 1,047 instead of 3,190 (2026-12-22). Clock timing is signed off on the extracted wires either way.",
+  "CTS_APPLY_NDR": "none",
   "CTS_ROOT_BUFFER": "sg13cmos5l_buf_8",
   "CTS_CLK_BUFFERS": [
     "sg13cmos5l_buf_8",
