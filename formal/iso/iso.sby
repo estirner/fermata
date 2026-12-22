@@ -1,0 +1,26 @@
+[tasks]
+prove
+cover
+refute
+
+[options]
+prove: mode prove
+prove: depth 2
+cover: mode cover
+cover: depth 40
+refute: mode bmc
+refute: depth 16
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read_verilog -sv -DFORMAL_ISO fermata_rvc.v fermata_crc.v fermata_core.v
+read_verilog -formal iso.sv
+prep -top iso
+
+[files]
+../../src/fermata_rvc.v
+../../src/fermata_crc.v
+../../src/fermata_core.v
+iso.sv

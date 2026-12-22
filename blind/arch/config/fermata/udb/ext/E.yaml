@@ -1,0 +1,16 @@
+# UDB does not ship an E base-ISA extension (its base integer extension is I,
+# RV32I/RV64I only). This overlay declares E so that UDB reports E in the
+# extension list and ACT selects its rv32e test corpus.
+$schema: ext_schema.json#
+kind: extension
+name: E
+long_name: Embedded base integer ISA (16 GPRs)
+description: >-
+  RV32E/RV64E is the reduced-register variant of the base integer ISA. It is
+  identical to I except that only x0-x15 exist; accesses to x16-x31 are
+  reserved. ACT carries the E base tests under tests/rv32e and tests/rv64e.
+type: unprivileged
+versions:
+  - version: "2.0.0"
+    state: ratified
+    ratification_date: 2019-06

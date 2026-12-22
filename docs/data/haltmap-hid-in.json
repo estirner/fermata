@@ -1,0 +1,1815 @@
+{
+ "span_bits": 160.04359799999835,
+ "runs": [
+  {
+   "run": 0,
+   "target_bits": -10.0,
+   "offset_bits": -10.26,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 2
+  },
+  {
+   "run": 1,
+   "target_bits": -9.0,
+   "offset_bits": -9.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 3
+  },
+  {
+   "run": 2,
+   "target_bits": -8.0,
+   "offset_bits": -8.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 4
+  },
+  {
+   "run": 3,
+   "target_bits": -7.0,
+   "offset_bits": -7.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 5
+  },
+  {
+   "run": 4,
+   "target_bits": -6.0,
+   "offset_bits": -6.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 6
+  },
+  {
+   "run": 5,
+   "target_bits": -5.0,
+   "offset_bits": -5.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 7
+  },
+  {
+   "run": 6,
+   "target_bits": -4.0,
+   "offset_bits": -4.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 8
+  },
+  {
+   "run": 7,
+   "target_bits": -3.0,
+   "offset_bits": -3.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 9
+  },
+  {
+   "run": 8,
+   "target_bits": -2.0,
+   "offset_bits": -2.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 10
+  },
+  {
+   "run": 9,
+   "target_bits": -1.0,
+   "offset_bits": -1.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 11
+  },
+  {
+   "run": 10,
+   "target_bits": 0.0,
+   "offset_bits": -0.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 12
+  },
+  {
+   "run": 11,
+   "target_bits": 1.0,
+   "offset_bits": 1.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 13
+  },
+  {
+   "run": 12,
+   "target_bits": 2.0,
+   "offset_bits": 2.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 14
+  },
+  {
+   "run": 13,
+   "target_bits": 3.0,
+   "offset_bits": 3.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 15
+  },
+  {
+   "run": 14,
+   "target_bits": 4.0,
+   "offset_bits": 4.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 16
+  },
+  {
+   "run": 15,
+   "target_bits": 5.0,
+   "offset_bits": 5.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 17
+  },
+  {
+   "run": 16,
+   "target_bits": 6.0,
+   "offset_bits": 6.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 18
+  },
+  {
+   "run": 17,
+   "target_bits": 7.0,
+   "offset_bits": 7.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 19
+  },
+  {
+   "run": 18,
+   "target_bits": 8.0,
+   "offset_bits": 8.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 20
+  },
+  {
+   "run": 19,
+   "target_bits": 9.0,
+   "offset_bits": 9.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 21
+  },
+  {
+   "run": 20,
+   "target_bits": 10.0,
+   "offset_bits": 10.0,
+   "wait_clocks": 0,
+   "naks": 1,
+   "ok": true,
+   "status": 0,
+   "count": 22
+  },
+  {
+   "run": 21,
+   "target_bits": 11.0,
+   "offset_bits": 11.0,
+   "wait_clocks": 5868,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 23
+  },
+  {
+   "run": 22,
+   "target_bits": 12.0,
+   "offset_bits": 12.0,
+   "wait_clocks": 5832,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 24
+  },
+  {
+   "run": 23,
+   "target_bits": 13.0,
+   "offset_bits": 13.0,
+   "wait_clocks": 5790,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 25
+  },
+  {
+   "run": 24,
+   "target_bits": 14.0,
+   "offset_bits": 14.0,
+   "wait_clocks": 5748,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 26
+  },
+  {
+   "run": 25,
+   "target_bits": 15.0,
+   "offset_bits": 15.0,
+   "wait_clocks": 5706,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 27
+  },
+  {
+   "run": 26,
+   "target_bits": 16.0,
+   "offset_bits": 16.0,
+   "wait_clocks": 5670,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 28
+  },
+  {
+   "run": 27,
+   "target_bits": 17.0,
+   "offset_bits": 17.0,
+   "wait_clocks": 5628,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 29
+  },
+  {
+   "run": 28,
+   "target_bits": 18.0,
+   "offset_bits": 18.0,
+   "wait_clocks": 5586,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 30
+  },
+  {
+   "run": 29,
+   "target_bits": 19.0,
+   "offset_bits": 19.0,
+   "wait_clocks": 5550,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 31
+  },
+  {
+   "run": 30,
+   "target_bits": 20.0,
+   "offset_bits": 20.0,
+   "wait_clocks": 5508,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 32
+  },
+  {
+   "run": 31,
+   "target_bits": 21.0,
+   "offset_bits": 21.0,
+   "wait_clocks": 5466,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 33
+  },
+  {
+   "run": 32,
+   "target_bits": 22.0,
+   "offset_bits": 22.0,
+   "wait_clocks": 5430,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 34
+  },
+  {
+   "run": 33,
+   "target_bits": 23.0,
+   "offset_bits": 23.0,
+   "wait_clocks": 5388,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 35
+  },
+  {
+   "run": 34,
+   "target_bits": 24.0,
+   "offset_bits": 24.0,
+   "wait_clocks": 5346,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 36
+  },
+  {
+   "run": 35,
+   "target_bits": 25.0,
+   "offset_bits": 25.0,
+   "wait_clocks": 5310,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 37
+  },
+  {
+   "run": 36,
+   "target_bits": 26.0,
+   "offset_bits": 26.0,
+   "wait_clocks": 5268,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 38
+  },
+  {
+   "run": 37,
+   "target_bits": 27.0,
+   "offset_bits": 27.0,
+   "wait_clocks": 5232,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 39
+  },
+  {
+   "run": 38,
+   "target_bits": 28.0,
+   "offset_bits": 28.0,
+   "wait_clocks": 5190,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 40
+  },
+  {
+   "run": 39,
+   "target_bits": 29.0,
+   "offset_bits": 29.0,
+   "wait_clocks": 5148,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 41
+  },
+  {
+   "run": 40,
+   "target_bits": 30.0,
+   "offset_bits": 30.0,
+   "wait_clocks": 5112,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 42
+  },
+  {
+   "run": 41,
+   "target_bits": 31.0,
+   "offset_bits": 31.0,
+   "wait_clocks": 5070,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 43
+  },
+  {
+   "run": 42,
+   "target_bits": 32.0,
+   "offset_bits": 32.0,
+   "wait_clocks": 5028,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 44
+  },
+  {
+   "run": 43,
+   "target_bits": 33.0,
+   "offset_bits": 33.0,
+   "wait_clocks": 5028,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 45
+  },
+  {
+   "run": 44,
+   "target_bits": 34.0,
+   "offset_bits": 34.0,
+   "wait_clocks": 4950,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 46
+  },
+  {
+   "run": 45,
+   "target_bits": 35.0,
+   "offset_bits": 35.0,
+   "wait_clocks": 4908,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 47
+  },
+  {
+   "run": 46,
+   "target_bits": 36.0,
+   "offset_bits": 36.0,
+   "wait_clocks": 4872,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 48
+  },
+  {
+   "run": 47,
+   "target_bits": 37.0,
+   "offset_bits": 37.0,
+   "wait_clocks": 4830,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 49
+  },
+  {
+   "run": 48,
+   "target_bits": 38.0,
+   "offset_bits": 38.0,
+   "wait_clocks": 4788,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 50
+  },
+  {
+   "run": 49,
+   "target_bits": 39.0,
+   "offset_bits": 39.0,
+   "wait_clocks": 4752,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 51
+  },
+  {
+   "run": 50,
+   "target_bits": 40.0,
+   "offset_bits": 40.0,
+   "wait_clocks": 4710,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 52
+  },
+  {
+   "run": 51,
+   "target_bits": 41.0,
+   "offset_bits": 41.0,
+   "wait_clocks": 4668,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 53
+  },
+  {
+   "run": 52,
+   "target_bits": 42.0,
+   "offset_bits": 42.0,
+   "wait_clocks": 4632,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 54
+  },
+  {
+   "run": 53,
+   "target_bits": 43.0,
+   "offset_bits": 43.0,
+   "wait_clocks": 4590,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 55
+  },
+  {
+   "run": 54,
+   "target_bits": 44.0,
+   "offset_bits": 44.0,
+   "wait_clocks": 4548,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 56
+  },
+  {
+   "run": 55,
+   "target_bits": 45.0,
+   "offset_bits": 45.0,
+   "wait_clocks": 4512,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 57
+  },
+  {
+   "run": 56,
+   "target_bits": 46.0,
+   "offset_bits": 46.0,
+   "wait_clocks": 4470,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 58
+  },
+  {
+   "run": 57,
+   "target_bits": 47.0,
+   "offset_bits": 47.0,
+   "wait_clocks": 4428,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 59
+  },
+  {
+   "run": 58,
+   "target_bits": 48.0,
+   "offset_bits": 48.0,
+   "wait_clocks": 4392,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 60
+  },
+  {
+   "run": 59,
+   "target_bits": 49.0,
+   "offset_bits": 49.0,
+   "wait_clocks": 4350,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 61
+  },
+  {
+   "run": 60,
+   "target_bits": 50.0,
+   "offset_bits": 50.0,
+   "wait_clocks": 4308,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 62
+  },
+  {
+   "run": 61,
+   "target_bits": 51.0,
+   "offset_bits": 51.0,
+   "wait_clocks": 4308,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 63
+  },
+  {
+   "run": 62,
+   "target_bits": 52.0,
+   "offset_bits": 52.0,
+   "wait_clocks": 4230,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 64
+  },
+  {
+   "run": 63,
+   "target_bits": 53.0,
+   "offset_bits": 53.0,
+   "wait_clocks": 4188,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 65
+  },
+  {
+   "run": 64,
+   "target_bits": 54.0,
+   "offset_bits": 54.0,
+   "wait_clocks": 4188,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 66
+  },
+  {
+   "run": 65,
+   "target_bits": 55.0,
+   "offset_bits": 55.0,
+   "wait_clocks": 4110,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 67
+  },
+  {
+   "run": 66,
+   "target_bits": 56.0,
+   "offset_bits": 56.0,
+   "wait_clocks": 4068,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 68
+  },
+  {
+   "run": 67,
+   "target_bits": 57.0,
+   "offset_bits": 57.0,
+   "wait_clocks": 4032,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 69
+  },
+  {
+   "run": 68,
+   "target_bits": 58.0,
+   "offset_bits": 57.99,
+   "wait_clocks": 3990,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 70
+  },
+  {
+   "run": 69,
+   "target_bits": 59.0,
+   "offset_bits": 58.99,
+   "wait_clocks": 3948,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 71
+  },
+  {
+   "run": 70,
+   "target_bits": 60.0,
+   "offset_bits": 59.99,
+   "wait_clocks": 3912,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 72
+  },
+  {
+   "run": 71,
+   "target_bits": 61.0,
+   "offset_bits": 60.99,
+   "wait_clocks": 3870,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 73
+  },
+  {
+   "run": 72,
+   "target_bits": 62.0,
+   "offset_bits": 61.99,
+   "wait_clocks": 3828,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 74
+  },
+  {
+   "run": 73,
+   "target_bits": 63.0,
+   "offset_bits": 62.99,
+   "wait_clocks": 3792,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 75
+  },
+  {
+   "run": 74,
+   "target_bits": 64.0,
+   "offset_bits": 63.99,
+   "wait_clocks": 3750,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 76
+  },
+  {
+   "run": 75,
+   "target_bits": 65.0,
+   "offset_bits": 64.99,
+   "wait_clocks": 3750,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 77
+  },
+  {
+   "run": 76,
+   "target_bits": 66.0,
+   "offset_bits": 65.99,
+   "wait_clocks": 3666,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 78
+  },
+  {
+   "run": 77,
+   "target_bits": 67.0,
+   "offset_bits": 66.99,
+   "wait_clocks": 3630,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 79
+  },
+  {
+   "run": 78,
+   "target_bits": 68.0,
+   "offset_bits": 67.99,
+   "wait_clocks": 3588,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 80
+  },
+  {
+   "run": 79,
+   "target_bits": 69.0,
+   "offset_bits": 68.99,
+   "wait_clocks": 3552,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 81
+  },
+  {
+   "run": 80,
+   "target_bits": 70.0,
+   "offset_bits": 69.99,
+   "wait_clocks": 3510,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 82
+  },
+  {
+   "run": 81,
+   "target_bits": 71.0,
+   "offset_bits": 70.99,
+   "wait_clocks": 3468,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 83
+  },
+  {
+   "run": 82,
+   "target_bits": 72.0,
+   "offset_bits": 71.99,
+   "wait_clocks": 3432,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 84
+  },
+  {
+   "run": 83,
+   "target_bits": 73.0,
+   "offset_bits": 72.99,
+   "wait_clocks": 3390,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 85
+  },
+  {
+   "run": 84,
+   "target_bits": 74.0,
+   "offset_bits": 73.99,
+   "wait_clocks": 3348,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 86
+  },
+  {
+   "run": 85,
+   "target_bits": 75.0,
+   "offset_bits": 74.99,
+   "wait_clocks": 3312,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 87
+  },
+  {
+   "run": 86,
+   "target_bits": 76.0,
+   "offset_bits": 75.99,
+   "wait_clocks": 3270,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 88
+  },
+  {
+   "run": 87,
+   "target_bits": 77.0,
+   "offset_bits": 76.99,
+   "wait_clocks": 3228,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 89
+  },
+  {
+   "run": 88,
+   "target_bits": 78.0,
+   "offset_bits": 77.99,
+   "wait_clocks": 3192,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 90
+  },
+  {
+   "run": 89,
+   "target_bits": 79.0,
+   "offset_bits": 78.99,
+   "wait_clocks": 3150,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 91
+  },
+  {
+   "run": 90,
+   "target_bits": 80.0,
+   "offset_bits": 79.99,
+   "wait_clocks": 3108,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 92
+  },
+  {
+   "run": 91,
+   "target_bits": 81.0,
+   "offset_bits": 80.99,
+   "wait_clocks": 3072,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 93
+  },
+  {
+   "run": 92,
+   "target_bits": 82.0,
+   "offset_bits": 81.99,
+   "wait_clocks": 3030,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 94
+  },
+  {
+   "run": 93,
+   "target_bits": 83.0,
+   "offset_bits": 82.99,
+   "wait_clocks": 2988,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 95
+  },
+  {
+   "run": 94,
+   "target_bits": 84.0,
+   "offset_bits": 83.99,
+   "wait_clocks": 2952,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 96
+  },
+  {
+   "run": 95,
+   "target_bits": 85.0,
+   "offset_bits": 84.99,
+   "wait_clocks": 2910,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 97
+  },
+  {
+   "run": 96,
+   "target_bits": 86.0,
+   "offset_bits": 85.99,
+   "wait_clocks": 2868,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 98
+  },
+  {
+   "run": 97,
+   "target_bits": 87.0,
+   "offset_bits": 86.99,
+   "wait_clocks": 2832,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 99
+  },
+  {
+   "run": 98,
+   "target_bits": 88.0,
+   "offset_bits": 87.99,
+   "wait_clocks": 2790,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 100
+  },
+  {
+   "run": 99,
+   "target_bits": 89.0,
+   "offset_bits": 88.99,
+   "wait_clocks": 2748,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 101
+  },
+  {
+   "run": 100,
+   "target_bits": 90.0,
+   "offset_bits": 89.99,
+   "wait_clocks": 2712,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 102
+  },
+  {
+   "run": 101,
+   "target_bits": 91.0,
+   "offset_bits": 90.99,
+   "wait_clocks": 2670,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 103
+  },
+  {
+   "run": 102,
+   "target_bits": 92.0,
+   "offset_bits": 91.99,
+   "wait_clocks": 2628,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 104
+  },
+  {
+   "run": 103,
+   "target_bits": 93.0,
+   "offset_bits": 92.99,
+   "wait_clocks": 2592,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 105
+  },
+  {
+   "run": 104,
+   "target_bits": 94.0,
+   "offset_bits": 93.99,
+   "wait_clocks": 2550,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 106
+  },
+  {
+   "run": 105,
+   "target_bits": 95.0,
+   "offset_bits": 94.99,
+   "wait_clocks": 2508,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 107
+  },
+  {
+   "run": 106,
+   "target_bits": 96.0,
+   "offset_bits": 95.99,
+   "wait_clocks": 2472,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 108
+  },
+  {
+   "run": 107,
+   "target_bits": 97.0,
+   "offset_bits": 96.99,
+   "wait_clocks": 2466,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 109
+  },
+  {
+   "run": 108,
+   "target_bits": 98.0,
+   "offset_bits": 97.99,
+   "wait_clocks": 2388,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 110
+  },
+  {
+   "run": 109,
+   "target_bits": 99.0,
+   "offset_bits": 98.99,
+   "wait_clocks": 2352,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 111
+  },
+  {
+   "run": 110,
+   "target_bits": 100.0,
+   "offset_bits": 99.99,
+   "wait_clocks": 2310,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 112
+  },
+  {
+   "run": 111,
+   "target_bits": 101.0,
+   "offset_bits": 100.99,
+   "wait_clocks": 2268,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 113
+  },
+  {
+   "run": 112,
+   "target_bits": 102.0,
+   "offset_bits": 101.99,
+   "wait_clocks": 2232,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 114
+  },
+  {
+   "run": 113,
+   "target_bits": 103.0,
+   "offset_bits": 102.99,
+   "wait_clocks": 2190,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 115
+  },
+  {
+   "run": 114,
+   "target_bits": 104.0,
+   "offset_bits": 103.99,
+   "wait_clocks": 2148,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 116
+  },
+  {
+   "run": 115,
+   "target_bits": 105.0,
+   "offset_bits": 104.99,
+   "wait_clocks": 2112,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 117
+  },
+  {
+   "run": 116,
+   "target_bits": 106.0,
+   "offset_bits": 105.99,
+   "wait_clocks": 2070,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 118
+  },
+  {
+   "run": 117,
+   "target_bits": 107.0,
+   "offset_bits": 106.99,
+   "wait_clocks": 2028,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 119
+  },
+  {
+   "run": 118,
+   "target_bits": 108.0,
+   "offset_bits": 107.99,
+   "wait_clocks": 1992,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 120
+  },
+  {
+   "run": 119,
+   "target_bits": 109.0,
+   "offset_bits": 108.99,
+   "wait_clocks": 1950,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 121
+  },
+  {
+   "run": 120,
+   "target_bits": 110.0,
+   "offset_bits": 109.99,
+   "wait_clocks": 1908,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 122
+  },
+  {
+   "run": 121,
+   "target_bits": 111.0,
+   "offset_bits": 110.99,
+   "wait_clocks": 1872,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 123
+  },
+  {
+   "run": 122,
+   "target_bits": 112.0,
+   "offset_bits": 111.99,
+   "wait_clocks": 1830,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 124
+  },
+  {
+   "run": 123,
+   "target_bits": 113.0,
+   "offset_bits": 112.99,
+   "wait_clocks": 1788,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 125
+  },
+  {
+   "run": 124,
+   "target_bits": 114.0,
+   "offset_bits": 113.99,
+   "wait_clocks": 1788,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 126
+  },
+  {
+   "run": 125,
+   "target_bits": 115.0,
+   "offset_bits": 114.99,
+   "wait_clocks": 1746,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 127
+  },
+  {
+   "run": 126,
+   "target_bits": 116.0,
+   "offset_bits": 115.99,
+   "wait_clocks": 1668,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 128
+  },
+  {
+   "run": 127,
+   "target_bits": 117.0,
+   "offset_bits": 116.99,
+   "wait_clocks": 1632,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 129
+  },
+  {
+   "run": 128,
+   "target_bits": 118.0,
+   "offset_bits": 117.99,
+   "wait_clocks": 1590,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 130
+  },
+  {
+   "run": 129,
+   "target_bits": 119.0,
+   "offset_bits": 118.99,
+   "wait_clocks": 1548,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 131
+  },
+  {
+   "run": 130,
+   "target_bits": 120.0,
+   "offset_bits": 119.99,
+   "wait_clocks": 1512,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 132
+  },
+  {
+   "run": 131,
+   "target_bits": 121.0,
+   "offset_bits": 120.99,
+   "wait_clocks": 1470,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 133
+  },
+  {
+   "run": 132,
+   "target_bits": 122.0,
+   "offset_bits": 121.99,
+   "wait_clocks": 1428,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 134
+  },
+  {
+   "run": 133,
+   "target_bits": 123.0,
+   "offset_bits": 122.99,
+   "wait_clocks": 1392,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 135
+  },
+  {
+   "run": 134,
+   "target_bits": 124.0,
+   "offset_bits": 123.99,
+   "wait_clocks": 1350,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 136
+  },
+  {
+   "run": 135,
+   "target_bits": 125.0,
+   "offset_bits": 124.99,
+   "wait_clocks": 1308,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 137
+  },
+  {
+   "run": 136,
+   "target_bits": 126.0,
+   "offset_bits": 125.99,
+   "wait_clocks": 1272,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 138
+  },
+  {
+   "run": 137,
+   "target_bits": 127.0,
+   "offset_bits": 126.99,
+   "wait_clocks": 1230,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 139
+  },
+  {
+   "run": 138,
+   "target_bits": 128.0,
+   "offset_bits": 127.99,
+   "wait_clocks": 1188,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 140
+  },
+  {
+   "run": 139,
+   "target_bits": 129.0,
+   "offset_bits": 128.99,
+   "wait_clocks": 1188,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 141
+  },
+  {
+   "run": 140,
+   "target_bits": 130.0,
+   "offset_bits": 129.99,
+   "wait_clocks": 1110,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 142
+  },
+  {
+   "run": 141,
+   "target_bits": 131.0,
+   "offset_bits": 130.99,
+   "wait_clocks": 1068,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 143
+  },
+  {
+   "run": 142,
+   "target_bits": 132.0,
+   "offset_bits": 131.99,
+   "wait_clocks": 1032,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 144
+  },
+  {
+   "run": 143,
+   "target_bits": 133.0,
+   "offset_bits": 132.99,
+   "wait_clocks": 990,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 145
+  },
+  {
+   "run": 144,
+   "target_bits": 134.0,
+   "offset_bits": 133.99,
+   "wait_clocks": 948,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 146
+  },
+  {
+   "run": 145,
+   "target_bits": 135.0,
+   "offset_bits": 134.99,
+   "wait_clocks": 912,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 147
+  },
+  {
+   "run": 146,
+   "target_bits": 136.0,
+   "offset_bits": 135.99,
+   "wait_clocks": 870,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 148
+  },
+  {
+   "run": 147,
+   "target_bits": 137.0,
+   "offset_bits": 136.99,
+   "wait_clocks": 828,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 149
+  },
+  {
+   "run": 148,
+   "target_bits": 138.0,
+   "offset_bits": 137.99,
+   "wait_clocks": 792,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 150
+  },
+  {
+   "run": 149,
+   "target_bits": 139.0,
+   "offset_bits": 138.99,
+   "wait_clocks": 786,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 151
+  },
+  {
+   "run": 150,
+   "target_bits": 140.0,
+   "offset_bits": 139.99,
+   "wait_clocks": 708,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 152
+  },
+  {
+   "run": 151,
+   "target_bits": 141.0,
+   "offset_bits": 140.99,
+   "wait_clocks": 672,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 153
+  },
+  {
+   "run": 152,
+   "target_bits": 142.0,
+   "offset_bits": 141.99,
+   "wait_clocks": 630,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 154
+  },
+  {
+   "run": 153,
+   "target_bits": 143.0,
+   "offset_bits": 142.99,
+   "wait_clocks": 588,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 155
+  },
+  {
+   "run": 154,
+   "target_bits": 144.0,
+   "offset_bits": 143.99,
+   "wait_clocks": 552,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 156
+  },
+  {
+   "run": 155,
+   "target_bits": 145.0,
+   "offset_bits": 144.99,
+   "wait_clocks": 510,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 157
+  },
+  {
+   "run": 156,
+   "target_bits": 146.0,
+   "offset_bits": 145.99,
+   "wait_clocks": 468,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 158
+  },
+  {
+   "run": 157,
+   "target_bits": 147.0,
+   "offset_bits": 146.99,
+   "wait_clocks": 432,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 159
+  },
+  {
+   "run": 158,
+   "target_bits": 148.0,
+   "offset_bits": 147.99,
+   "wait_clocks": 390,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 160
+  },
+  {
+   "run": 159,
+   "target_bits": 149.0,
+   "offset_bits": 148.99,
+   "wait_clocks": 348,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 161
+  },
+  {
+   "run": 160,
+   "target_bits": 150.0,
+   "offset_bits": 149.99,
+   "wait_clocks": 312,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 162
+  },
+  {
+   "run": 161,
+   "target_bits": 151.0,
+   "offset_bits": 150.99,
+   "wait_clocks": 270,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 163
+  },
+  {
+   "run": 162,
+   "target_bits": 152.0,
+   "offset_bits": 151.99,
+   "wait_clocks": 270,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 164
+  },
+  {
+   "run": 163,
+   "target_bits": 153.0,
+   "offset_bits": 152.99,
+   "wait_clocks": 186,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 165
+  },
+  {
+   "run": 164,
+   "target_bits": 154.0,
+   "offset_bits": 153.99,
+   "wait_clocks": 150,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 166
+  },
+  {
+   "run": 165,
+   "target_bits": 155.0,
+   "offset_bits": 154.99,
+   "wait_clocks": 108,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 167
+  },
+  {
+   "run": 166,
+   "target_bits": 156.0,
+   "offset_bits": 155.99,
+   "wait_clocks": 72,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 168
+  },
+  {
+   "run": 167,
+   "target_bits": 157.0,
+   "offset_bits": 156.99,
+   "wait_clocks": 30,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 169
+  },
+  {
+   "run": 168,
+   "target_bits": 158.0,
+   "offset_bits": 157.99,
+   "wait_clocks": 0,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 170
+  },
+  {
+   "run": 169,
+   "target_bits": 159.0,
+   "offset_bits": 158.99,
+   "wait_clocks": 0,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 171
+  },
+  {
+   "run": 170,
+   "target_bits": 160.0,
+   "offset_bits": 159.99,
+   "wait_clocks": 0,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 172
+  },
+  {
+   "run": 171,
+   "target_bits": 161.0,
+   "offset_bits": 160.99,
+   "wait_clocks": 0,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 173
+  },
+  {
+   "run": 172,
+   "target_bits": 162.0,
+   "offset_bits": 161.99,
+   "wait_clocks": 0,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 174
+  },
+  {
+   "run": 173,
+   "target_bits": 163.0,
+   "offset_bits": 162.99,
+   "wait_clocks": 0,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 175
+  },
+  {
+   "run": 174,
+   "target_bits": 164.0,
+   "offset_bits": 163.99,
+   "wait_clocks": 0,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 176
+  },
+  {
+   "run": 175,
+   "target_bits": 165.0,
+   "offset_bits": 164.99,
+   "wait_clocks": 0,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 177
+  },
+  {
+   "run": 176,
+   "target_bits": 166.0,
+   "offset_bits": 165.99,
+   "wait_clocks": 0,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 178
+  },
+  {
+   "run": 177,
+   "target_bits": 167.0,
+   "offset_bits": 166.99,
+   "wait_clocks": 0,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 179
+  },
+  {
+   "run": 178,
+   "target_bits": 168.0,
+   "offset_bits": 167.99,
+   "wait_clocks": 0,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 180
+  },
+  {
+   "run": 179,
+   "target_bits": 169.0,
+   "offset_bits": 168.99,
+   "wait_clocks": 0,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 181
+  },
+  {
+   "run": 180,
+   "target_bits": 170.0,
+   "offset_bits": 169.99,
+   "wait_clocks": 0,
+   "naks": 0,
+   "ok": true,
+   "status": 0,
+   "count": 182
+  }
+ ]
+}

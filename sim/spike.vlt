@@ -1,0 +1,6 @@
+`verilator_config
+// What the spike's tests touch: the testbench's own signals and the SRAM
+// contents. Everything else stays private, so Verilator can optimise it
+// (sim/run.py --visible exposes all).
+public_flat_rw -module "tb_spike" -var "*"
+public_flat_rd -module "SRAM_1P_behavioral_bm_bist" -var "memory"

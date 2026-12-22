@@ -1,0 +1,19 @@
+[options]
+mode bmc
+depth 28
+
+[engines]
+abc bmc3
+
+[script]
+read_verilog -sv fermata_rvc.v fermata_crc.v split_core.v ref_core.v
+read_verilog -formal miter.sv
+chparam -set BOOT 4'b0000 miter
+prep -top miter
+
+[files]
+../../src/fermata_rvc.v
+../../src/fermata_crc.v
+split_core.v
+ref_core.v
+miter.sv

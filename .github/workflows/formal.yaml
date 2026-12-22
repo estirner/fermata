@@ -1,0 +1,30 @@
+name: formal
+on: [push, workflow_dispatch]
+# The proofs that take seconds to minutes (docs/verification.md sections 5 and
+# 5b), the shipped netlist against the RTL among them. The older pipeline
+# steps, formal/xw and formal/iow, take about an hour and are run by hand.
+jobs:
+  formal:
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        proof: [iso, gate, halt, lane, lane15, addr, sp]
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - name: Install the OSS CAD Suite
+        uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          version: '2026-10-26'
+
+      # The cells' logic functions, from the process kit that the layout used
+      - name: Fetch the Liberty file
+        if: matrix.proof == 'gate'
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/cells.lib" https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
+          echo "LIBERTY=$RUNNER_TEMP/cells.lib" >> "$GITHUB_ENV"
+
+      - name: Prove
+        run: formal/${{ matrix.proof }}/run.sh

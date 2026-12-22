@@ -1,0 +1,7 @@
+wire.log
+*.bin
+flash.vcd
+master.vcd
+sigrok.txt
+layout.txt
+i2s*.vcd

@@ -1,0 +1,4 @@
+`verilator_config
+// What tests of tb_chip touch: its own signals and the SRAM contents.
+public_flat_rw -module "tb_chip" -var "*"
+public_flat_rd -module "SRAM_1P_behavioral_bm_bist" -var "memory"

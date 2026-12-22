@@ -1,0 +1,24 @@
+[tasks]
+prove
+cover
+refute
+
+[options]
+prove: mode prove
+prove: depth 2
+cover: mode cover
+cover: depth 20
+refute: mode bmc
+refute: depth 16
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read_verilog -sv -DFORMAL_ISO fermata_pins.v
+read_verilog -formal pins.sv
+prep -top iso_pins
+
+[files]
+../../src/fermata_pins.v
+pins.sv

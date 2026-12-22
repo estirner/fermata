@@ -1,0 +1,15 @@
+[options]
+mode prove
+depth 4
+
+[engines]
+smtbmc yices
+
+[script]
+read_verilog -sv soc_3.v
+read_verilog -formal io_eq.sv
+prep -top io_eq
+
+[files]
+../ref/soc_3.v
+io_eq.sv

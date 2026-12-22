@@ -1,0 +1,5 @@
+ref_core.v
+iow_run/
+iow_halted/
+io_eq/
+*.log

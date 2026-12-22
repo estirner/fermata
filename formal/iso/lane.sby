@@ -1,0 +1,52 @@
+[tasks]
+lane0
+lane1
+
+[options]
+mode prove
+depth 2
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read_verilog -sv fermata_lane.v lane_iso.v
+lane0: chparam -set WHICH 0 -set TXD 6 -set RXD 8 -set MBOX 1 -set FULL 1 lane_iso
+lane1: chparam -set WHICH 0 -set TXD 2 -set RXD 2 -set MBOX 0 -set FULL 0 lane_iso
+prep -flatten -top lane_iso
+# Every register has the asynchronous reset, so both copies start alike
+select -assert-none t:$dff t:$dffe
+memory_map
+async2sync
+opt_clean
+rename lane_iso gold
+design -stash gold
+read_verilog -sv fermata_lane.v lane_iso.v
+lane0: chparam -set WHICH 1 -set TXD 6 -set RXD 8 -set MBOX 1 -set FULL 1 lane_iso
+lane1: chparam -set WHICH 1 -set TXD 2 -set RXD 2 -set MBOX 0 -set FULL 0 lane_iso
+prep -flatten -top lane_iso
+memory_map
+async2sync
+opt_clean
+rename lane_iso gate
+design -stash gate
+design -copy-from gold -as gold gold
+design -copy-from gate -as gate gate
+# Pair every wire of the two copies by name but those that show the last read
+# address: the two registers named in lane_iso.v and the logic in front of them
+equiv_make -blacklist blacklist.txt gold gate equiv
+cd equiv
+equiv_miter -assert miter t:$equiv
+# Both copies now read the first copy's registers, and every register and
+# wire of the second is asserted equal to the first's: one step of induction
+cd miter
+equiv_remove -gold t:$equiv
+cd
+hierarchy -top miter
+setundef -init -zero
+opt_clean
+
+[files]
+../../src/fermata_lane.v
+lane_iso.v
+blacklist.txt

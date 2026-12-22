@@ -1,0 +1,148 @@
+"""10BASE-T for the harness: the test frame, CRC32, Manchester decoding, the TAP device.
+
+The reference transmitter (rtl/eth10_tx_ping.v) sends an ICMP echo request
+from 10.77.0.2 (MAC 02:00:00:00:00:01) to the TAP interface at 10.77.0.1
+(MAC 02:00:00:00:00:fe). The testbench decodes the Manchester waveform,
+checks the frame check sequence, strips it and writes the frame into tap0;
+the kernel's echo reply is the oracle. `python harness/eth10.py` writes
+rtl/eth_frame_rom.vh, the frame the RTL sends (it computes the FCS itself).
+
+Manchester as in IEEE 802.3: each 100-ns bit is two halves and the second
+half carries the bit, so a 1 rises in mid-bit and a 0 falls. Bytes go LSB first.
+"""
+import fcntl
+import os
+import struct
+
+TAP_IP, DUT_IP = bytes([10, 77, 0, 1]), bytes([10, 77, 0, 2])
+TAP_MAC, DUT_MAC = bytes.fromhex('0200000000fe'), bytes.fromhex('020000000001')
+ICMP_ID, ICMP_SEQ = 0x7065, 1
+PAYLOAD = b'esoteric: 10BASE-T ping from RTL'
+PREAMBLE = bytes([0x55] * 7 + [0xD5])
+
+
+def inet_checksum(b):
+    if len(b) % 2:
+        b += b'\0'
+    s = sum(struct.unpack(f'>{len(b) // 2}H', b))
+    while s >> 16:
+        s = (s & 0xFFFF) + (s >> 16)
+    return ~s & 0xFFFF
+
+
+def crc32(data):
+    crc = 0xFFFFFFFF
+    for byte in data:
+        crc ^= byte
+        for _ in range(8):
+            crc = (crc >> 1) ^ 0xEDB88320 if crc & 1 else crc >> 1
+    return crc ^ 0xFFFFFFFF
+
+
+def echo_request(seq=ICMP_SEQ, payload=PAYLOAD, src=(DUT_MAC, DUT_IP), dst=(TAP_MAC, TAP_IP)):
+    """An echo request frame (no FCS); by default the reference transmitter's, DUT to TAP."""
+    icmp = struct.pack('>BBHHH', 8, 0, 0, ICMP_ID, seq) + payload
+    icmp = icmp[:2] + struct.pack('>H', inet_checksum(icmp)) + icmp[4:]
+    ip = struct.pack('>BBHHHBBH4s4s', 0x45, 0, 20 + len(icmp), 0x1234, 0x4000, 64, 1, 0, src[1], dst[1])
+    ip = ip[:10] + struct.pack('>H', inet_checksum(ip)) + ip[12:]
+    frame = dst[0] + src[0] + b'\x08\x00' + ip + icmp
+    return frame + b'\0' * max(0, 60 - len(frame))
+
+
+def arp_request(target_ip=DUT_IP, src=(TAP_MAC, TAP_IP)):
+    """Who has target_ip? Tell src. A broadcast frame, padded, no FCS."""
+    arp = struct.pack('>HHBBH6s4s6s4s', 1, 0x0800, 6, 4, 1, src[0], src[1], b'\0' * 6, target_ip)
+    frame = b'\xff' * 6 + src[0] + b'\x08\x06' + arp
+    return frame + b'\0' * max(0, 60 - len(frame))
+
+
+def manchester_halves(frame_with_fcs):
+    """Half-bit levels of preamble, SFD and the frame (a 1 is low then high)."""
+    out = []
+    for byte in PREAMBLE + frame_with_fcs:
+        for i in range(8):
+            b = byte >> i & 1
+            out += [1 - b, b]
+    return out
+
+
+def with_fcs(frame):
+    return frame + struct.pack('<I', crc32(frame))
+
+
+def parse_ipv4_icmp(frame):
+    """(src ip, dst ip, icmp type, id, seq, payload) of an IPv4 ICMP frame, else None."""
+    if len(frame) < 42 or frame[12:14] != b'\x08\x00' or frame[23] != 1:
+        return None
+    ihl = (frame[14] & 0xF) * 4
+    total = struct.unpack('>H', frame[16:18])[0]
+    icmp = frame[14 + ihl:14 + total]
+    if inet_checksum(frame[14:14 + ihl]) or inet_checksum(icmp):
+        return None
+    typ, _, _, ident, seq = struct.unpack('>BBHHH', icmp[:8])
+    return frame[26:30], frame[30:34], typ, ident, seq, icmp[8:]
+
+
+def manchester_decode(edges, t_end, bit_ns=100.0):
+    """Bits of one burst from its transitions [(t_ns, level)], the line low before
+    the first. The first edge of a frame is the mid-bit rise of the preamble's
+    first 1; each bit is the level a quarter-bit after its middle."""
+    if not edges:
+        return []
+    t0 = edges[0][0]
+    bits, k, j, level = [], 0, 0, 0
+    while True:
+        t = t0 + k * bit_ns + bit_ns / 4
+        if t > t_end:
+            break
+        while j < len(edges) and edges[j][0] <= t:
+            level = edges[j][1]
+            j += 1
+        bits.append(level)
+        k += 1
+    return bits
+
+
+def frame_from_bits(bits):
+    """The frame after the SFD, with its FCS, or None when there is no preamble."""
+    for i in range(len(bits) - 8):
+        if bits[i:i + 8] == [1, 0, 1, 0, 1, 0, 1, 1] and i >= 8:   # SFD 0xD5, LSB first
+            body = bits[i + 8:]
+            n = len(body) // 8
+            return bytes(sum(body[8 * b + j] << j for j in range(8)) for b in range(n))
+    return None
+
+
+class Tap:
+    TUNSETIFF, IFF_TAP, IFF_NO_PI = 0x400454CA, 0x0002, 0x1000
+
+    def __init__(self, name='tap0'):
+        self.fd = os.open('/dev/net/tun', os.O_RDWR | os.O_NONBLOCK)
+        fcntl.ioctl(self.fd, self.TUNSETIFF, struct.pack('16sH', name.encode(), self.IFF_TAP | self.IFF_NO_PI))
+
+    def write(self, frame):
+        os.write(self.fd, frame)
+
+    def read(self):
+        try:
+            return os.read(self.fd, 2048)
+        except BlockingIOError:
+            return None
+
+    def close(self):
+        os.close(self.fd)
+
+
+def write_vh(path):
+    f = echo_request()
+    lines = ['// Generated by harness/eth10.py; do not edit.', f'localparam FRAME_BYTES = {len(f)};',
+             'function [7:0] frame_byte(input [6:0] a);', '  case (a)']
+    lines += [f"    7'd{i}: frame_byte = 8'h{b:02x};" for i, b in enumerate(f)]
+    lines += ["    default: frame_byte = 8'h00;", '  endcase', 'endfunction', '']
+    open(path, 'w').write('\n'.join(lines))
+
+
+if __name__ == '__main__':
+    out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'rtl', 'eth_frame_rom.vh')
+    write_vh(out)
+    print(f'{len(echo_request())} bytes -> {out}')

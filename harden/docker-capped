@@ -1,0 +1,9 @@
+#!/bin/sh
+# docker, with every `docker run` limited to FERMATA_CPUS processors (2 by
+# default): LibreLane's container would otherwise use every core of an i7
+# that reaches 100 C under all-core load. LIBRELANE_CONTAINER_ENGINE points here.
+if [ "$1" = run ]; then
+    shift
+    exec docker run --cpus="${FERMATA_CPUS:-2}" "$@"
+fi
+exec docker "$@"

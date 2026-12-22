@@ -1,0 +1,9 @@
+name: fermata
+compiler_exe: clang
+objdump_exe: llvm-objdump
+ref_model_exe: sail_riscv_sim
+udb_config: fermata.yaml
+linker_script: link.ld
+dut_include_dir: .
+harts: 1
+include_priv_tests: False

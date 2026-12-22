@@ -1,0 +1,4 @@
+ref_core.v
+sp_run/
+sp_halted/
+*.log

@@ -1,0 +1,23 @@
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+cover: mode cover
+cover: depth 40
+
+[engines]
+prove: abc pdr
+cover: smtbmc yices
+
+[script]
+read_verilog -sv -DFORMAL fermata_rvc.v fermata_crc.v fermata_core.v
+read_verilog -formal halt.sv
+prep -top halt
+
+[files]
+../../src/fermata_rvc.v
+../../src/fermata_crc.v
+../../src/fermata_core.v
+halt.sv

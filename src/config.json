@@ -1,0 +1,401 @@
+{
+  "meta": {
+    "flow": "Classic",
+    "substituting_steps": {
+      "+OpenROAD.GeneratePDN": "Fermata.SramStripes",
+      "OpenROAD.STAMidPNR*": null,
+      "OpenROAD.IRDropReport": "Fermata.IRDropReport"
+    }
+  },
+  "//sta": "LibreLane 3.1.0rc1's mid-flow timing report (OpenROAD.STAMidPNR) stops when PNR_CORNERS names several corners (report_power wants one scene); it only reports, so it is left out. Sign-off timing runs at every corner.",
+  "//irdrop": "OpenROAD 26 takes the power stripes that join each SRAM's two supply pins for shorts, because the abstracts block the gap between them; harden/sram_gaps.py opens a gap for this one check where the macro's real layout is empty.",
+  "//": "Tiny Tapeout's cmos5l template configuration, plus Fermata's five SRAM macros.",
+  "//floorplan": "Every macro on a die edge (8x4, docs/layout.md, probes A-E13 on 2026-11-14/15): the data SRAM bottom left from x 20.16 (the tile stripes at 12.88 and 16.98 must survive beside it), regs1 bottom middle and regs2 at the top directly above it (both from x 447.36, so their supply columns line up and the core's vertical traffic between the banks and the register files has an open column), the instruction banks bottom right with their right edge at 1709.56 (the stripes at 1712.88 and 1716.98 must survive); every SRAM's pins face the logic. A data SRAM inside the logic drew 6,816 Metal4 shorts from nets crossing it; regs2 over the column's top left 56 violations, aligned with regs1 none (probe E13: global routing overflow 71, detailed routing clean after six iterations).",
+  "//density": "Placement density 58 percent of a 54 percent utilisation: 70 left global routing overflow at 12,993 against 11,174 (probes A and B, 2026-11-14).",
+  "PL_TARGET_DENSITY_PCT": 58,
+  "CLOCK_PERIOD": 16.667,
+  "//synth": "AREA 0 was LibreLane's default for this PDK until 3.1.0rc1 took DELAY 4, which makes 39,229 nets of the same RTL instead of 29,769 and global routing overflow 28,617 instead of 238 (probe T2, 2026-12-22).",
+  "SYNTH_STRATEGY": "AREA 0",
+  "//sdc": "fermata.sdc is LibreLane's base.sdc with 0.1 ns clock uncertainty for hold instead of 0.25 (setup keeps 0.25); the file says why. Placement-stage hold repair keeps 0.05 ns of margin instead of 0.1, since repair after global routing runs again with real parasitics (2026-11-10).",
+  "PNR_SDC_FILE": "dir::fermata.sdc",
+  "SIGNOFF_SDC_FILE": "dir::fermata.sdc",
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.05,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.1,
+  "RUN_LINTER": 1,
+  "LINTER_INCLUDE_PDK_MODELS": 1,
+  "CLOCK_PORT": "clk",
+  "MACROS": {
+    "RM_IHPSG13_2P_64x32_c2": {
+      "instances": {
+        "soc.regs1": {
+          "location": [
+            447.36,
+            11.34
+          ],
+          "orientation": "FS"
+        },
+        "soc.regs2": {
+          "location": [
+            447.36,
+            627.48
+          ],
+          "orientation": "N"
+        }
+      },
+      "gds": [
+        "pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_2P_64x32_c2.gds"
+      ],
+      "lef": [
+        "pdk_dir::libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_2P_64x32_c2.lef"
+      ],
+      "lib": {
+        "*_typ_*": [
+          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_2P_64x32_c2_typ_1p20V_25C.lib"
+        ],
+        "*_slow_*": [
+          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_2P_64x32_c2_slow_1p08V_125C.lib"
+        ],
+        "*_fast_*": [
+          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_2P_64x32_c2_fast_1p32V_m55C.lib"
+        ]
+      },
+      "nl": [
+        "dir::../harden/stubs/RM_IHPSG13_2P_64x32_c2.v"
+      ],
+      "spice": [
+        "pdk_dir::libs.ref/sg13cmos5l_sram/cdl/RM_IHPSG13_2P_64x32_c2.cdl"
+      ]
+    },
+    "RM_IHPSG13_1P_1024x16_c2_bm_bist": {
+      "instances": {
+        "soc.imem_even": {
+          "location": [
+            1225.48,
+            11.34
+          ],
+          "orientation": "FS"
+        },
+        "soc.imem_odd": {
+          "location": [
+            1472.76,
+            11.34
+          ],
+          "orientation": "FS"
+        }
+      },
+      "gds": [
+        "pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_1024x16_c2_bm_bist.gds"
+      ],
+      "lef": [
+        "pdk_dir::libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_1024x16_c2_bm_bist.lef"
+      ],
+      "lib": {
+        "*_typ_*": [
+          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_1024x16_c2_bm_bist_typ_1p20V_25C.lib"
+        ],
+        "*_slow_*": [
+          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_1024x16_c2_bm_bist_slow_1p08V_125C.lib"
+        ],
+        "*_fast_*": [
+          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_1024x16_c2_bm_bist_fast_1p32V_m55C.lib"
+        ]
+      },
+      "nl": [
+        "dir::../harden/stubs/RM_IHPSG13_1P_1024x16_c2_bm_bist.v"
+      ],
+      "spice": [
+        "pdk_dir::libs.ref/sg13cmos5l_sram/cdl/RM_IHPSG13_1P_1024x16_c2_bm_bist.cdl"
+      ]
+    },
+    "RM_IHPSG13_1P_512x32_c2_bm_bist": {
+      "instances": {
+        "soc.dmem": {
+          "location": [
+            20.16,
+            11.34
+          ],
+          "orientation": "FS"
+        }
+      },
+      "gds": [
+        "pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_512x32_c2_bm_bist.gds"
+      ],
+      "lef": [
+        "pdk_dir::libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_512x32_c2_bm_bist.lef"
+      ],
+      "lib": {
+        "*_typ_*": [
+          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_512x32_c2_bm_bist_typ_1p20V_25C.lib"
+        ],
+        "*_slow_*": [
+          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_512x32_c2_bm_bist_slow_1p08V_125C.lib"
+        ],
+        "*_fast_*": [
+          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_512x32_c2_bm_bist_fast_1p32V_m55C.lib"
+        ]
+      },
+      "nl": [
+        "dir::../harden/stubs/RM_IHPSG13_1P_512x32_c2_bm_bist.v"
+      ],
+      "spice": [
+        "pdk_dir::libs.ref/sg13cmos5l_sram/cdl/RM_IHPSG13_1P_512x32_c2_bm_bist.cdl"
+      ]
+    }
+  },
+  "PDN_MACRO_CONNECTIONS": [
+    "soc.regs1 VPWR VGND VDD! VSS!",
+    "soc.regs1 VPWR VGND VDDARRAY! VSS!",
+    "soc.regs2 VPWR VGND VDD! VSS!",
+    "soc.regs2 VPWR VGND VDDARRAY! VSS!",
+    "soc.imem_even VPWR VGND VDD! VSS!",
+    "soc.imem_even VPWR VGND VDDARRAY! VSS!",
+    "soc.imem_odd VPWR VGND VDD! VSS!",
+    "soc.imem_odd VPWR VGND VDDARRAY! VSS!",
+    "soc.dmem VPWR VGND VDD! VSS!",
+    "soc.dmem VPWR VGND VDDARRAY! VSS!"
+  ],
+  "PDN_CFG": "dir::pdn_cfg.tcl",
+  "//pdn_violations": "pdngen checks connectivity before Fermata.SramStripes reaches the macros; LVS decides",
+  "ERROR_ON_PDN_VIOLATIONS": 0,
+  "//illegal_overlap": "Magic reads the SRAM LEF abstract, whose Metal4 OBS has a bar where VDD! meets VDDARRAY! that the GDS has no metal for; a full-height VPWR stripe trips 'illegal overlap'. KLayout DRC and LVS are the sign-off.",
+  "ERROR_ON_ILLEGAL_OVERLAPS": 0,
+  "RUN_MAGIC_DRC": 0,
+  "MAGIC_EXT_ABSTRACT_CELLS": [
+    "RM_IHPSG13_.*"
+  ],
+  "MAGIC_MACRO_STD_CELL_SOURCE": "PDK",
+  "MAGIC_DRC_USE_GDS": 0,
+  "FP_MACRO_HORIZONTAL_HALO": 2,
+  "FP_MACRO_VERTICAL_HALO": 2,
+  "PDN_HORIZONTAL_HALO": 0,
+  "PDN_VERTICAL_HALO": 0,
+  "GRT_MACRO_EXTENSION": 2,
+  "FERMATA_SRAM_PICK": 3,
+  "RUN_KLAYOUT_XOR": 0,
+  "RUN_KLAYOUT_DRC": 1,
+  "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": 0,
+  "TOP_MARGIN_MULT": 1,
+  "BOTTOM_MARGIN_MULT": 1,
+  "LEFT_MARGIN_MULT": 6,
+  "RIGHT_MARGIN_MULT": 6,
+  "FP_SIZING": "absolute",
+  "GRT_ALLOW_CONGESTION": 1,
+  "PDN_VPITCH": 50.0,
+  "PDN_VWIDTH": 2.1,
+  "RUN_CTS": 1,
+  "PDN_MULTILAYER": 0,
+  "MAGIC_DEF_LABELS": 0,
+  "MAGIC_WRITE_LEF_PINONLY": 1,
+  "OPENROAD_THREADS": 2,
+  "IO_PIN_H_LENGTH": 2,
+  "IO_PIN_V_LENGTH": 2,
+  "DRT_SAVE_DRC_REPORT_ITERS": 4,
+  "//routing_obstructions": "Metal4 is blocked over every macro during routing (their own obstructions leave gaps that detailed routing used to cut across them), and Metal1-3 in the cell-free margins above regs2 and under the bottom macros, which the router used as a highway, crossing the register files to reach it. LibreLane removes the obstructions after detailed routing.",
+  "ROUTING_OBSTRUCTIONS": [
+    [
+      "Metal4",
+      447.36,
+      11.34,
+      1150.19,
+      86.21
+    ],
+    [
+      "Metal4",
+      447.36,
+      627.48,
+      1150.19,
+      702.35
+    ],
+    [
+      "Metal4",
+      1225.48,
+      11.34,
+      1462.28,
+      347.8
+    ],
+    [
+      "Metal4",
+      1472.76,
+      11.34,
+      1709.56,
+      347.8
+    ],
+    [
+      "Metal4",
+      20.16,
+      11.34,
+      436.8,
+      202.68
+    ],
+    [
+      "Metal1",
+      447.36,
+      702.35,
+      1150.19,
+      710.64
+    ],
+    [
+      "Metal1",
+      20.16,
+      0,
+      1709.56,
+      11.34
+    ],
+    [
+      "Metal2",
+      447.36,
+      702.35,
+      1150.19,
+      710.64
+    ],
+    [
+      "Metal2",
+      20.16,
+      0,
+      1709.56,
+      11.34
+    ],
+    [
+      "Metal3",
+      447.36,
+      702.35,
+      1150.19,
+      710.64
+    ],
+    [
+      "Metal3",
+      20.16,
+      0,
+      1709.56,
+      11.34
+    ]
+  ],
+  "//fp_obstructions": "No cells where a macro walls them off, since every net to them would cross a macro: the two rows under the bottom macros (the core starts one row above the die edge), the slivers between the right bank and the die edge and left of the data SRAM, the row above regs2, and the slots between the banks and between the data SRAM and regs1. A 12 um cell-free strip runs along every SRAM's pin side. The blocks are contiguous: LibreLane cuts rows under them, and an isolated row piece leaves a rail no stripe reaches (probe E11).",
+  "FP_OBSTRUCTIONS": [
+    [
+      1462.28,
+      11.34,
+      1472.76,
+      347.8
+    ],
+    [
+      436.8,
+      11.34,
+      447.36,
+      86.21
+    ],
+    [
+      436.8,
+      86.21,
+      1150.19,
+      98.21
+    ],
+    [
+      447.36,
+      615.48,
+      1150.19,
+      627.48
+    ],
+    [
+      1225.48,
+      347.8,
+      1709.56,
+      359.8
+    ],
+    [
+      20.16,
+      202.68,
+      436.8,
+      214.68
+    ],
+    [
+      0,
+      0,
+      1724.16,
+      11.34
+    ],
+    [
+      1709.56,
+      0,
+      1724.16,
+      359.8
+    ],
+    [
+      0,
+      0,
+      20.16,
+      214.68
+    ],
+    [
+      447.36,
+      702.35,
+      1150.19,
+      710.64
+    ]
+  ],
+  "//layers_rc": "Wire capacitance in LibreLane's estimates: the tech LEF's per-layer values times 1.6 (resistance unchanged). OpenRCX, which sign-off uses, finds 1.8 times the tech LEF capacitance on the median net, and OpenROAD-flow-scripts' IHP sg13g2 platform (same Metal2-4) sets 1.8 to 2.0 times; re-timing run 0d56596's global-routed database at the slow corner gave +0.24 ns with the tech values, -2.62 ns at 1.5 times and -3.76 ns at 1.7, against -2.55 ns at sign-off (2026-11-11).",
+  "LAYERS_RC": {
+    "nom_*": {
+      "Metal1": {
+        "res": 0.00084375,
+        "cap": 0.0001100544
+      },
+      "Metal2": {
+        "res": 0.000515,
+        "cap": 0.000148832
+      },
+      "Metal3": {
+        "res": 0.000515,
+        "cap": 0.0001472
+      },
+      "Metal4": {
+        "res": 0.000515,
+        "cap": 0.0001468608
+      }
+    }
+  },
+  "//wire_rc_layers": "The estimate before global routing (placement, repair after clock-tree synthesis) averages these layers' RC. Left unset, LibreLane's get_layers -constrained also takes TopMetal1, past RT_MAX_LAYER, which LAYERS_RC leaves at zero, so that average rose only 14 percent instead of 60 (2026-11-11).",
+  "SIGNAL_WIRE_RC_LAYERS": [
+    "Metal2",
+    "Metal3",
+    "Metal4"
+  ],
+  "CLOCK_WIRE_RC_LAYERS": [
+    "Metal2",
+    "Metal3",
+    "Metal4"
+  ],
+  "//post_grt_repair": "Slew and capacitance repair also runs after global routing, with its parasitics, and keeps 30 percent slew margin (default 10). Without it the slow corner had 71 SRAM input pins slower than their 0.595 ns tables, and setup on the data SRAM's write enable was read off the end of them. Timing repair after global routing keeps 0.8 ns of setup margin, an allowance for spread: over five runs sign-off came out 0.76 ns worse to 0.37 ns better than that repair's final estimate. Hold repair at that step receives the same margin and in run lrE inserted nothing (RSZ-0064, ending at +0.048 ns against its 0.05 target); hold passes at sign-off (+0.058 ns). Both design repairs buffer wires longer than 700 um: the worst paths were weak gates on 0.9-1.4 mm nets (2026-11-12; runs lrB, lrC, lrE).",
+  "RUN_POST_GRT_DESIGN_REPAIR": true,
+  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 30,
+  "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+  "DESIGN_REPAIR_MAX_WIRE_LENGTH": 700,
+  "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 700,
+  "//post_grt_timing": "Timing repair after global routing works to 2.0 ns of setup margin and 0.1 ns of hold margin. Its parasitics come from global routing, and detailed routing's detours make some wires longer: with 1.2 ns the repair believed the worst path had 1.07 ns of slack and sign-off after routing (extracted) found -0.214 ns at the slow corner on 20 paths from one control flop; with 0.8 ns, -0.304 ns (2026-11-15).",
+  "RUN_POST_GRT_RESIZER_TIMING": true,
+  "//keep_hierarchy": "fermata_region (in fermata_core.v) is synthesized on its own: in one module, ABC (mapping for area) folds its AND/NOR trees into the high half's carry chain, and the address region came 5 ns after the low carry at the slow corner (2026-11-10).",
+  "SYNTH_KEEP_HIERARCHY_MODULES": [
+    "fermata_region"
+  ],
+  "//pnr_corners": "Placement and timing repair work against all three corners; by default they use only the typical corner, which left the slow corner 5.6 ns short at 60 MHz with 156 slew violations (2026-11-09).",
+  "PNR_CORNERS": [
+    "nom_typ_1p20V_25C",
+    "nom_slow_1p08V_125C",
+    "nom_fast_1p32V_m40C"
+  ],
+  "PL_MAX_DISPLACEMENT_Y": 300,
+  "GRT_OVERFLOW_ITERS": 10,
+  "GRT_ANTENNA_REPAIR_MARGIN": 25,
+  "DRT_ANTENNA_REPAIR_ITERS": 3,
+  "//layers": "Signals route on Metal2-4 only. Routing them on Metal1 as well (probes E7-E13, 2026-11-15) eased global routing, but the cells' abstracts do not show all their Metal1: the full run drew 8,442 KLayout DRC errors (M1.b spacing, M1.a width) and 3,417 LVS net differences (26,903 layout nets against 30,310: shorts into the cells). 10 congestion iterations: 50 raised the overflow with longer detours (4,119 on probe E2's placement).",
+  "//antenna": "Antenna repair runs after global routing, with 25 percent of margin because detailed routing makes some wires longer, and again inside detailed routing. The second was off in November: on the congested floorplans each round of diodes reopened 200-450 routing violations (probe E6), and the final layout kept 56 nets over the ratio. This floorplan routes clean in five passes, so there is room for it.",
+  "//cts": "LibreLane 3.1.0rc1 roots the clock tree in buf_16 and drops buf_1. With 3.1.0.dev3's choice the same placement needed 1,034 hold buffers instead of 1,230 and routed with 4 percent less wire (probes T6 and T7, 2026-12-22).",
+  "CTS_ROOT_BUFFER": "sg13cmos5l_buf_8",
+  "CTS_CLK_BUFFERS": [
+    "sg13cmos5l_buf_8",
+    "sg13cmos5l_buf_4",
+    "sg13cmos5l_buf_2",
+    "sg13cmos5l_buf_1"
+  ],
+  "//legaliser": "The placer may leave a cell on the right bank, 336 um tall; legalisation lifts it clear."
+}

@@ -1,0 +1,37 @@
+{
+ "flash": {
+  "id_reads": 17,
+  "ids": [
+   "c8 40 10"
+  ],
+  "reads": 40,
+  "erases": [
+   "0x3000"
+  ],
+  "programs": [
+   [
+    "0x3400",
+    256
+   ]
+  ],
+  "ok": true
+ },
+ "master": {
+  "runs": 36,
+  "reads": 36,
+  "programs": 36,
+  "during_halt": 3,
+  "period_ns": [
+   5527712,
+   5527713
+  ],
+  "ok": true
+ },
+ "i2s": {
+  "bursts": 37,
+  "judged": 3,
+  "words": 381,
+  "correct": 381,
+  "ok": true
+ }
+}

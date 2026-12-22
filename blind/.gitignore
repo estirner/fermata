@@ -1,0 +1,8 @@
+tests/vectors/
+tests/build/
+__pycache__/
+tests/__pycache__/
+arch/riscv-arch-test/
+arch/elfs/
+arch/tools/
+arch/work/

@@ -1,0 +1,26 @@
+[tasks]
+lane0 l0 p
+lane1 l1 p
+cover0 l0 c
+cover1 l1 c
+
+[options]
+p: mode prove
+c: mode cover
+cover0: depth 48
+cover1: depth 16
+
+[engines]
+p: abc pdr
+c: smtbmc boolector
+
+[script]
+read_verilog -sv -DFORMAL fermata_lane.v
+read_verilog -formal park.sv
+l0: chparam -set TXD 6 -set RXD 8 -set MB 1 park
+l1: chparam -set TXD 2 -set RXD 2 -set MB 0 -set FULL 0 park
+prep -top park
+
+[files]
+../../src/fermata_lane.v
+park.sv

@@ -1,0 +1,98 @@
+{
+ "uart": {
+  "rx": "hello, fermata\r",
+  "tx": "HELLO, FERMATA\r\n",
+  "errors": [],
+  "ok": true
+ },
+ "spi": {
+  "lines": [
+   "spiflash-1: Command: Read identification (RDID)",
+   "spiflash-1: Manufacturer ID: 0xef",
+   "spiflash-1: Memory type: 0x40",
+   "spiflash-1: Device ID: 0x18",
+   "spiflash-1: Read identification (RDID): Device = Adesto Unknown"
+  ],
+  "reads": 34,
+  "ok": true
+ },
+ "can": {
+  "frames": 21,
+  "good": 20,
+  "damaged": [
+   [
+    [
+     0,
+     12,
+     202,
+     254
+    ],
+    "ACK"
+   ]
+  ],
+  "sequence": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ok": true
+ },
+ "ws2812": {
+  "leds": 122,
+  "frames": 40,
+  "first": [
+   "#ff0000",
+   "#00ff00",
+   "#0000ff",
+   "#00ff00",
+   "#0000ff",
+   "#ff0000"
+  ],
+  "ok": true
+ },
+ "halts": {
+  "can_polite": {
+   "request_ns": 3523834,
+   "halted_ns": 3542333,
+   "frame_sof_ns": 3402289,
+   "chip_tx_end_ns": 3542283,
+   "request_during_tx": true,
+   "halted_after_tx": true,
+   "ok": true
+  },
+  "can_forced": {
+   "request_ns": 4769668,
+   "halted_ns": 4770018,
+   "frame_sof_ns": 4716103,
+   "chip_tx_end_ns": 4854097,
+   "request_during_tx": true,
+   "halted_after_tx": false,
+   "ok": true
+  },
+  "spi_polite": {
+   "request_ns": 7456943,
+   "halted_ns": 7477626,
+   "cs_low_at_request": true,
+   "cs_rise_ns": 7477576,
+   "ok": true
+  },
+  "ok": true
+ }
+}

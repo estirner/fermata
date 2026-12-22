@@ -1,0 +1,62 @@
+{
+ "dali": {
+  "levels": [
+   128,
+   254,
+   0
+  ],
+  "broadcast": 3,
+  "ok": true
+ },
+ "dmx512": {
+  "packets": 3,
+  "good": 3,
+  "first": [
+   [
+    0,
+    15,
+    31,
+    47,
+    63,
+    79,
+    95,
+    111,
+    127,
+    143,
+    159,
+    175,
+    191,
+    207,
+    223,
+    239,
+    255
+   ]
+  ],
+  "invalid": 0,
+  "ok": true
+ },
+ "ir_nec": {
+  "lines": [
+   "ir_nec-1: Address: 0x00",
+   "ir_nec-1: Address#: 0xFF",
+   "ir_nec-1: Command: 0x45",
+   "ir_nec-1: Command#: 0xBA"
+  ],
+  "ok": true
+ },
+ "onewire": {
+  "roms": 11,
+  "rom": [
+   "0x720201efbeadde28"
+  ],
+  "warnings": 0,
+  "firmware": {
+   "ow_present": 1,
+   "ow_reads": 11,
+   "ow_crc_ok": 11,
+   "ow_rom_lo": 3199065640,
+   "ow_rom_hi": 1912734191
+  },
+  "ok": true
+ }
+}

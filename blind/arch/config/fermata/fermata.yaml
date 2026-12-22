@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/riscv/riscv-unified-db/main/spec/schemas/config_schema.json
+---
+$schema: config_schema.json#
+kind: architecture configuration
+type: fully configured
+name: fermata
+arch_overlay: fermata
+description: Fermata RV32EC machine-mode hart, no interrupts or trap vector
+
+# Sources: specs/isa.md sections 1-4.  UDB 0.1.18 has no E base-ISA extension,
+# so the local overlay in udb/ext/E.yaml declares E.  Sm is declared only to
+# make MXLEN expressible; include_priv_tests is false in test_config.yaml and
+# STANDARD_SM_SUPPORTED is undefined in rvmodel_macros.h.
+implemented_extensions:
+  - { name: E, version: "= 2.0.0" }
+  - { name: C, version: "= 2.0" }
+  - { name: Zca, version: "= 1.0.0" }
+  - { name: Zicsr, version: "= 2.0" }
+  - { name: Zifencei, version: "= 2.0" }
+  - { name: Sm, version: "= 1.11.0" }
+
+params:
+  MXLEN: 32
+  PHYS_ADDR_WIDTH: 32
+  M_MODE_ENDIANNESS: little
+  # isa.md section 3: misa = 0x40800014 (RV32, C, E, X), read-only.
+  MISA_CSR_IMPLEMENTED: true
+  NON_STANDARD_EXTENSION_IMPLEMENTED: true
+  MUTABLE_MISA_C: false
+  TRAP_ON_ECALL_FROM_M: true
+  TRAP_ON_EBREAK: true
+  TRAP_ON_UNIMPLEMENTED_INSTRUCTION: true
+  TRAP_ON_RESERVED_INSTRUCTION: true
+  TRAP_ON_UNIMPLEMENTED_CSR: true
+  TRAP_ON_ILLEGAL_WLRL: false
+  # A fault halts the hart; the debugger reads the faulting PC.
+  PRECISE_SYNCHRONOUS_EXCEPTIONS: true
+  # isa.md section 1/4: a misaligned load or store faults and halts.
+  MISALIGNED_LDST: false
+  MISALIGNED_LDST_EXCEPTION_PRIORITY: high
+  # isa.md section 3: mvendorid/marchid/mimpid read 0, mhartid = 0-3.
+  # UDB rejects ARCH_ID_VALUE/IMP_ID_VALUE = 0, so they are declared
+  # unimplemented; an unimplemented read-only CSR reads 0, which is the
+  # architecturally visible value.
+  MARCHID_IMPLEMENTED: false
+  MIMPID_IMPLEMENTED: false
+  VENDOR_ID_BANK: 0x0
+  VENDOR_ID_OFFSET: 0x0
+  # No mtval CSR exists.  The width is a UDB placeholder.
+  MTVAL_WIDTH: 0
+  REPORT_VA_IN_MTVAL_ON_BREAKPOINT: false
+  REPORT_VA_IN_MTVAL_ON_LOAD_MISALIGNED: false
+  REPORT_VA_IN_MTVAL_ON_STORE_AMO_MISALIGNED: false
+  REPORT_VA_IN_MTVAL_ON_INSTRUCTION_MISALIGNED: false
+  REPORT_VA_IN_MTVAL_ON_LOAD_ACCESS_FAULT: false
+  REPORT_VA_IN_MTVAL_ON_STORE_AMO_ACCESS_FAULT: false
+  REPORT_VA_IN_MTVAL_ON_INSTRUCTION_ACCESS_FAULT: false
+  REPORT_ENCODING_IN_MTVAL_ON_ILLEGAL_INSTRUCTION: false
+  # No mtvec CSR exists.  MTVEC_* are UDB placeholders.
+  MTVEC_ACCESS: ro
+  MTVEC_MODES: [0]
+  MTVEC_ILLEGAL_WRITE_BEHAVIOR: custom
+  WFI_U_MODE: false
+  # isa.md section 2: wfi is a no-op, so it retires immediately.
+  WFI_FINITE: true
+  MEI_INTR_IMPL: false
+  MSI_INTR_IMPL: false
+  MTI_INTR_IMPL: false
+  PMA_GRANULARITY: 2
+  NUM_PMP_ENTRIES: 0
+  MCOUNTINHIBIT_IMPLEMENTED: false
+  HPM_COUNTER_EN: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+  MCOUNTENABLE_EN: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]

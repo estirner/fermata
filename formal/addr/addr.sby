@@ -1,0 +1,20 @@
+[tasks]
+chip
+wide
+
+[options]
+mode prove
+depth 3
+
+[engines]
+smtbmc yices
+
+[script]
+read_verilog -sv -DFORMAL fermata_rvc.v fermata_crc.v fermata_core.v
+wide: chparam -set IAW 16 -set DAW 16 fermata_core
+prep -top fermata_core
+
+[files]
+../../src/fermata_rvc.v
+../../src/fermata_crc.v
+../../src/fermata_core.v

@@ -1,0 +1,146 @@
+<title>Fermata Halt Map</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one column, a lab notebook page: a lead, the chart across the column, the reading of it below. */
+:root {
+  --paper: #ffffff;
+  --ink: #16202a;
+  --ink-2: #4a5866;
+  --rule: #d7dee5;
+  --band: #eef3f7;
+  --waited: #0e7490;
+  --nak: #c2410c;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+body { background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.55; }
+main { max-width: 920px; margin: 0 auto; padding-block: 40px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+header { display: grid; gap: 10px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+h1 { font-size: clamp(28px, 4.2vw, 40px); line-height: 1.15; margin: 0; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 19px; margin: 0; font-weight: 600; text-wrap: balance; }
+p { margin: 0; max-width: 66ch; }
+.lead { font-size: 18px; color: var(--ink); }
+figure { margin: 0; display: grid; gap: 10px; }
+.chart-wrap { overflow-x: auto; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding-block: 8px; }
+svg { display: block; width: 100%; min-width: 560px; height: auto; font-family: var(--mono); }
+.legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px 24px; }
+.fact { display: grid; gap: 2px; border-left: 2px solid var(--rule); padding-left: 12px; }
+.fact b { font-family: var(--mono); font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.fact small { color: var(--ink-2); font-size: 13px; }
+section { display: grid; gap: 12px; }
+code { font-family: var(--mono); font-size: 0.92em; background: var(--band); padding: 1px 5px; border-radius: 3px; }
+#tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--paper); font-family: var(--mono); font-size: 12px; line-height: 1.45; padding: 7px 9px; border-radius: 4px; white-space: nowrap; }
+.dot { cursor: default; }
+.dot:focus { outline: none; }
+.dot:focus-visible, .dot:hover { stroke: var(--ink); stroke-width: 1.5; }
+@media (prefers-reduced-motion: no-preference) { .dot { transition: r 0.1s; } }
+</style>
+<main>
+  <header>
+    <div class="eyebrow">Fermata · act 3 · RTL simulation, 2026-11-14</div>
+    <h1>Fermata Halt Map</h1>
+    <p class="lead">One low-speed USB interrupt transfer, run 181 times. In each run the debugger's halt request reaches hart 0, the hart that speaks USB, one bit time later than in the run before. The chart shows how long each halt waited before it took effect, and every run is checked against the host's view of the bus.</p>
+  </header>
+
+  <figure>
+    <div class="chart-wrap" id="wrap" style="position:relative">
+      <svg id="chart" viewBox="0 0 900 400" role="img" aria-label="Halt wait in microseconds against the moment of the halt request, in bit times from the start of the transaction">
+      </svg>
+      <div id="tip" hidden></div>
+    </div>
+    <div class="legend">
+      <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="var(--waited)"></circle></svg>No NAK: the halt waited for the transaction to end, or came after it</span>
+      <span><svg width="14" height="14" aria-hidden="true"><path d="M7 1 L13 7 L7 13 L1 7 Z" fill="var(--nak)"></path></svg>One NAK: halted before the token's SYNC, so the parked lane answered that poll</span>
+    </div>
+  </figure>
+
+  <div class="facts" id="facts"></div>
+
+  <section>
+    <h2>Reading it</h2>
+    <p>A halt from the debugger is polite: it takes effect only when everything the hart owns is between units. Hart 0 owns lane 0, and the lane counts a transaction as one unit, from the IN token's SYNC through the report it sends and the host's ACK. A request that lands inside the transaction waits for that ACK, so the wait falls one bit time for every bit the request comes later, and reaches zero as the transaction ends. A request that lands before the token's SYNC is complete finds the lane between units, and the hart halts at once. The lane then answers that poll by itself with a NAK, its park rule, and the host simply polls again after the resume. A request that lands after the ACK finds the lane between units again, and costs neither a wait nor a NAK.</p>
+    <p>Every run passed the same check: the transfer completed, the report counter rose by exactly one, and only the timing and the number of NAKs differed from a run without a halt. A halt changes when, never what.</p>
+  </section>
+
+  <section>
+    <h2>How it was made</h2>
+    <p>The chip's RTL in Verilator, running the HID firmware (<code>fw/hid</code>), with the harness's USB host model on the wire and the halt request sent as a real JTAG write of the debug module's <code>dmcontrol.haltreq</code>. One bit time is 40 clocks at 60 MHz. Command: <code>sim/run.py haltmap</code>; data in <code>docs/data/haltmap-hid-in.json</code>. Packet spans are drawn from the wire timing of low-speed USB (SYNC, PID, payload, CRC16, EOP) and the lane's reply delay.</p>
+  </section>
+</main>
+<script>
+const DATA = {"span_bits":160.0,"runs":[[-10.26,0,1,1],[-9.0,0,1,1],[-8.0,0,1,1],[-7.0,0,1,1],[-6.0,0,1,1],[-5.0,0,1,1],[-4.0,0,1,1],[-3.0,0,1,1],[-2.0,0,1,1],[-1.0,0,1,1],[-0.0,0,1,1],[1.0,0,1,1],[2.0,0,1,1],[3.0,0,1,1],[4.0,0,1,1],[5.0,0,1,1],[6.0,0,1,1],[7.0,0,1,1],[8.0,0,1,1],[9.0,0,1,1],[10.0,0,1,1],[11.0,5868,0,1],[12.0,5832,0,1],[13.0,5790,0,1],[14.0,5748,0,1],[15.0,5706,0,1],[16.0,5670,0,1],[17.0,5628,0,1],[18.0,5586,0,1],[19.0,5550,0,1],[20.0,5508,0,1],[21.0,5466,0,1],[22.0,5430,0,1],[23.0,5388,0,1],[24.0,5346,0,1],[25.0,5310,0,1],[26.0,5268,0,1],[27.0,5232,0,1],[28.0,5190,0,1],[29.0,5148,0,1],[30.0,5112,0,1],[31.0,5070,0,1],[32.0,5028,0,1],[33.0,5028,0,1],[34.0,4950,0,1],[35.0,4908,0,1],[36.0,4872,0,1],[37.0,4830,0,1],[38.0,4788,0,1],[39.0,4752,0,1],[40.0,4710,0,1],[41.0,4668,0,1],[42.0,4632,0,1],[43.0,4590,0,1],[44.0,4548,0,1],[45.0,4512,0,1],[46.0,4470,0,1],[47.0,4428,0,1],[48.0,4392,0,1],[49.0,4350,0,1],[50.0,4308,0,1],[51.0,4308,0,1],[52.0,4230,0,1],[53.0,4188,0,1],[54.0,4188,0,1],[55.0,4110,0,1],[56.0,4068,0,1],[57.0,4032,0,1],[57.99,3990,0,1],[58.99,3948,0,1],[59.99,3912,0,1],[60.99,3870,0,1],[61.99,3828,0,1],[62.99,3792,0,1],[63.99,3750,0,1],[64.99,3750,0,1],[65.99,3666,0,1],[66.99,3630,0,1],[67.99,3588,0,1],[68.99,3552,0,1],[69.99,3510,0,1],[70.99,3468,0,1],[71.99,3432,0,1],[72.99,3390,0,1],[73.99,3348,0,1],[74.99,3312,0,1],[75.99,3270,0,1],[76.99,3228,0,1],[77.99,3192,0,1],[78.99,3150,0,1],[79.99,3108,0,1],[80.99,3072,0,1],[81.99,3030,0,1],[82.99,2988,0,1],[83.99,2952,0,1],[84.99,2910,0,1],[85.99,2868,0,1],[86.99,2832,0,1],[87.99,2790,0,1],[88.99,2748,0,1],[89.99,2712,0,1],[90.99,2670,0,1],[91.99,2628,0,1],[92.99,2592,0,1],[93.99,2550,0,1],[94.99,2508,0,1],[95.99,2472,0,1],[96.99,2466,0,1],[97.99,2388,0,1],[98.99,2352,0,1],[99.99,2310,0,1],[100.99,2268,0,1],[101.99,2232,0,1],[102.99,2190,0,1],[103.99,2148,0,1],[104.99,2112,0,1],[105.99,2070,0,1],[106.99,2028,0,1],[107.99,1992,0,1],[108.99,1950,0,1],[109.99,1908,0,1],[110.99,1872,0,1],[111.99,1830,0,1],[112.99,1788,0,1],[113.99,1788,0,1],[114.99,1746,0,1],[115.99,1668,0,1],[116.99,1632,0,1],[117.99,1590,0,1],[118.99,1548,0,1],[119.99,1512,0,1],[120.99,1470,0,1],[121.99,1428,0,1],[122.99,1392,0,1],[123.99,1350,0,1],[124.99,1308,0,1],[125.99,1272,0,1],[126.99,1230,0,1],[127.99,1188,0,1],[128.99,1188,0,1],[129.99,1110,0,1],[130.99,1068,0,1],[131.99,1032,0,1],[132.99,990,0,1],[133.99,948,0,1],[134.99,912,0,1],[135.99,870,0,1],[136.99,828,0,1],[137.99,792,0,1],[138.99,786,0,1],[139.99,708,0,1],[140.99,672,0,1],[141.99,630,0,1],[142.99,588,0,1],[143.99,552,0,1],[144.99,510,0,1],[145.99,468,0,1],[146.99,432,0,1],[147.99,390,0,1],[148.99,348,0,1],[149.99,312,0,1],[150.99,270,0,1],[151.99,270,0,1],[152.99,186,0,1],[153.99,150,0,1],[154.99,108,0,1],[155.99,72,0,1],[156.99,30,0,1],[157.99,0,0,1],[158.99,0,0,1],[159.99,0,0,1],[160.99,0,0,1],[161.99,0,0,1],[162.99,0,0,1],[163.99,0,0,1],[164.99,0,0,1],[165.99,0,0,1],[166.99,0,0,1],[167.99,0,0,1],[168.99,0,0,1],[169.99,0,0,1]]};
+const BIT_US = 1 / 1.5;                       // one low-speed bit, in microseconds
+const runs = DATA.runs.map(([off, wait, naks, ok]) => ({ off, waitUs: wait / 60, naks, ok }));
+const svg = document.getElementById('chart');
+const NS = 'http://www.w3.org/2000/svg';
+const W = 900, H = 400, L = 64, R = 20, T = 34, B = 52;
+const xMin = -12, xMax = 172, yMax = 100;
+const x = v => L + (v - xMin) / (xMax - xMin) * (W - L - R);
+const y = v => H - B - v / yMax * (H - T - B);
+function el(tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  svg.appendChild(e);
+  return e;
+}
+const css = getComputedStyle(document.documentElement);
+const C = n => css.getPropertyValue(n).trim();
+// Packet spans, in bit times from the transaction's start (host J bit at 0)
+const bands = [
+  { a: 1, b: 36, label: 'IN token' },
+  { a: 39.1, b: 139, label: 'DATA1 report, sent by the lane' },
+  { a: 142, b: 161, label: 'ACK' },
+];
+for (const s of bands) {
+  el('rect', { x: x(s.a), y: T, width: x(s.b) - x(s.a), height: H - T - B, fill: C('--band') });
+  el('text', { x: (x(s.a) + x(s.b)) / 2, y: T - 12, 'text-anchor': 'middle', 'font-size': 12, fill: C('--ink-2') }, s.label);
+}
+// Grid and axes
+for (let v = 0; v <= yMax; v += 20) {
+  el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: C('--rule'), 'stroke-width': 1 });
+  el('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 12, fill: C('--ink-2') }, v);
+}
+for (let v = 0; v <= 160; v += 20) {
+  el('line', { x1: x(v), x2: x(v), y1: H - B, y2: H - B + 5, stroke: C('--ink-2'), 'stroke-width': 1 });
+  el('text', { x: x(v), y: H - B + 20, 'text-anchor': 'middle', 'font-size': 12, fill: C('--ink-2') }, v);
+}
+el('line', { x1: L, x2: W - R, y1: H - B, y2: H - B, stroke: C('--ink-2'), 'stroke-width': 1 });
+el('text', { x: (L + W - R) / 2, y: H - 8, 'text-anchor': 'middle', 'font-size': 12, fill: C('--ink') }, 'halt request, bit times after the transaction starts (1 bit = 0.667 µs)');
+el('text', { x: 16, y: (T + H - B) / 2, 'text-anchor': 'middle', 'font-size': 12, fill: C('--ink'), transform: `rotate(-90 16 ${(T + H - B) / 2})` }, 'wait before halting, µs');
+// Points
+const tip = document.getElementById('tip');
+const wrap = document.getElementById('wrap');
+for (const r of runs) {
+  const cx = x(r.off), cy = y(r.waitUs);
+  const naked = r.naks > 0;
+  const shape = naked
+    ? el('path', { d: `M${cx} ${cy - 5} L${cx + 5} ${cy} L${cx} ${cy + 5} L${cx - 5} ${cy} Z`, fill: C('--nak'), class: 'dot', tabindex: 0 })
+    : el('circle', { cx, cy, r: 3.4, fill: C('--waited'), class: 'dot', tabindex: 0 });
+  const text = `request at ${r.off.toFixed(2)} bits\nwaited ${r.waitUs.toFixed(1)} µs (${Math.round(r.waitUs * 60)} clocks)\n${r.naks} NAK${r.naks === 1 ? '' : 's'} · transfer ${r.ok ? 'intact' : 'BROKEN'}`;
+  const show = () => {
+    tip.textContent = text; tip.style.whiteSpace = 'pre'; tip.hidden = false;
+    const box = wrap.getBoundingClientRect(), b = shape.getBoundingClientRect();
+    let left = b.left - box.left + wrap.scrollLeft + 10, top = b.top - box.top - 54;
+    if (left + 220 > wrap.scrollWidth) left -= 240;
+    tip.style.left = left + 'px'; tip.style.top = Math.max(0, top) + 'px';
+  };
+  shape.addEventListener('mouseenter', show); shape.addEventListener('focus', show);
+  shape.addEventListener('mouseleave', () => tip.hidden = true); shape.addEventListener('blur', () => tip.hidden = true);
+}
+// Facts
+const intact = runs.filter(r => r.ok).length;
+const maxWait = Math.max(...runs.map(r => r.waitUs));
+const naked = runs.filter(r => r.naks > 0).length;
+const facts = [
+  [`${runs.length}`, 'runs, one bit apart'],
+  [`${intact} / ${runs.length}`, 'transfers intact, reports in sequence'],
+  [`${maxWait.toFixed(1)} µs`, `longest wait (${Math.round(maxWait * 60)} clocks)`],
+  [`${naked}`, 'runs with a NAK, all halted before the token'],
+];
+document.getElementById('facts').innerHTML = facts.map(([b, s]) => `<div class="fact"><b>${b}</b><small>${s}</small></div>`).join('');
+</script>

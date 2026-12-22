@@ -1,0 +1,4 @@
+ref_core.v
+xw_run/
+xw_halted/
+split_core.v

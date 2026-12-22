@@ -1,0 +1,59 @@
+# Tiny Tapeout project information
+project:
+  title:        "Fermata"
+  author:       "Sheroze"
+  discord:      ""
+  description:  "A protocol emulator you can pause in gdb while a real computer keeps talking to it"
+  language:     "Verilog"
+  clock_hz:     60000000
+
+  # 8x4, confirmed by Jane Street on 2026-11-09 (1724.16 x 710.64 um on IHP)
+  tiles: "8x4"
+
+  top_module:  "tt_um_estirner_fermata"
+
+  source_files:
+    - "project.v"
+    - "fermata_soc.v"
+    - "fermata_core.v"
+    - "fermata_rvc.v"
+    - "fermata_crc.v"
+    - "fermata_io.v"
+    - "fermata_pins.v"
+    - "fermata_lane.v"
+    - "hazard3/hazard3_dm.v"
+    - "hazard3/hazard3_jtag_dtm.v"
+    - "hazard3/hazard3_jtag_dtm_core.v"
+    - "hazard3/hazard3_apb_async_bridge.v"
+    - "hazard3/hazard3_reset_sync.v"
+    - "hazard3/hazard3_sync_1bit.v"
+
+pinout:
+  ui[0]: "TCK"
+  ui[1]: "TMS"
+  ui[2]: "TDI"
+  ui[3]: "10BASE-T RD (comparator)"
+  ui[4]: "in 4 (SPI target SCK)"
+  ui[5]: "in 5 (SPI target MOSI)"
+  ui[6]: "in 6 (SPI target CS)"
+  ui[7]: "in 7 (SPI master MISO)"
+
+  uo[0]: "10BASE-T TD+"
+  uo[1]: "10BASE-T TD-"
+  uo[2]: "out 2 (UART TX, SPI target MISO)"
+  uo[3]: "out 3 (SPI master MOSI, I2S SD)"
+  uo[4]: "out 4 (I2S WS)"
+  uo[5]: "out 5"
+  uo[6]: "out 6"
+  uo[7]: "TDO"
+
+  uio[0]: "USB D+"
+  uio[1]: "USB D-"
+  uio[2]: "USB D- pull-up"
+  uio[3]: "I2C SDA"
+  uio[4]: "I2C SCL"
+  uio[5]: "io 5 (SPI master SCK, I2S BCK)"
+  uio[6]: "io 6 (SPI master CS)"
+  uio[7]: "io 7"
+
+yaml_version: 6

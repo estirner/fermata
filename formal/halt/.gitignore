@@ -1,0 +1,6 @@
+halt_prove/
+halt_cover/
+*.log
+halt/
+cov/
+cov_*/
