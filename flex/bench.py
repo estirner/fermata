@@ -240,7 +240,7 @@ def edges(log, pin):
     return out
 
 
-def vcd(log, path, chans, t0=0, step_ns=10, invert=()):
+def vcd(log, path, chans, t0=0, t1=None, step_ns=10, invert=()):
     """The named pins as a VCD on a step_ns grid (sigrok's sample rate)."""
     ids = {n: chr(33 + i) for i, n in enumerate(chans)}
     ks = [(ids[n], BIT[p], int(n in invert)) for n, p in chans.items()]
@@ -253,6 +253,8 @@ def vcd(log, path, chans, t0=0, step_ns=10, invert=()):
             if t < t0:
                 before = v
                 continue
+            if t1 is not None and t > t1:
+                break
             if prev is None:
                 v0 = v if before is None else before
                 f.write('#0\n' + ''.join(f'{(v0 >> k & 1) ^ x}{c}\n' for c, k, x in ks))
@@ -263,7 +265,7 @@ def vcd(log, path, chans, t0=0, step_ns=10, invert=()):
                 f.write(f'#{at}\n{ch}')
                 last = at
             prev = v
-        f.write(f'#{max(last + 1, round((log[0][-1] - t0) * 50 / 3 / step_ns))}\n')
+        f.write(f'#{max(last + 1, round(((t1 or log[0][-1]) - t0) * 50 / 3 / step_ns))}\n')
 
 
 def sigrok(path, decoders, samples=False):

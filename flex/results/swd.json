@@ -1,0 +1,34 @@
+{
+ "name": "swd",
+ "doc": "Serial Wire Debug (ARM IHI 0031, ADIv5), the probe. The bench is a target: a debug port and a memory access port.",
+ "speaks": {
+  "ok": true,
+  "units": 29,
+  "chip_ms": 3.2,
+  "image_bytes": 2198,
+  "reference_edges": 1869
+ },
+ "pauses": {
+  "ok": true,
+  "units": 37,
+  "chip_ms": 9.11,
+  "image_bytes": 2198,
+  "reference_edges": 5415,
+  "halt_wait_us": [
+   13.9,
+   33.0,
+   0.0,
+   21.9,
+   6.1,
+   60.5
+  ]
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(['0x267be481', '0x50000000', '0x00000000', '0x23000052', '0x20000000', '0x990fc35e', '0x20000000', '0x00000000', '0x990fc35e'], [645653633, 1342177280, 0, 587202642, 536870912, 2567947098, 536870912, None, 2567947098])",
+  "chip_ms": 3.2,
+  "image_bytes": 2198,
+  "reference_edges": 1869
+ },
+ "seconds": 1.8
+}

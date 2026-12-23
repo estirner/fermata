@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fermata: pause a chip in the middle of a conversation</title>
+<meta name="description" content="A protocol chip's real Verilog, running in your browser. Pause one of its programs and watch what the other end of the wire sees.">
+<style>
+:root{--paper:#f5f7f9;--card:#fff;--ink:#17222d;--dim:#5b6977;--rule:#d5dce3;--usb:#2458a6;--usb2:#b9cbe6;--eth:#0b7560;--eth2:#b5dacf;--halt:#b4470c;--halt2:#fbe6d9;--bad:#b3132b;
+ --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans)}
+main{max-width:1040px;margin:0 auto;padding:36px 20px 60px;display:grid;gap:28px}
+main>*{min-width:0}
+h1{font-size:clamp(27px,4.4vw,40px);line-height:1.13;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
+p{margin:0 0 10px;max-width:68ch}
+a{color:var(--usb)}
+.dim{color:var(--dim)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;min-width:0}
+.card h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.state{font:600 13px/1 var(--sans);padding:5px 9px;border-radius:99px;background:#e6f2ec;color:#0b5c46}
+.state.asked{background:#fff3cf;color:#775300}.state.paused{background:var(--halt2);color:var(--halt)}.state.lost{background:#fbdfe3;color:var(--bad)}
+.count{font:600 27px/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.card .row{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:10px;flex-wrap:wrap}
+button{font:600 15px/1 var(--sans);border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:6px;padding:12px 16px;cursor:pointer}
+button.quiet{background:transparent;color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,label:focus-within{outline:3px solid #7aa7ea;outline-offset:2px}
+.switch{display:flex;gap:12px 22px;align-items:center;flex-wrap:wrap}
+.switch label{display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:600}
+input[type=radio]{accent-color:var(--ink);width:17px;height:17px;margin:0}
+figure{margin:0}
+canvas{display:block;width:100%;background:var(--card);border:1px solid var(--rule);border-radius:8px}
+figcaption{margin-top:8px;color:var(--dim);font-size:15px;max-width:76ch}
+#said{font-size:17px;margin:0;min-height:3.2em;max-width:76ch}
+#said b.bad{color:var(--bad)}
+.legend{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;color:var(--dim);margin:0 0 8px}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+footer{border-top:1px solid var(--rule);padding-top:20px;color:var(--dim);font-size:15px}
+.bar{height:4px;background:var(--rule);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ink)}
+@media (max-width:640px){.cards{grid-template-columns:1fr}main{padding-top:24px}}
+</style>
+<main>
+<header>
+<h1>Pause a chip in the middle of a conversation</h1>
+<p>This page runs the real Fermata chip: its Verilog, compiled to WebAssembly, one clock at a time. One of its programs is a USB device, another an Ethernet port, and a computer on each wire is talking to them now. Pause a program, as a debugger does, and see what the computer notices.</p>
+<p class="dim" id="load">Loading the chip (300 KB).</p>
+<div class="bar" id="barbox"><i id="bar"></i></div>
+</header>
+
+<section class="switch" aria-label="How a pause works">
+<label><input type="radio" name="sp" value="on" checked> Pause at a safepoint</label>
+<label><input type="radio" name="sp" value="off"> Pause at once, like an ordinary debugger</label>
+<button class="quiet" id="again">Start again</button>
+</section>
+
+<section class="cards">
+<div class="card"><h2>USB device <span class="state" id="s0">starting</span></h2>
+<p class="dim">The computer asks it for a report every millisecond.</p>
+<div class="row"><div><div class="count" id="c0">0</div><span class="dim">reports delivered</span></div><button id="b0" disabled>Pause it</button></div></div>
+<div class="card"><h2>Ethernet port <span class="state" id="s1">starting</span></h2>
+<p class="dim">The computer pings it every millisecond.</p>
+<div class="row"><div><div class="count" id="c1">0</div><span class="dim" id="p1">pings answered</span></div><button id="b1" disabled>Pause it</button></div></div>
+</section>
+
+<p id="said" aria-live="polite"></p>
+
+<figure>
+<div class="legend"><span><i style="background:var(--usb)"></i>USB report</span><span><i style="background:var(--usb2)"></i>USB "not now" (NAK)</span><span><i style="background:var(--eth2)"></i>ping</span><span><i style="background:var(--eth)"></i>ping reply</span><span><i style="background:var(--bad)"></i>broken packet</span><span><i style="background:var(--halt2);border:1px solid #e9b795"></i>program paused</span></div>
+<canvas id="line" height="190" role="img" aria-label="The packets on both wires over the last eight milliseconds"></canvas>
+<figcaption>Both wires over the last 8 ms of the chip's time. <span id="speed"></span></figcaption>
+</figure>
+
+<figure id="closebox" hidden>
+<h2>The last pause, close up</h2>
+<canvas id="close" height="230" role="img" aria-label="The wire around the moment of the pause"></canvas>
+<figcaption id="closecap"></figcaption>
+</figure>
+
+<section>
+<h2>Why it matters</h2>
+<p>A debugger that stops a processor also stops whatever the processor was saying. When protocols are software, that leaves half a packet on the wire, and the other side gives up on the device. Fermata's debug halt waits until the program's conversations reach a point where their protocol allows a silence, then parks the pins by rules the program has set. The other programs do not move by a clock.</p>
+<p>The debugger here is the chip's own: a standard RISC-V debug port, driven over the chip's JTAG pins, the one <code>gdb</code> uses.</p>
+</section>
+<footer>
+<p><a href="https://github.com/estirner/fermata">The project on GitHub</a> · <a href="viewer.html">The chip's layout in 3D</a> · An entry for Jane Street's protocol emulator ASIC competition.</p>
+</footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const C = Object.fromEntries(['ink', 'dim', 'rule', 'usb', 'usb2', 'eth', 'eth2', 'halt', 'halt2', 'bad', 'card'].map(k => [k, css('--' + k)]));
+const w = new Worker('worker.js');
+let now = 0, packs = [], spans = [[], []], st = null, close_ = null, ready = false, lostSaid = [false, false], live = 0;
+const NAME = ['USB device', 'Ethernet port'], soon = m => m.at - m.req < 60 ? 'at once' : us(m.at - m.req) + ' after it was asked', us = c => (c / 60).toFixed(c < 6000 ? 1 : 0) + ' µs';
+const safe = () => document.querySelector('input[name=sp]:checked').value === 'on';
+
+function restart() {
+  packs = []; spans = [[], []]; st = null; close_ = null; ready = false; lostSaid = [false, false];
+  $('closebox').hidden = true; $('said').textContent = '';
+  for (const h of [0, 1]) { $('b' + h).disabled = true; $('b' + h).textContent = 'Pause it'; $('s' + h).textContent = 'starting'; $('s' + h).className = 'state'; }
+  $('barbox').hidden = false; $('load').hidden = false;
+  w.postMessage({ do: 'start', safepoints: safe() });
+}
+$('again').onclick = restart;
+document.querySelectorAll('input[name=sp]').forEach(r => r.onchange = restart);
+for (const h of [0, 1]) $('b' + h).onclick = () => {
+  const on = $('b' + h).textContent === 'Pause it';
+  w.postMessage({ do: on ? 'pause' : 'resume', h });
+  $('b' + h).disabled = true;
+};
+document.onvisibilitychange = () => w.postMessage({ do: 'sleep', on: document.hidden });
+
+w.onmessage = e => {
+  const m = e.data;
+  if (m.kind === 'loaded') restart();
+  else if (m.kind === 'error') { $('load').hidden = false; $('load').textContent = 'The chip could not run here: ' + m.text; }
+  else if (m.kind === 'step') { $('load').textContent = m.text; }
+  else if (m.kind === 'ready') { ready = true; $('barbox').hidden = true; $('load').textContent = m.text + ' Both programs are talking. Pause one.'; $('b0').disabled = $('b1').disabled = false; }
+  else if (m.kind === 'paused') {
+    spans[m.h].push([m.at, null]);
+    $('b' + m.h).textContent = 'Resume it'; $('b' + m.h).disabled = false; lostSaid[m.h] = false;
+    $('said').innerHTML = !m.mid ? 'It was paused, but it had already gone silent.' : m.safepoints
+      ? (m.h ? `The pause waited ${us(m.at - m.req)}: the reply on the wire went out whole first. While the program is paused its pings go unanswered, which Ethernet allows, and the link stays up.`
+             : `The pause waited ${us(m.at - m.req)}: the report on the wire went out whole and the computer confirmed it. Now the wire's own hardware answers every question with "not now", which USB allows for as long as it takes.`)
+      : (m.h ? `The program stopped ${soon(m)}, <b class="bad">in the middle of its reply</b>. The computer received a broken frame.`
+             : `The program stopped ${soon(m)}, <b class="bad">in the middle of a report</b>. It never saw the computer's confirmation.`);
+  }
+  else if (m.kind === 'resumed') {
+    const s = spans[m.h][spans[m.h].length - 1]; if (s) s[1] = m.now;
+    $('b' + m.h).textContent = 'Pause it'; $('b' + m.h).disabled = false;
+  }
+  else if (m.kind === 'closeup') { close_ = m; $('closebox').hidden = false; drawClose(); }
+  else if (m.kind === 'slice') {
+    now = m.now; st = m.st; packs.push(...m.packets);
+    const old = now - 60 * 9000;
+    if (packs.length > 400) packs = packs.filter(p => p.to > old);
+    if (!ready) $('bar').style.width = Math.min(100, now / 60000 / 11.2 * 100) + '%';
+    $('c0').textContent = st.reports; $('c1').textContent = st.answers; $('p1').textContent = 'of ' + st.pings + ' pings answered';
+    if (ready) for (const h of [0, 1]) {
+      const lost = st.state[h] === 'running' && st.resumes[h] > 3;
+      $('s' + h).textContent = lost ? 'gone' : { running: 'running', asked: 'finishing', paused: 'paused' }[st.state[h]];
+      $('s' + h).className = 'state ' + (lost ? 'lost' : st.state[h] === 'running' ? '' : st.state[h]);
+      if (lost && !lostSaid[h]) { lostSaid[h] = true; $('said').innerHTML = `The program runs again, but the ${NAME[h]} <b class="bad">does not come back</b>: it is stuck in a conversation that broke while it was away. This firmware has no code to recover from that, and with safepoints it needs none. Press "Start again".`; }
+      else if (!lost && st.state[h] === 'running' && spans[h].length && spans[h][spans[h].length - 1][1] && !lostSaid[h] && live !== spans[h][spans[h].length - 1][1]) {
+        const s = spans[h][spans[h].length - 1];
+        const back = packs.find(p => p.row === h && p.from > s[1] && p.dir === 'chip' && !p.err && (h ? p.name === 'reply' : p.count !== null));
+        if (back) { live = s[1]; $('said').textContent = `Resumed after ${((s[1] - s[0]) / 60000).toFixed(1)} ms, and the ${NAME[h]} carries on: ` + (h ? `ping ${back.seq} is answered.` : `the next report is number ${back.count}, and none is missing.`); }
+      }
+    }
+    $('speed').textContent = 'The simulation runs at about 1/' + Math.max(1, Math.round(60e6 / m.speed)) + ' of the real chip\'s speed on this computer.';
+    requestAnimationFrame(drawLine);
+  }
+};
+w.onerror = e => { $('load').hidden = false; $('load').textContent = 'The chip could not run here: ' + e.message; };
+
+function fit(c, h) {
+  const r = window.devicePixelRatio || 1, W = c.clientWidth;
+  if (c.width !== Math.round(W * r)) c.width = Math.round(W * r);
+  if (c.height !== Math.round(h * r)) c.height = Math.round(h * r);
+  c.style.height = h + 'px';
+  const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, h);
+  return [g, W];
+}
+const SPAN = 60 * 8000;
+function drawLine() {
+  const [g, W] = fit($('line'), 190), x = t => W - 10 - (now - t) / SPAN * (W - 20), rows = [[34, 'USB wire'], [120, 'Ethernet wire']];
+  g.font = '13px ' + css('--sans');
+  g.strokeStyle = C.rule; g.fillStyle = C.dim; g.lineWidth = 1;
+  for (let ms = Math.ceil((now - SPAN) / 60000); ms <= now / 60000; ms++) { if (ms < 0) continue; const X = Math.round(x(ms * 60000)) + .5; g.beginPath(); g.moveTo(X, 14); g.lineTo(X, 178); g.stroke(); }
+  rows.forEach(([y, name], h) => {
+    for (const s of spans[h]) { const a = Math.max(10, x(s[0])), z = x(s[1] === null ? now : s[1]); if (z > 10) { g.fillStyle = C.halt2; g.fillRect(a, y - 8, Math.max(1, z - a), 60); } }
+    g.fillStyle = C.dim; g.fillText(name, 14, y - 14);
+    g.strokeStyle = '#8c99a6'; g.beginPath(); g.moveTo(10, y + 44.5); g.lineTo(W - 10, y + 44.5); g.stroke();
+  });
+  for (const p of packs) {
+    const X = x(p.from); if (x(p.to) < 10) continue;
+    const y = rows[p.row][0], big = p.row ? p.name === 'reply' || p.name === 'ping' : p.count !== null || p.err;
+    g.fillStyle = p.err ? C.bad : p.row ? (p.dir === 'chip' ? C.eth : C.eth2) : p.name === 'NAK' ? C.usb2 : p.dir === 'chip' ? C.usb : '#93a1b0';
+    g.fillRect(X, y + (big ? 4 : 22), Math.max(1.5, x(p.to) - X), big ? 40 : 22);
+  }
+}
+function drawClose() {
+  if (!close_) return;
+  const m = close_, [g, W] = fit($('close'), 230), a = m.req - 60 * (m.h ? 8 : 60), z = m.at + 60 * (m.h ? 8 : 45), x = t => 10 + (t - a) / (z - a) * (W - 20);
+  g.font = '13px ' + css('--sans');
+  g.fillStyle = C.halt2; g.fillRect(x(m.at), 40, x(z) - x(m.at), 150);
+  const traces = m.h ? [['from the chip', 0], ['to the chip', 19]] : [['D+', 8], ['D−', 9]], col = m.h ? C.eth : C.usb;
+  traces.forEach(([name, bit], k) => {
+    const y0 = 92 + k * 62, lv = v => y0 - (v >>> bit & 1) * 28;
+    g.fillStyle = C.dim; g.fillText(name, 14, y0 - 34);
+    g.strokeStyle = col; g.lineWidth = 1.2; g.beginPath();
+    let prev = null;
+    for (const [t, v] of m.edges) { const X = x(t); if (prev === null) g.moveTo(X, lv(v)); else { g.lineTo(X, lv(prev)); g.lineTo(X, lv(v)); } prev = v; }
+    if (prev !== null) g.lineTo(x(z), lv(prev));
+    g.stroke();
+  });
+  g.textAlign = 'center';
+  for (const p of m.packets) {
+    if (p.row !== m.h || p.to < a || p.from > z) continue;
+    const X = Math.max(10, x(p.from)), Z = Math.min(W - 10, x(p.to)), label = p.err ? 'broken' : p.row ? p.name : p.count !== null ? 'report ' + p.count : p.name;
+    g.fillStyle = p.err ? C.bad : p.dir === 'chip' ? col : '#93a1b0'; g.fillRect(X, 196, Math.max(2, Z - X), 5);
+    if (Z - X > g.measureText(label).width - 6) { g.fillStyle = C.ink; g.fillText(label, (X + Z) / 2, 217); }
+  }
+  g.textAlign = 'left';
+  for (const [t, s, c, right] of [[m.req, 'debugger asks', C.ink, true], [m.at, 'program paused', C.halt, false]]) {
+    g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); g.moveTo(x(t), 24); g.lineTo(x(t), 192); g.stroke();
+    g.fillStyle = c; g.font = '600 13px ' + css('--sans'); g.textAlign = right ? 'right' : 'left'; g.fillText(s, x(t) + (right ? -4 : 4), 18);
+  }
+  g.textAlign = 'left';
+  $('closecap').textContent = m.safepoints
+    ? `${us(z - a)} of the wire. The request lands in the middle of a packet; the pause comes ${us(m.at - m.req)} later, when nothing is half said.`
+    : `${us(z - a)} of the wire. Without safepoints the program stops wherever it is.` + (m.h ? ' The wire says only what was already queued, and the frame breaks off.' : ' The packet was already queued, so it goes out, but nobody is there to hear the ACK.');
+}
+window.onresize = () => { drawLine(); drawClose(); };
+</script>
+</html>

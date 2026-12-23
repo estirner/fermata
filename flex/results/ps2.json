@@ -1,0 +1,34 @@
+{
+ "name": "ps2",
+ "doc": "PS/2 (IBM's keyboard interface), the keyboard. The bench is the host: it takes the codes, and twice holds the\nclock, asks to send and gives the keyboard a command (0xED, then the lamps), which must answer 0xFA.\n\nsigrok's decoder needs a twelfth falling edge to finish a frame and then forgets that edge, so with frames in a\nrow it loses every other start bit. Each frame is therefore given to it on its own, with the next clock's edge.",
+ "speaks": {
+  "ok": true,
+  "units": 19,
+  "chip_ms": 22.2,
+  "image_bytes": 776,
+  "reference_edges": 13268
+ },
+ "pauses": {
+  "ok": true,
+  "units": 31,
+  "chip_ms": 39.25,
+  "image_bytes": 776,
+  "reference_edges": 23497,
+  "halt_wait_us": [
+   285.6,
+   230.5,
+   180.8,
+   85.9,
+   336.7,
+   341.8
+  ]
+ },
+ "wrong": {
+  "ok": true,
+  "why": "5ec30f9981e47b265ec30f9981e47b265e",
+  "chip_ms": 22.2,
+  "image_bytes": 776,
+  "reference_edges": 13268
+ },
+ "seconds": 7.2
+}

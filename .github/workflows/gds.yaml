@@ -77,11 +77,52 @@ jobs:
           paths: "test/results.xml"
         if: always()
 
+  # GitHub Pages: the demo (site/) with the layout's 3D viewer beside it, the
+  # steps of tt-gds-action/viewer with our own first page
   viewer:
     needs: gds
     runs-on: ubuntu-26.04
     permissions:
       pages: write # to deploy to Pages
       id-token: write # to verify the deployment originates from an appropriate source
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: TinyTapeout/tt-gds-action/viewer@ttihp27a
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: tt_submission
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: gds_render
+          path: gh-pages
+
+      - name: Collect the pages
+        run: |
+          cp tt_submission/*.gds gh-pages/tinytapeout.gds
+          cp tt_submission/*.oas gh-pages/tinytapeout.oas
+          cp -r site/. gh-pages/
+          PDK=$(jq -r .PDK tt_submission/pdk.json)
+          cat > gh-pages/viewer.html <<EOF
+          <!DOCTYPE html>
+          <html lang="en"><meta charset="UTF-8"><title>The layout in 3D</title>
+          <script>
+          location.href = "https://gds-viewer.tinytapeout.com/?pdk=$PDK&model=" + encodeURIComponent(new URL("tinytapeout.oas", location.href).href);
+          </script></html>
+          EOF
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: gh-pages
+          name: github-pages-${{ github.run_attempt }}
+
+      - name: Wait for the artifact to be listed
+        run: sleep 20
+
+      - id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

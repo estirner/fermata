@@ -54,4 +54,5 @@ Two drivers on one pin at the same time are an error in every run.
 
 ## Results
 
-The draw has not happened yet.
+The draw: drand round 6753012 (23 December 2026, 10:23 UTC); `draw.json` holds
+the value, the order and the payloads. The first 24 are the trial.

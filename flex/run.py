@@ -8,7 +8,7 @@ Each protocol runs three times, from its own image:
           must wait for the unit's end (never forced), the decoder must still read
           every unit clean, and hart 3's square wave must not move by one clock
   wrong   the image built with one payload bit flipped: the judge must refuse it
-Results go to flex/results/<name>.json, and the table to flex/RESULTS.md.
+Results go to flex/results/<name>.json; flex/report.py makes the table, flex/RESULTS.md.
 """
 import argparse
 import concurrent.futures as cf
@@ -35,7 +35,7 @@ def draw():
 
 
 def payload(name):
-    if name.startswith('_'):
+    if name.startswith('_') or not os.path.exists(os.path.join(HERE, 'draw.json')):
         return bytes.fromhex('5ac30f9981e47b2612fe6da0b7384c55')      # the framework's own trial, not a drawn one
     return bytes.fromhex(draw()['payload'][name])
 
@@ -51,7 +51,8 @@ def build(name, D, wrong):
     d = os.path.join(HERE, 'build', 'p', name + ('_wrong' if wrong else ''))
     shutil.rmtree(d, ignore_errors=True)
     shutil.copytree(os.path.join(HERE, 'p', name), d, ignore=shutil.ignore_patterns('*.py', '__pycache__'))
-    shutil.copy(os.path.join(HERE, 'flex.h'), d)
+    for h in [os.path.join(HERE, 'flex.h')] + [os.path.join(HERE, 'lib', x) for x in os.listdir(os.path.join(HERE, 'lib'))]:
+        shutil.copy(h, d)
     D = bytes([D[0] ^ 0x04]) + D[1:] if wrong else D
     with open(os.path.join(d, 'draw.h'), 'w') as f:
         f.write('#pragma once\n' + ''.join(f'#define DRAW{i} 0x{x:02x}u\n' for i, x in enumerate(D)))
@@ -95,9 +96,10 @@ def simulate(name, mode, keep):
     fw, size = build(name, D, mode == 'wrong')
     b = B.Bench(fw)
     b.mode, b.result, halts = mode, {}, []
+    b.more = mode == 'pause'                                # a peer that leads goes on until the halts are done
     try:
         b.dbg = B.Debugger(b)
-        peers = [b.spawn(g) for g in t.peers(b, D)] if hasattr(t, 'peers') else []
+        peers = [b.spawn(g) for g in t.peers_(b, D)] if hasattr(t, "peers_") else []
 
         def boot():
             yield from b.dbg.start()
@@ -107,12 +109,13 @@ def simulate(name, mode, keep):
         ms = t.MS * (getattr(t, 'PAUSE_FACTOR', 2) if mode == 'pause' else 1)
         end = b.now + round(ms * 60000)
         if mode == 'pause':
-            b.run(task=b.spawn(halter(b, t, halts, random.Random(name))), until=b.now + 60000 * 4000)
+            b.run(task=b.spawn(halter(b, t, halts, random.Random(name))), until=b.now + round(60000 * getattr(t, 'LIMIT_MS', 300)))
             assert len(halts) == getattr(t, 'HALTS', HALTS), f'only {len(halts)} halts landed in a unit'
+            b.more = False
             end = max(end, b.now + round(t.MS * 60000))
         if peers and getattr(t, 'UNTIL_PEERS', False):
             for p in peers:
-                b.run(task=p, until=b.now + 60000 * 4000)
+                b.run(task=p, until=b.now + round(60000 * getattr(t, 'LIMIT_MS', 300)))
                 assert p not in b.tasks, 'a peer never finished'
         else:
             b.run(until=end)
@@ -136,12 +139,17 @@ def simulate(name, mode, keep):
         try:
             text = {}
             for k, (chans, dec) in (t.JUDGE(D) if callable(t.JUDGE) else t.JUDGE).items():
-                B.vcd(log, path, chans, t0=b.result.get('t0', 0), step_ns=getattr(t, 'STEP_NS', 10),
-                      invert=getattr(t, 'INVERT', ()))
-                text[k] = B.sigrok(path, dec)
+                text[k] = []
+                for w in t.windows(log, b.result) if hasattr(t, 'windows') else [(b.result.get('t0', 0), None)]:
+                    B.vcd(log, path, chans, t0=w[0], t1=w[1], step_ns=getattr(t, 'STEP_NS', 10),
+                          invert=getattr(t, 'INVERT', ()))
+                    text[k] += B.sigrok(path, dec)
         finally:
             if not keep and os.path.exists(path):
                 os.remove(path)
+        if hasattr(t, 'firmware'):
+            sym = b.symbols()
+            b.result['fw'] = {v: b.peek(sym[v]) for v in t.firmware}      # what the firmware itself read
         return t, D, b.result, text, out
     finally:
         if b.s:
