@@ -1,0 +1,691 @@
+{
+ "pool": [
+  {
+   "name": "ac97",
+   "longname": "Audio Codec '97",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 2
+  },
+  {
+   "name": "ade77xx",
+   "longname": "Analog Devices ADE77xx",
+   "inputs": [
+    "spi"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "adf435x",
+   "longname": "Analog Devices ADF4350/1",
+   "inputs": [
+    "spi"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "adns5020",
+   "longname": "Avago ADNS-5020",
+   "inputs": [
+    "spi"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "am230x",
+   "longname": "Aosong AM230x/DHTxx/RHTxx",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "amulet_ascii",
+   "longname": "Amulet LCD ASCII",
+   "inputs": [
+    "uart"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "arm_etmv3",
+   "longname": "ARM Embedded Trace Macroblock v3",
+   "inputs": [
+    "uart"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "arm_itm",
+   "longname": "ARM Instrumentation Trace Macroblock",
+   "inputs": [
+    "uart"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "arm_tpiu",
+   "longname": "ARM Trace Port Interface Unit",
+   "inputs": [
+    "uart"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "atsha204a",
+   "longname": "Microchip ATSHA204A",
+   "inputs": [
+    "i2c"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "aud",
+   "longname": "Advanced User Debugger",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 6
+  },
+  {
+   "name": "avr_isp",
+   "longname": "AVR In-System Programming",
+   "inputs": [
+    "spi"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "avr_pdi",
+   "longname": "Atmel Program and Debug Interface",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 2
+  },
+  {
+   "name": "cc1101",
+   "longname": "Texas Instruments CC1101",
+   "inputs": [
+    "spi"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "cec",
+   "longname": "HDMI-CEC",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "cfp",
+   "longname": "100 Gigabit C form-factor pluggable",
+   "inputs": [
+    "mdio"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "dcf77",
+   "longname": "DCF77 time protocol",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "ds1307",
+   "longname": "Dallas DS1307",
+   "inputs": [
+    "i2c"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "ds2408",
+   "longname": "Maxim DS2408",
+   "inputs": [
+    "onewire_network"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "ds243x",
+   "longname": "Maxim DS2432/3",
+   "inputs": [
+    "onewire_network"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "ds28ea00",
+   "longname": "Maxim DS28EA00 1-Wire digital thermometer",
+   "inputs": [
+    "onewire_network"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "dsi",
+   "longname": "Digital Serial Interface",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "edid",
+   "longname": "Extended Display Identification Data",
+   "inputs": [
+    "i2c"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "eeprom24xx",
+   "longname": "24xx I\u00b2C EEPROM",
+   "inputs": [
+    "i2c"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "eeprom93xx",
+   "longname": "93xx Microwire EEPROM",
+   "inputs": [
+    "microwire"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "em4100",
+   "longname": "RFID EM4100",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "em4305",
+   "longname": "RFID EM4205/EM4305",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "enc28j60",
+   "longname": "Microchip ENC28J60",
+   "inputs": [
+    "spi"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "flexray",
+   "longname": "FlexRay",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "graycode",
+   "longname": "Gray code and rotary encoder",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "hdcp",
+   "longname": "HDCP over HDMI",
+   "inputs": [
+    "i2c"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "iec",
+   "longname": "Commodore bus",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 3
+  },
+  {
+   "name": "ieee488",
+   "longname": "IEEE-488 GPIB/HPIB/IEC",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "ir_rc5",
+   "longname": "IR RC-5",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "ir_rc6",
+   "longname": "IR RC-6",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "jtag_ejtag",
+   "longname": "Joint Test Action Group / EJTAG (MIPS)",
+   "inputs": [
+    "jtag"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "jtag_stm32",
+   "longname": "Joint Test Action Group / ST STM32",
+   "inputs": [
+    "jtag"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "lin",
+   "longname": "Local Interconnect Network",
+   "inputs": [
+    "uart"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "lpc",
+   "longname": "Low Pin Count",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 6
+  },
+  {
+   "name": "maple_bus",
+   "longname": "SEGA Maple bus",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 2
+  },
+  {
+   "name": "max7219",
+   "longname": "Maxim MAX7219/MAX7221",
+   "inputs": [
+    "spi"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "mcs48",
+   "longname": "Intel MCS-48",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 14
+  },
+  {
+   "name": "mdio",
+   "longname": "Management Data Input/Output",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 2
+  },
+  {
+   "name": "microwire",
+   "longname": "Microwire",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 4
+  },
+  {
+   "name": "midi",
+   "longname": "Musical Instrument Digital Interface",
+   "inputs": [
+    "uart"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "miller",
+   "longname": "Miller encoding",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "mlx90614",
+   "longname": "Melexis MLX90614",
+   "inputs": [
+    "i2c"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "modbus",
+   "longname": "Modbus RTU over RS232/RS485",
+   "inputs": [
+    "uart"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "morse",
+   "longname": "Morse code",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "mrf24j40",
+   "longname": "Microchip MRF24J40",
+   "inputs": [
+    "spi"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "mxc6225xu",
+   "longname": "MEMSIC MXC6225XU",
+   "inputs": [
+    "i2c"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "nes_gamepad",
+   "longname": "Nintendo Entertainment System gamepad",
+   "inputs": [
+    "spi"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "nrf24l01",
+   "longname": "Nordic Semiconductor nRF24L01(+)",
+   "inputs": [
+    "spi"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "nunchuk",
+   "longname": "Nintendo Wii Nunchuk",
+   "inputs": [
+    "i2c"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "ook",
+   "longname": "On-off keying",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "ook_oregon",
+   "longname": "Oregon Scientific",
+   "inputs": [
+    "ook"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "pan1321",
+   "longname": "Panasonic PAN1321",
+   "inputs": [
+    "uart"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "pca9571",
+   "longname": "NXP PCA9571",
+   "inputs": [
+    "i2c"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "pwm",
+   "longname": "Pulse-width modulation",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "qi",
+   "longname": "Qi charger protocol",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "rc_encode",
+   "longname": "Remote control encoder",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "rfm12",
+   "longname": "HopeRF RFM12",
+   "inputs": [
+    "spi"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "rgb_led_spi",
+   "longname": "RGB LED string decoder (SPI)",
+   "inputs": [
+    "spi"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "rtc8564",
+   "longname": "Epson RTC-8564 JE/NB",
+   "inputs": [
+    "i2c"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "sda2506",
+   "longname": "Siemens SDA 2506-5",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 3
+  },
+  {
+   "name": "sdcard_sd",
+   "longname": "Secure Digital card (SD mode)",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 2
+  },
+  {
+   "name": "sdcard_spi",
+   "longname": "Secure Digital card (SPI mode)",
+   "inputs": [
+    "spi"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "seven_segment",
+   "longname": "7-segment display",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 7
+  },
+  {
+   "name": "spdif",
+   "longname": "Sony/Philips Digital Interface Format",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "ssi32",
+   "longname": "Synchronous Serial Interface (32bit)",
+   "inputs": [
+    "spi"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "st7735",
+   "longname": "Sitronix ST7735",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 4
+  },
+  {
+   "name": "stepper_motor",
+   "longname": "Stepper motor position / speed",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 2
+  },
+  {
+   "name": "swim",
+   "longname": "STM8 SWIM bus",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "t55xx",
+   "longname": "RFID T55xx",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "tca6408a",
+   "longname": "Texas Instruments TCA6408A",
+   "inputs": [
+    "i2c"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "tdm_audio",
+   "longname": "Time division multiplex audio",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 3
+  },
+  {
+   "name": "tlc5620",
+   "longname": "Texas Instruments TLC5620",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 2
+  },
+  {
+   "name": "usb_power_delivery",
+   "longname": "USB Power Delivery",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 1
+  },
+  {
+   "name": "wiegand",
+   "longname": "Wiegand interface",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 2
+  },
+  {
+   "name": "x2444m",
+   "longname": "Xicor X2444M/P",
+   "inputs": [
+    "spi"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "xfp",
+   "longname": "10 Gigabit Small Form Factor Pluggable Module (XFP)",
+   "inputs": [
+    "i2c"
+   ],
+   "channels": 0
+  },
+  {
+   "name": "z80",
+   "longname": "Zilog Z80 CPU",
+   "inputs": [
+    "logic"
+   ],
+   "channels": 11
+  }
+ ],
+ "out": {
+  "can": "B: shown before the draw",
+  "counter": "A: measures or displays a signal, names no protocol",
+  "dali": "B: shown before the draw",
+  "dmx512": "B: shown before the draw",
+  "gpib": "D: needs 16 signals, the chip has 15",
+  "guess_bitrate": "A: measures or displays a signal, names no protocol",
+  "i2c": "B: shown before the draw",
+  "i2cdemux": "A: measures or displays a signal, names no protocol",
+  "i2cfilter": "A: measures or displays a signal, names no protocol",
+  "i2s": "B: shown before the draw",
+  "ir_nec": "B: shown before the draw",
+  "jitter": "A: measures or displays a signal, names no protocol",
+  "jtag": "C: named in the brief, done outside the draw",
+  "lm75": "B: shown before the draw",
+  "onewire_link": "B: shown before the draw",
+  "onewire_network": "B: shown before the draw",
+  "ook_vis": "A: measures or displays a signal, names no protocol",
+  "parallel": "A: measures or displays a signal, names no protocol",
+  "ps2": "C: named in the brief, done outside the draw",
+  "rgb_led_ws281x": "B: shown before the draw",
+  "signature": "A: measures or displays a signal, names no protocol",
+  "spi": "B: shown before the draw",
+  "spiflash": "B: shown before the draw",
+  "swd": "C: named in the brief, done outside the draw",
+  "timing": "A: measures or displays a signal, names no protocol",
+  "uart": "B: shown before the draw",
+  "usb_packet": "B: shown before the draw",
+  "usb_request": "B: shown before the draw",
+  "usb_signalling": "B: shown before the draw"
+ }
+}

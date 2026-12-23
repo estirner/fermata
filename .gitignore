@@ -16,3 +16,4 @@ sim/results.xml
 fw/*/fw.elf
 fw/*/fw.dis
 fw/*/*.hex
+flex/build/

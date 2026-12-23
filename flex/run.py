@@ -1,0 +1,206 @@
+"""Runs the protocols of flex/p on the simulated chip and judges them.
+
+usage: python3 flex/run.py [name ...] [--jobs 6] [--keep]     (all of them without a name)
+
+Each protocol runs three times, from its own image:
+  speaks  the decoder must read the drawn payload back, whole and with no error
+  pauses  the same, while a debugger halts the hart in the middle of units: every halt
+          must wait for the unit's end (never forced), the decoder must still read
+          every unit clean, and hart 3's square wave must not move by one clock
+  wrong   the image built with one payload bit flipped: the judge must refuse it
+Results go to flex/results/<name>.json, and the table to flex/RESULTS.md.
+"""
+import argparse
+import concurrent.futures as cf
+import importlib.util
+import json
+import os
+import random
+import shutil
+import subprocess
+import sys
+import time
+import traceback
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import bench as B  # noqa: E402
+
+HALTS = 6
+
+
+def draw():
+    with open(os.path.join(HERE, 'draw.json')) as f:
+        return json.load(f)
+
+
+def payload(name):
+    if name.startswith('_'):
+        return bytes.fromhex('5ac30f9981e47b2612fe6da0b7384c55')      # the framework's own trial, not a drawn one
+    return bytes.fromhex(draw()['payload'][name])
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location('t_' + name, os.path.join(HERE, 'p', name, 't.py'))
+    t = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(t)
+    return t
+
+
+def build(name, D, wrong):
+    d = os.path.join(HERE, 'build', 'p', name + ('_wrong' if wrong else ''))
+    shutil.rmtree(d, ignore_errors=True)
+    shutil.copytree(os.path.join(HERE, 'p', name), d, ignore=shutil.ignore_patterns('*.py', '__pycache__'))
+    shutil.copy(os.path.join(HERE, 'flex.h'), d)
+    D = bytes([D[0] ^ 0x04]) + D[1:] if wrong else D
+    with open(os.path.join(d, 'draw.h'), 'w') as f:
+        f.write('#pragma once\n' + ''.join(f'#define DRAW{i} 0x{x:02x}u\n' for i, x in enumerate(D)))
+        f.write('#define DRAW_BYTES ' + ', '.join(f'0x{x:02x}' for x in D) + '\n')
+    r = subprocess.run([os.path.join(HERE, '..', 'fw', 'build.sh'), d], capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError('build: ' + r.stderr[-1500:])
+    size = subprocess.run(['llvm-size', os.path.join(d, 'fw.elf')], capture_output=True, text=True).stdout.split()
+    return d, int(size[size.index('filename') + 1]) if 'filename' in size else 0
+
+
+def halter(b, t, log, rng):
+    """Halts the protocol's hart in the middle of HALTS units, somewhere different each time."""
+    dbg = b.dbg
+    mid = getattr(t, 'MID', 'uo5')
+    span = getattr(t, 'SPAN_US', 200)                       # how far into a unit a request may fall
+    hold = getattr(t, 'HOLD_US', (50, 800))
+    yield b.wait(getattr(t, 'SETTLE_US', 100) * 60)
+    while len(log) < getattr(t, 'HALTS', HALTS):
+        while not b.get(mid):
+            yield b.edge(mid)
+        yield b.wait(rng.uniform(0, span) * 60)
+        if not b.get(mid):
+            continue
+        t0 = b.now
+        yield from dbg.halt(t.HART)
+        w = B.edges((b.log()[0][-4000:], b.log()[1][-4000:]), f'halted{t.HART}')
+        req = [c for c, x in B.edges((b.log()[0][-4000:], b.log()[1][-4000:]), f'req{t.HART}') if x and c >= t0]
+        done = [c for c, x in w if x and c >= t0]
+        forced = (yield from dbg.csr(0x7c0)) >> 2 & 1
+        log.append(dict(request=req[0] if req else None, halted=done[0] if done else None, forced=forced))
+        yield b.wait(rng.uniform(*hold) * 60)
+        yield from dbg.resume(t.HART)
+        yield b.wait(rng.uniform(0, 3 * span) * 60)
+
+
+def simulate(name, mode, keep):
+    t = load(name)
+    t.HART = getattr(t, 'HART', 0)
+    D = payload(name)
+    fw, size = build(name, D, mode == 'wrong')
+    b = B.Bench(fw)
+    b.mode, b.result, halts = mode, {}, []
+    try:
+        b.dbg = B.Debugger(b)
+        peers = [b.spawn(g) for g in t.peers(b, D)] if hasattr(t, 'peers') else []
+
+        def boot():
+            yield from b.dbg.start()
+            for h in (3, 0, 1, 2):
+                yield from b.dbg.resume(h)
+        b.run(task=b.spawn(boot()))
+        ms = t.MS * (getattr(t, 'PAUSE_FACTOR', 2) if mode == 'pause' else 1)
+        end = b.now + round(ms * 60000)
+        if mode == 'pause':
+            b.run(task=b.spawn(halter(b, t, halts, random.Random(name))), until=b.now + 60000 * 4000)
+            assert len(halts) == getattr(t, 'HALTS', HALTS), f'only {len(halts)} halts landed in a unit'
+            end = max(end, b.now + round(t.MS * 60000))
+        if peers and getattr(t, 'UNTIL_PEERS', False):
+            for p in peers:
+                b.run(task=p, until=b.now + 60000 * 4000)
+                assert p not in b.tasks, 'a peer never finished'
+        else:
+            b.run(until=end)
+        log = b.log()
+        out = dict(chip_ms=round(b.now / 60000, 2), image_bytes=size)
+        if getattr(t, 'REFERENCE', True):
+            e = B.edges(log, 'uo6')[2:]
+            off = [y[0] - x[0] for x, y in zip(e, e[1:]) if y[0] - x[0] != 100]
+            assert len(e) > 100 and not off, f'the reference pin moved: {off[:5]} of {len(e)}'
+            out['reference_edges'] = len(e)
+        clash = b.L.sim_clashes(b.s)
+        assert clash <= getattr(t, 'CLASHES', 0), f'{clash} clocks with two drivers on a pin'
+        for h in halts:
+            assert not h['forced'], f'a forced halt: {h}'
+            assert h['request'] and h['halted'], h
+        if halts:
+            w = [(h['halted'] - h['request']) / 60 for h in halts]
+            out['halt_wait_us'] = [round(x, 1) for x in w]
+            assert max(w) > 0
+        path = os.path.join(HERE, 'build', f'{name}_{mode}.vcd')
+        try:
+            text = {}
+            for k, (chans, dec) in (t.JUDGE(D) if callable(t.JUDGE) else t.JUDGE).items():
+                B.vcd(log, path, chans, t0=b.result.get('t0', 0), step_ns=getattr(t, 'STEP_NS', 10),
+                      invert=getattr(t, 'INVERT', ()))
+                text[k] = B.sigrok(path, dec)
+        finally:
+            if not keep and os.path.exists(path):
+                os.remove(path)
+        return t, D, b.result, text, out
+    finally:
+        if b.s:
+            b.close()
+
+
+def one(name, keep=False, modes=('speaks', 'pauses', 'wrong')):
+    r = dict(name=name)
+    t0 = time.time()
+    for key, mode in (('speaks', 'plain'), ('pauses', 'pause'), ('wrong', 'wrong')):
+        if key not in modes:
+            continue
+        try:
+            t, D, res, text, out = simulate(name, mode, keep)
+            if keep:
+                with open(os.path.join(HERE, 'build', f'{name}_{mode}.txt'), 'w') as f:
+                    f.write('\n'.join(f'## {k}\n' + '\n'.join(v) for k, v in text.items()) + '\n')
+            r['doc'] = (t.__doc__ or '').strip()
+            try:
+                units = t.check(text, D, res)
+                r[key] = dict(ok=mode != 'wrong', units=units, **out)
+                if mode == 'wrong':
+                    r[key]['why'] = 'the judge accepted a wrong payload bit'
+            except AssertionError as e:
+                r[key] = dict(ok=mode == 'wrong', why=str(e)[:400], **out)
+        except Exception as e:                              # the run itself failed: never a pass, even for 'wrong'
+            r[key] = dict(ok=False, why=f'{type(e).__name__}: {e}'[:900], where=traceback.format_exc()[-700:])
+    r['seconds'] = round(time.time() - t0, 1)
+    return r
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('names', nargs='*')
+    ap.add_argument('--jobs', type=int, default=6)
+    ap.add_argument('--keep', action='store_true', help='keep the VCDs and the decoders\' text in flex/build')
+    ap.add_argument('--only', choices=['speaks', 'pauses', 'wrong'])
+    a = ap.parse_args()
+    names = a.names or sorted(d for d in os.listdir(os.path.join(HERE, 'p')) if not d.startswith('_') and
+                              os.path.exists(os.path.join(HERE, 'p', d, 't.py')))
+    os.makedirs(os.path.join(HERE, 'results'), exist_ok=True)
+    bad = 0
+    with cf.ProcessPoolExecutor(min(a.jobs, len(names))) as ex:
+        fs = {ex.submit(one, n, a.keep, (a.only,) if a.only else ('speaks', 'pauses', 'wrong')): n for n in names}
+        for f in cf.as_completed(fs):
+            r = f.result()
+            ok = {k: r[k]['ok'] for k in ('speaks', 'pauses', 'wrong') if k in r}
+            bad += not all(ok.values())
+            print(f"{r['name']:16s} " + ' '.join(f"{k} {'yes' if v else 'NO'}" for k, v in ok.items()) + f"  {r['seconds']} s",
+                  flush=True)
+            for k in ok:
+                if not ok[k]:
+                    print(f"    {k}: {r[k].get('why')}\n{r[k].get('where', '')}")
+            if not a.only and not r['name'].startswith('_'):
+                with open(os.path.join(HERE, 'results', r['name'] + '.json'), 'w') as g:
+                    json.dump(r, g, indent=1)
+                    g.write('\n')
+    raise SystemExit(bad > 0)
+
+
+if __name__ == '__main__':
+    main()

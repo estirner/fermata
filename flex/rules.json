@@ -1,0 +1,15 @@
+{
+ "gds_sha256": "36cf2c87f4d04b915a4ac4408e79f7b70780f0b4a6d60a4b1baa25de07e61b60",
+ "src_tree": "66e540c32eb8a0539ba754233565f6d6f3c4b7eb",
+ "decoders": "libsigrokdecode, 111 decoders (pool.json names each)",
+ "beacon": "drand default chain 8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce",
+ "round": 6753012,
+ "round_time": "2026-12-23 10:23:00 UTC",
+ "trial": 24,
+ "stop": "2027-01-10",
+ "brief": [
+  "jtag",
+  "swd",
+  "ps2"
+ ]
+}
