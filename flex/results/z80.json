@@ -1,0 +1,36 @@
+{
+ "name": "z80",
+ "doc": "The bus of a Z80 processor (Zilog UM0080; a Z84C00 may run at any clock up to 6 MHz): the processor, at 500 kHz (at\n1 MHz this firmware did not keep the exact number of clocks an instruction takes). It runs a program from the bench's memory that\npushes and pops every register. The chip has no pins for the address: two 74HC574 registers outside it hold that, the bench models\nthem, and the judge sees data and control only.",
+ "speaks": {
+  "ok": true,
+  "units": 101,
+  "chip_ms": 2.0,
+  "image_bytes": 2084,
+  "reference_edges": 1148,
+  "seconds": 0.6
+ },
+ "pauses": {
+  "ok": true,
+  "units": 133,
+  "chip_ms": 6.26,
+  "image_bytes": 2084,
+  "reference_edges": 3705,
+  "halt_wait_us": [
+   0.3,
+   19.3,
+   7.2,
+   0.3,
+   3.2,
+   12.3
+  ],
+  "seconds": 1.2
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(0, 'F545', 'F145')",
+  "chip_ms": 2.0,
+  "image_bytes": 2084,
+  "reference_edges": 1148,
+  "seconds": 0.5
+ }
+}

@@ -1,0 +1,27 @@
+name: flex
+on: [push, workflow_dispatch]
+# The flexibility trial (flex/README.md): every drawn protocol spoken, paused
+# by a debugger and spoiled by one bit, on the RTL, judged by sigrok's
+# decoders. The packages are those of one day, so the decoders' wording and
+# the compiler do not change under the tests.
+jobs:
+  flex:
+    runs-on: ubuntu-26.04
+    container: archlinux:latest
+    steps:
+      - name: Install the tools
+        run: |
+          echo 'Server=https://archive.archlinux.org/repos/2026/12/22/$repo/os/$arch' > /etc/pacman.d/mirrorlist
+          pacman -Syyuu --noconfirm --needed git python gcc make verilator clang lld llvm sigrok-cli
+
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - name: Build the simulated chip
+        run: flex/build.sh
+
+      - name: Speak, pause, spoil
+        run: python3 flex/run.py --jobs 4
+
+      - name: The results as a table
+        run: python3 flex/report.py && cat flex/RESULTS.md >> "$GITHUB_STEP_SUMMARY"

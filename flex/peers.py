@@ -193,10 +193,10 @@ class I2cHost:
         self.log.append((a, 'w', bytes(data), all(ok)))
         return all(ok)
 
-    def read(self, a, n, stop=True):
+    def read(self, a, n, stop=True, first=None):
         yield from self.start()
         out = []
-        ok = yield from self.byte(a << 1 | 1)
+        ok = yield from self.byte(a << 1 | 1 if first is None else first)
         for k in range(n if ok else 0):
             v = 0
             for _ in range(8):
@@ -293,8 +293,9 @@ class SpiDevice:
     """An SPI device: answer(list of bytes so far) gives the next byte to send; frames keeps (sent to it, answered)."""
 
     def __init__(self, b, answer=lambda got: 0xff, mode=0, msb=True, sck='uio5', cs='uio6', mosi='uo3', miso='ui7', bits=8,
-                 cs_active=0):
+                 cs_active=0, done=lambda got: None):
         self.b, self.answer, self.mode, self.msb, self.bits, self.act = b, answer, mode, msb, bits, cs_active
+        self.done = done
         self.sck, self.cs, self.mosi, self.miso = sck, cs, mosi, miso
         self.frames, self.fmax = [], 0
 
@@ -335,6 +336,7 @@ class SpiDevice:
                 if i:
                     got.append(('partial', i, v))
             self.frames.append((got, sent))
+            self.done(got)
 
 
 class OneWireDevice:

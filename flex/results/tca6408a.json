@@ -1,0 +1,36 @@
+{
+ "name": "tca6408a",
+ "doc": "TI TCA6408A input and output expander over I2C (SCPS192; UM10204, standard mode, 100 kHz): the host. The bench is the expander.",
+ "speaks": {
+  "ok": true,
+  "units": 44,
+  "chip_ms": 17.2,
+  "image_bytes": 1548,
+  "reference_edges": 10269,
+  "seconds": 1.2
+ },
+ "pauses": {
+  "ok": true,
+  "units": 75,
+  "chip_ms": 34.2,
+  "image_bytes": 1548,
+  "reference_edges": 20469,
+  "halt_wait_us": [
+   185.0,
+   219.4,
+   114.0,
+   128.4,
+   426.5,
+   213.0
+  ],
+  "seconds": 3.6
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(5, 'Outputs set: FD')",
+  "chip_ms": 17.2,
+  "image_bytes": 1548,
+  "reference_edges": 10269,
+  "seconds": 1.2
+ }
+}

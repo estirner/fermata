@@ -1,0 +1,36 @@
+{
+ "name": "tlc5620",
+ "doc": "Texas Instruments TLC5620 quad DAC (datasheet: 1 MHz clock, 11-bit words, LOAD and LDAC): the controller, at 1 MHz.",
+ "speaks": {
+  "ok": true,
+  "units": 24,
+  "chip_ms": 1.7,
+  "image_bytes": 414,
+  "reference_edges": 970,
+  "seconds": 0.4
+ },
+ "pauses": {
+  "ok": true,
+  "units": 44,
+  "chip_ms": 7.04,
+  "image_bytes": 414,
+  "reference_edges": 4173,
+  "halt_wait_us": [
+   36.9,
+   8.5,
+   0.1,
+   31.3,
+   0.1,
+   24.6
+  ],
+  "seconds": 1.1
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(2, 'DAC value: 105', 'DAC value: 109')",
+  "chip_ms": 1.7,
+  "image_bytes": 414,
+  "reference_edges": 970,
+  "seconds": 0.4
+ }
+}

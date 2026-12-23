@@ -1,0 +1,36 @@
+{
+ "name": "rc_encode",
+ "doc": "PT2262 remote control encoder (Princeton Technology datasheet), at the 76 kHz oscillator of its infrared circuit: the encoder.\n\nA digit is two pulses of 1:3 or 3:1 over 32 oscillator periods each; a word is twelve digits and a sync pulse 1:31.",
+ "speaks": {
+  "ok": true,
+  "units": 7,
+  "chip_ms": 100.2,
+  "image_bytes": 668,
+  "reference_edges": 60069,
+  "seconds": 7.4
+ },
+ "pauses": {
+  "ok": true,
+  "units": 21,
+  "chip_ms": 288.98,
+  "image_bytes": 668,
+  "reference_edges": 173336,
+  "halt_wait_us": [
+   4968.6,
+   12015.0,
+   12425.3,
+   8624.2,
+   10432.7,
+   41.5
+  ],
+  "seconds": 19.5
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(0, ['0', 'f', '1', '1', '1', 'f', 'f', '0', '0', 'f', '1', '0'])",
+  "chip_ms": 100.2,
+  "image_bytes": 668,
+  "reference_edges": 60069,
+  "seconds": 8.7
+ }
+}

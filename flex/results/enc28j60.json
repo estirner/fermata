@@ -1,0 +1,36 @@
+{
+ "name": "enc28j60",
+ "doc": "Microchip ENC28J60 Ethernet controller over SPI (its datasheet: mode 0, up to 20 MHz; the errata want at least 8): the host, at 10 MHz.\nThe bench is the controller.",
+ "speaks": {
+  "ok": true,
+  "units": 45,
+  "chip_ms": 1.7,
+  "image_bytes": 1524,
+  "reference_edges": 969,
+  "seconds": 0.4
+ },
+ "pauses": {
+  "ok": true,
+  "units": 153,
+  "chip_ms": 7.28,
+  "image_bytes": 1524,
+  "reference_edges": 4314,
+  "halt_wait_us": [
+   25.0,
+   0.1,
+   12.1,
+   6.1,
+   0.7,
+   0.1
+  ],
+  "seconds": 0.9
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(7, 'Data 0x08', 'Data 0x0C')",
+  "chip_ms": 1.7,
+  "image_bytes": 1524,
+  "reference_edges": 969,
+  "seconds": 0.5
+ }
+}

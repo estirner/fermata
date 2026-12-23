@@ -1,0 +1,36 @@
+{
+ "name": "seven_segment",
+ "doc": "Seven-segment display, common cathode, 1 ms a digit (a display's usual refresh; it has no standard): the driver.",
+ "speaks": {
+  "ok": true,
+  "units": 33,
+  "chip_ms": 37.2,
+  "image_bytes": 362,
+  "reference_edges": 22270,
+  "seconds": 2.3
+ },
+ "pauses": {
+  "ok": true,
+  "units": 45,
+  "chip_ms": 54.37,
+  "image_bytes": 362,
+  "reference_edges": 32572,
+  "halt_wait_us": [
+   688.6,
+   454.6,
+   764.5,
+   506.8,
+   348.4,
+   710.9
+  ],
+  "seconds": 3.4
+ },
+ "wrong": {
+  "ok": true,
+  "why": "7E4A9C13D2A8051BFD632B07F31648F67",
+  "chip_ms": 37.2,
+  "image_bytes": 362,
+  "reference_edges": 22270,
+  "seconds": 2.3
+ }
+}

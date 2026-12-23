@@ -1,0 +1,36 @@
+{
+ "name": "pca9571",
+ "doc": "NXP PCA9571 output expander over I2C (its datasheet; UM10204, standard mode, 100 kHz): the host. The bench is the expander.",
+ "speaks": {
+  "ok": true,
+  "units": 39,
+  "chip_ms": 9.2,
+  "image_bytes": 1362,
+  "reference_edges": 5469,
+  "seconds": 1.1
+ },
+ "pauses": {
+  "ok": true,
+  "units": 59,
+  "chip_ms": 18.2,
+  "image_bytes": 1362,
+  "reference_edges": 10869,
+  "halt_wait_us": [
+   139.1,
+   146.2,
+   115.3,
+   19.5,
+   161.6,
+   1.1
+  ],
+  "seconds": 2.4
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(0, 'Outputs set: C5')",
+  "chip_ms": 9.2,
+  "image_bytes": 1362,
+  "reference_edges": 5469,
+  "seconds": 0.8
+ }
+}

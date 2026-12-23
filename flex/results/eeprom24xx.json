@@ -1,0 +1,36 @@
+{
+ "name": "eeprom24xx",
+ "doc": "24LC64 I2C EEPROM (Microchip datasheet; UM10204, standard mode, 100 kHz): the host. The bench is the EEPROM, busy for 1 ms after a\npage write.",
+ "speaks": {
+  "ok": true,
+  "units": 5,
+  "chip_ms": 12.2,
+  "image_bytes": 3628,
+  "reference_edges": 7269,
+  "seconds": 1.0
+ },
+ "pauses": {
+  "ok": true,
+  "units": 14,
+  "chip_ms": 36.86,
+  "image_bytes": 3628,
+  "reference_edges": 22061,
+  "halt_wait_us": [
+   1469.8,
+   308.3,
+   105.2,
+   40.1,
+   523.9,
+   48.0
+  ],
+  "seconds": 3.3
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(0, 'Page write (addr=0120, 16 bytes): 95 58 80 06 05 04 46 FB 69 4D A4 94 3F 60 7F 5E')",
+  "chip_ms": 12.2,
+  "image_bytes": 3628,
+  "reference_edges": 7269,
+  "seconds": 0.9
+ }
+}

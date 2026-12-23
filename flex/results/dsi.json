@@ -1,0 +1,36 @@
+{
+ "name": "dsi",
+ "doc": "DSI, the Digital Serial Interface of lighting ballasts (Tridonic; 1200 baud Manchester, as sigrok's decoder times it): the controller.",
+ "speaks": {
+  "ok": true,
+  "units": 16,
+  "chip_ms": 365.2,
+  "image_bytes": 796,
+  "reference_edges": 219070,
+  "seconds": 23.6
+ },
+ "pauses": {
+  "ok": true,
+  "units": 26,
+  "chip_ms": 587.56,
+  "image_bytes": 796,
+  "reference_edges": 352487,
+  "halt_wait_us": [
+   11891.7,
+   19295.8,
+   9845.2,
+   13936.7,
+   12359.1,
+   4697.9
+  ],
+  "seconds": 41.8
+ },
+ "wrong": {
+  "ok": true,
+  "why": "21f1c0be953c7984657188bb3121b406",
+  "chip_ms": 365.2,
+  "image_bytes": 796,
+  "reference_edges": 219070,
+  "seconds": 28.2
+ }
+}

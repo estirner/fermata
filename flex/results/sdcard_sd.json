@@ -1,0 +1,36 @@
+{
+ "name": "sdcard_sd",
+ "doc": "SD card in SD mode (SD Physical Layer Simplified Specification: 400 kHz while identifying, up to 25 MHz after): the host,\nat 400 kHz throughout, on one data line. The bench is an SDHC card, which checks every CRC and keeps the block.\n\nsigrok's decoder reads the command line only; the bench checks the data line.",
+ "speaks": {
+  "ok": true,
+  "units": 16,
+  "chip_ms": 55.2,
+  "image_bytes": 3772,
+  "reference_edges": 33069,
+  "seconds": 3.8
+ },
+ "pauses": {
+  "ok": true,
+  "units": 34,
+  "chip_ms": 188.36,
+  "image_bytes": 3772,
+  "reference_edges": 112961,
+  "halt_wait_us": [
+   5469.2,
+   4564.5,
+   6618.7,
+   2084.7,
+   4668.1,
+   10257.5
+  ],
+  "seconds": 13.4
+ },
+ "wrong": {
+  "ok": true,
+  "why": "('0x17aa3c7', ['0x0', '0x1aa', '0x1aa', '0x0', '0x400120', '0x40300000', '0x0', '0x400120', '0x40300000', '0x0', '0x0', '0x45670520', '0x45670000', '0x920', '0x17aa3c3', '0x920', '0x17aa3c3', '0x920', '0x45670000', '0x920', '0x17aa3c3', '0x920', '0x17aa3c3', '0x920', '0x45670000', '0x920', '0x17aa3c3', '0x920'])",
+  "chip_ms": 55.2,
+  "image_bytes": 3772,
+  "reference_edges": 33069,
+  "seconds": 6.9
+ }
+}

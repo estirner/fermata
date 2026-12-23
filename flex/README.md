@@ -56,3 +56,32 @@ Two drivers on one pin at the same time are an error in every run.
 
 The draw: drand round 6753012 (23 December 2026, 10:23 UTC); `draw.json` holds
 the value, the order and the payloads. The first 24 are the trial.
+
+**All 24 speak, pause and refuse a wrong bit**, and so do JTAG, SWD and PS/2.
+[`RESULTS.md`](RESULTS.md) has every protocol in the drawn order, what the chip
+does in it, and what the judge could and could not see.
+
+How to read it:
+
+- The chip is the host in some protocols and the device in others; the table
+  says which. Where the bench plays a chip, it plays only what the protocol
+  needs.
+- A halt waits for the unit's end, and a unit can be long: an HDCP certificate
+  is 534 bytes of I2C, 48 ms. Each firmware sets the bound on a halt's wait to
+  suit (`HALT_BOUND_MS`; 2 ms after reset, 69 ms at most). The debugger here is
+  the bench's own, over the chip's JTAG pins; the acts in the main README use
+  OpenOCD and gdb.
+- The judge is libsigrokdecode 0.5.3 with sigrok-cli 0.7.2 (Arch Linux packages
+  0.5.3-10 and 0.7.2-3). Tests compare its text exactly, so another version may
+  word a line differently.
+
+What changed in the bench after the draw, besides the protocols:
+
+- The log took the `uio` pins one clock later than the `uo` pins; both are now
+  logged on the same clock.
+- The reported halt waits were too short for long units (the request had left
+  the piece of log that was searched). They now come from the whole log; every
+  protocol was run again.
+- An I2C device may name which address bytes ask for a read (one sensor needs
+  it), a peer may be told when a transfer ends, and the three runs of a
+  protocol go side by side.

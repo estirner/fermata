@@ -1,0 +1,36 @@
+{
+ "name": "stepper_motor",
+ "doc": "Step and direction for a stepper motor driver (TI DRV8825: pulses of 1.9 us or more, up to 250 kHz): the controller,\nat 50,000 steps a second. A halt waits for the end of the move: a motor stopped dead between two steps loses its place.",
+ "speaks": {
+  "ok": true,
+  "units": 16,
+  "chip_ms": 24.2,
+  "image_bytes": 352,
+  "reference_edges": 14470,
+  "seconds": 1.6
+ },
+ "pauses": {
+  "ok": true,
+  "units": 28,
+  "chip_ms": 44.93,
+  "image_bytes": 352,
+  "reference_edges": 26909,
+  "halt_wait_us": [
+   1575.7,
+   359.6,
+   1682.6,
+   433.6,
+   620.0,
+   372.2
+  ],
+  "seconds": 3.8
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(1162, 1085)",
+  "chip_ms": 24.2,
+  "image_bytes": 352,
+  "reference_edges": 14470,
+  "seconds": 1.6
+ }
+}

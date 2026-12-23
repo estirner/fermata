@@ -1,0 +1,36 @@
+{
+ "name": "graycode",
+ "doc": "A rotary encoder: two-bit Gray code in quadrature (no standard; 50,000 steps a second, a fast optical encoder): the encoder.",
+ "speaks": {
+  "ok": true,
+  "units": 17,
+  "chip_ms": 26.2,
+  "image_bytes": 328,
+  "reference_edges": 15670,
+  "seconds": 1.8
+ },
+ "pauses": {
+  "ok": true,
+  "units": 32,
+  "chip_ms": 52.25,
+  "image_bytes": 328,
+  "reference_edges": 31301,
+  "halt_wait_us": [
+   1262.6,
+   241.9,
+   101.8,
+   1175.2,
+   1207.3,
+   1153.2
+  ],
+  "seconds": 5.0
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(1262, 1141)",
+  "chip_ms": 26.2,
+  "image_bytes": 328,
+  "reference_edges": 15670,
+  "seconds": 2.2
+ }
+}

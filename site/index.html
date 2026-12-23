@@ -31,6 +31,7 @@ button:focus-visible,label:focus-within{outline:3px solid #7aa7ea;outline-offset
 .switch label{display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:600}
 input[type=radio]{accent-color:var(--ink);width:17px;height:17px;margin:0}
 figure{margin:0}
+video{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:8px}
 canvas{display:block;width:100%;background:var(--card);border:1px solid var(--rule);border-radius:8px}
 figcaption{margin-top:8px;color:var(--dim);font-size:15px;max-width:76ch}
 #said{font-size:17px;margin:0;min-height:3.2em;max-width:76ch}
@@ -76,6 +77,12 @@ footer{border-top:1px solid var(--rule);padding-top:20px;color:var(--dim);font-s
 <h2>The last pause, close up</h2>
 <canvas id="close" height="230" role="img" aria-label="The wire around the moment of the pause"></canvas>
 <figcaption id="closecap"></figcaption>
+</figure>
+
+<figure>
+<h2>The film (82 seconds, no sound)</h2>
+<video controls preload="none" poster="film.jpg" width="1280" height="720" aria-label="A film of the pause: the same Ethernet reply halted at once and at a safepoint, a paused USB device that answers not now, Linux reading its reports, and the drawn protocols"><source src="film.mp4" type="video/mp4"></video>
+<figcaption>The same pause with and without safepoints, bit by bit, and the 24 protocols a random draw chose.</figcaption>
 </figure>
 
 <section>

@@ -1,0 +1,50 @@
+[
+ [
+  "the kernel's log",
+  2
+ ],
+ [
+  "usb 1-1: New USB device found: idVendor=1209, idProduct=0001, bcdDevice=1.00",
+  0
+ ],
+ [
+  "hid-generic 0003:1209:0001.0001: hiddev96,hidraw0: USB HID v1.11 Device [esoteric pe-harness]",
+  0
+ ],
+ [
+  "read from /dev/hidraw0",
+  2
+ ],
+ [
+  "010000005045210a",
+  0
+ ],
+ [
+  "020000005045210a",
+  0
+ ],
+ [
+  "030000005045210a",
+  0
+ ],
+ [
+  "040000005045210a",
+  0
+ ],
+ [
+  "    a wire breakpoint stops the program at a USB token; the debugger sets its counter to 0x42",
+  1
+ ],
+ [
+  "430000005045210a",
+  0
+ ],
+ [
+  "440000005045210a",
+  0
+ ],
+ [
+  "450000005045210a",
+  0
+ ]
+]

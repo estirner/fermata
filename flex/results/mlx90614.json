@@ -1,0 +1,36 @@
+{
+ "name": "mlx90614",
+ "doc": "Melexis MLX90614 infrared thermometer (its datasheet; SMBus word read with a check byte, 100 kHz): the sensor. The bench is the\nhost. sigrok's MLX90614 decoder reads a temperature only when the host sends address byte 0x00 again before the data, as in sigrok's\nown capture of a real sensor; the datasheet's read (0xB5) is judged by its I2C decoder.\n\nThe capture is sigrok-dumps' i2c/melexis_mlx90614. The bench does nine or more reads the first way, then nine the second.",
+ "speaks": {
+  "ok": true,
+  "units": 18,
+  "chip_ms": 11.52,
+  "image_bytes": 1233,
+  "reference_edges": 6859,
+  "seconds": 1.1
+ },
+ "pauses": {
+  "ok": true,
+  "units": 27,
+  "chip_ms": 20.32,
+  "image_bytes": 1233,
+  "reference_edges": 12139,
+  "halt_wait_us": [
+   351.9,
+   153.0,
+   344.0,
+   203.0,
+   321.1,
+   257.2
+  ],
+  "seconds": 1.7
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(0, 'Temperature: 242.27 \u00b0C', 26283)",
+  "chip_ms": 11.52,
+  "image_bytes": 1233,
+  "reference_edges": 6859,
+  "seconds": 1.1
+ }
+}

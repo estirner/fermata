@@ -1,0 +1,197 @@
+<!doctype html>
+<!-- The film, drawn frame by frame: film.html exposes draw(seconds) and LENGTH; render.js turns that into site/film.mp4.
+     Every packet and edge comes from scenes.json (capture.js), every protocol from flex/results. -->
+<html lang="en"><meta charset="utf-8"><title>Fermata, the film</title>
+<style>html,body{margin:0;background:#f5f7f9}canvas{display:block}</style>
+<canvas id="c" width="1280" height="720"></canvas>
+<script src="data.js"></script>
+<script>
+'use strict';
+const C = document.getElementById('c'), g = C.getContext('2d'), W = 1280, H = 720;
+const K = { paper: '#f5f7f9', card: '#ffffff', ink: '#17222d', dim: '#5b6977', rule: '#d5dce3', usb: '#2458a6', usb2: '#b9cbe6', eth: '#0b7560', eth2: '#b5dacf',
+  halt: '#b4470c', halt2: '#fbe6d9', bad: '#b3132b', bad2: '#f6ccd3', nak: '#c98a00', nak2: '#f7e2ae' };
+const SANS = '"Adwaita Sans","Inter","Liberation Sans",sans-serif', MONO = '"JetBrainsMono Nerd Font","Liberation Mono",monospace';
+const LENGTH = 82, MS = 60000, US = 60;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k;
+const ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const fade = (t, a, b, d = 0.45) => clamp((t - a) / d) * clamp((b - t) / d);
+function key(t, ...p) {                                        // [time, value] points, eased between
+  for (let i = 1; i < p.length; i++) if (t < p[i][0]) return lerp(p[i - 1][1], p[i][1], ease((t - p[i - 1][0]) / (p[i][0] - p[i - 1][0])));
+  return p[p.length - 1][1];
+}
+function text(s, x, y, { size = 26, color = K.ink, weight = 400, font = SANS, align = 'left', alpha = 1, space = 0 } = {}) {
+  g.save(); g.globalAlpha *= alpha; g.font = `${weight} ${size}px ${font}`; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'alphabetic';
+  g.letterSpacing = space + 'px'; g.fillText(s, x, y); const w = g.measureText(s).width; g.restore(); return w;
+}
+function box(x, y, w, h, r, fill, stroke, lw = 1) {
+  g.beginPath(); g.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); }
+}
+function caption(t, a, b, lines, y = 604) {                    // the film has no sound: its captions carry it
+  const k = fade(t, a, b);
+  if (k <= 0) return;
+  lines = [].concat(lines);
+  lines.forEach((s, i) => text(s, W / 2, y + i * 42, { size: 30, weight: 600, align: 'center', alpha: k }));
+}
+
+// one wire's packets between two chip times, on a line y
+function wire(sc, row, from, to, x, y, w, h, opt = {}) {
+  const px = c => x + (c - from) / (to - from) * w, scale = w / ((to - from) / MS);      // pixels a millisecond
+  g.save(); g.beginPath(); g.rect(x, y - h - 14, w, 2 * h + 28); g.clip();
+  g.strokeStyle = K.rule; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.stroke();
+  const now = opt.now ?? 1e12;
+  for (const p of sc.packets) {
+    if (p.row !== row || p.to < from || p.from > to || p.from > now) continue;
+    if (row === 0 && (p.name === 'IN' || p.name === 'ACK' || p.name === 'SOF')) {
+      const a = px(p.from), b = px(Math.min(p.to, now)); box(a, y - 5, Math.max(2, b - a), 10, 2, K.usb2); continue;
+    }
+    const a = px(p.from), b = px(Math.min(p.to, now)), bw = Math.max(5, b - a);
+    let [f, s] = row ? [p.dir === 'host' ? K.eth2 : K.eth, null] : [K.usb, null];
+    if (p.name === 'NAK') f = K.nak;
+    const err = p.err && now > p.to;                            // a frame is broken only once it has broken off
+    if (err) f = K.bad;
+    box(a, y - h * 0.42, bw, h * 0.84, 4, f);
+    const label = err ? 'broken off' : row ? (p.dir === 'host' ? 'ping ' + (p.seq) : 'reply') : p.name === 'NAK' ? 'not now' : p.count != null ? 'report ' + p.count : p.name;
+    const above = row && p.dir === 'host';                     // the computer's label above the wire, the chip's below
+    if (scale > 105) text(label, a + bw / 2, above ? y - h * 0.42 - 9 : y + h * 0.42 + 21, { size: 16, align: 'center', color: err ? K.bad : p.name === 'NAK' ? '#8a5f00' : row && p.dir === 'host' ? K.dim : f, weight: 600 });
+  }
+  g.restore();
+  return px;
+}
+// the pads around the pause, edge by edge
+function pads(sc, from, to, x, y, w, h, color, now) {
+  const px = c => x + (c - from) / (to - from) * w;
+  let seen = [[from, 0]];
+  for (const [c, v] of sc.edges) { if (c <= from) seen[0] = [from, v]; else if (c <= Math.min(to, now)) seen.push([c, v]); }
+  g.save(); g.beginPath(); g.rect(x, y - h - 4, w, 2 * h + 8); g.clip();
+  const level = v => sc.who ? (v === 1 ? -h : v === 2 ? h : 0) : (v === 1 ? -h : v === 2 ? h : 0);   // the pair, as a difference
+  g.strokeStyle = color; g.lineWidth = clamp(3 * w / (to - from) * 1.2, 0.35, 2.5); g.lineJoin = 'round'; g.beginPath();
+  let last = level(seen[0][1]); g.moveTo(px(from), y + last);
+  for (const [c, v] of seen.slice(1)) { g.lineTo(px(c), y + last); last = level(v); g.lineTo(px(c), y + last); }
+  g.lineTo(px(Math.min(to, now)), y + last); g.stroke(); g.restore();
+  return px;
+}
+function flag(x, y0, y1, label, color, { side = 1, alpha = 1, ly = y0 } = {}) {
+  if (alpha <= 0) return;
+  g.save(); g.globalAlpha *= alpha; g.strokeStyle = color; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke(); g.restore();
+  text(label, x + 9 * side, ly + 16, { size: 18, weight: 600, color, align: side > 0 ? 'left' : 'right', alpha });
+}
+function panel(y, h, title, sub, color, alpha = 1) {
+  g.save(); g.globalAlpha *= alpha; box(48, y, W - 96, h, 10, K.card, K.rule, 1.5); g.restore();
+  const w = text(title, 72, y + 36, { size: 22, weight: 700, color, alpha }); text(sub, 72 + w + 14, y + 36, { size: 18, color: K.dim, alpha });
+}
+
+const [CUT, SAFE, USB] = D.scenes;
+const scenes = [
+  [0, 6, t => {                                                // the title
+    const k = fade(t, 0.2, 6, 0.6);
+    text('Fermata', W / 2, 318, { size: 108, weight: 700, align: 'center', alpha: k, space: -3 });
+    text('A protocol chip you can pause in the middle of a conversation', W / 2, 382, { size: 30, align: 'center', color: K.dim, alpha: k });
+    g.save(); g.globalAlpha = k * 0.9; const y = 500, a = lerp(-6.2, -5.1, t / 6) * MS;
+    wire(SAFE, 1, a, a + 2 * MS, 0, y, W, 34, {}); g.restore();
+    text('Every waveform here comes from a simulation of the chip\'s own Verilog.', W / 2, 640, { size: 20, align: 'center', color: K.dim, alpha: fade(t, 1.6, 6) });
+  }],
+  [6, 15, t => {                                               // two programs, two conversations
+    const k = fade(t, 6, 15), now = lerp(-4.2, -0.9, (t - 6) / 9) * MS, from = now - 1.75 * MS;
+    g.save(); g.globalAlpha = k;
+    panel(70, 200, 'Program 1: an Ethernet port', 'a computer pings it every millisecond', K.eth);
+    wire(SAFE, 1, from, now, 72, 178, W - 144, 40);
+    panel(300, 200, 'Program 2: a USB device', 'a computer asks it for a report every millisecond', K.usb);
+    wire(SAFE, 0, from, now, 72, 408, W - 144, 40);
+    g.restore();
+    caption(t, 6.3, 10.4, 'One chip, two programs, two conversations.');
+    caption(t, 10.6, 15, ['Now a debugger pauses the first one,', 'just as it is sending a reply.']);
+  }],
+  [15, 47, t => {                                              // the same moment twice
+    const k = fade(t, 15, 47);
+    g.save(); g.globalAlpha = k;
+    const zoom = ease((t - 16.2) / 2.0) * (1 - ease((t - 29.6) / 2.2));                     // into the frame, and out again
+    const now = key(t, [15, -70 * US], [18, -1.6 * US], [20.2, 0], [24, 6.6 * US], [28.6, 40 * US], [30.4, 60 * US], [38, 2.75 * MS], [44, 5.75 * MS], [47, 5.9 * MS]);
+    const late = Math.max(0, now - 1.2 * MS);
+    const wide = ease((t - 24) / 2.4), near = [lerp(-2.2, -16, wide) * US, lerp(7, 44, wide) * US];
+    const from = lerp(-2.05 * MS + late * 0.62, near[0], zoom), to = lerp(0.95 * MS + late * 0.62 + clamp(now / MS) * 0.85 * MS, near[1], zoom);
+    const rows = [[CUT, 40, 'Without safepoints', 'the same chip, stopped at once, as a debugger usually does', K.bad], [SAFE, 296, 'With safepoints', 'the pause waits until the wire may rest', K.eth]];
+    for (const [sc, y, title, sub, color] of rows) {
+      panel(y, 240, title, sub, color);
+      const mid = y + 138, x = 72, w = W - 144, px = c => x + (c - from) / (to - from) * w;
+      if (now >= sc.halted) {
+        const a = Math.max(x, px(sc.halted)), b = Math.min(x + w, px(Math.min(now, sc.resumed)));
+        if (b > a) { g.globalAlpha = k * 0.75; g.fillStyle = K.halt2; g.fillRect(a, y + 58, b - a, 166); g.globalAlpha = k; }
+        if (b - a > 150 && zoom < 0.4) text('paused', (a + b) / 2, y + 80, { size: 17, weight: 600, color: K.halt, align: 'center' });
+      }
+      if (zoom > 0.02) { g.save(); g.globalAlpha = k * zoom; pads(sc, from, to, x, mid, w, 34, K.ink, now); g.restore(); }
+      if (zoom < 0.98) { g.save(); g.globalAlpha = k * (1 - zoom); wire(sc, 1, from, to, x, mid, w, 34, { now }); g.restore(); }
+      if (now >= 0 && zoom > 0.5) {
+        flag(px(0), y + 58, y + 224, 'pause asked for', K.halt, { side: -1, ly: y + 200 - 0, alpha: zoom });
+        if (sc === SAFE && now > sc.halted) flag(px(sc.halted), y + 58, y + 224, 'paused, 27 µs later', K.eth, { ly: y + 200, alpha: zoom });
+        if (sc === CUT && now > 4.4 * US) text('broken off after 36 of 65 bytes', px(4.05 * US), y + 92, { size: 18, weight: 600, color: K.bad, alpha: zoom * clamp((now - 4.4 * US) / 40) });
+        if (sc === SAFE && now > 30 * US) text('the frame is whole', px(sc.halted) - 12, y + 92, { size: 18, weight: 600, color: K.eth, align: 'right', alpha: zoom });
+      }
+      if (now >= sc.resumed && zoom < 0.2) flag(px(sc.resumed), y + 58, y + 224, 'resume', K.ink, { ly: y + 200 });
+      if (t > 42.2) text(sc === CUT ? 'no answer any more' : 'answers again', W - 78, y + 36, { size: 22, weight: 700, align: 'right', color: sc === CUT ? K.bad : K.eth, alpha: ease((t - 42.2) / 0.6) });
+    }
+    g.restore();
+    caption(t, 16.6, 21.2, 'The same reply twice, bit by bit.');
+    caption(t, 21.8, 29.4, ['One breaks off in the middle of the frame.', 'The other finishes it, and then stops.']);
+    caption(t, 30.4, 37.6, 'While it is paused, the computer\'s pings wait for an answer.');
+    caption(t, 38.2, 46.8, ['Resumed, one conversation goes on.', 'The other never comes back.']);
+  }],
+  [47, 58, t => {                                              // USB: silence is not allowed, so the lane answers
+    const k = fade(t, 47, 58), now = key(t, [47, -0.6 * MS], [55, 5.1 * MS], [58, 5.4 * MS]), from = now - 4.6 * MS * 0.72, to = now + 0.5 * MS;
+    g.save(); g.globalAlpha = k;
+    const x = 72, w = W - 144, px = c => x + (c - from) / (to - from) * w;
+    for (const [row, y, title, sub, color] of [[0, 40, 'Now the USB program is paused', 'a USB device must answer whenever it is asked', K.usb], [1, 296, 'The Ethernet program', 'keeps its time to the clock', K.eth]]) {
+      panel(y, 240, title, sub, color);
+      if (row === 0 && now > USB.halted) {
+        const a = Math.max(x, px(USB.halted)), b = Math.min(x + w, px(Math.min(now, USB.resumed)));
+        if (b > a) { g.fillStyle = K.halt2; g.globalAlpha = k * 0.75; g.fillRect(a, y + 58, b - a, 166); g.globalAlpha = k; }
+        if (b - a > 100) text('paused', (a + b) / 2, y + 80, { size: 17, weight: 600, color: K.halt, align: 'center' });
+        if (now > USB.resumed && px(USB.resumed) > x) flag(px(USB.resumed), y + 58, y + 224, 'resume', K.ink, { ly: y + 200 });
+      }
+      wire(USB, row, from, to, x, y + 138, w, 34, { now });
+    }
+    g.restore();
+    caption(t, 47.4, 52.4, ['A USB device may not fall silent, so while its program', 'is paused, the chip answers for it: not now.']);
+    caption(t, 52.6, 57.8, 'Report 9 follows report 8. Nothing is lost.');
+  }],
+  [58, 66, t => {                                              // the real Linux
+    const k = fade(t, 58, 66), lines = D.linux, n = clamp((t - 58.5) / 4.2) * lines.length;
+    g.save(); g.globalAlpha = k;
+    box(48, 40, W - 96, 496, 10, '#17222d');
+    lines.forEach((l, i) => { if (i < n) text(l[0], 76, 84 + i * 36, { size: 19, font: MONO, color: l[1] === 1 ? '#ffc48a' : l[1] === 2 ? '#9fe3cf' : '#dfe7ee', alpha: clamp(n - i) }); });
+    g.restore();
+    caption(t, 58.3, 65.8, ['The judge is Linux itself, with its own USB driver,', 'talking to the simulated chip.']);
+  }],
+  [66, 76, t => {                                              // the draw
+    const k = fade(t, 66, 76), done = clamp((t - 67.4) / 5.2) * 24;
+    g.save(); g.globalAlpha = k;
+    text('Can it speak protocols it was not designed for?', W / 2, 74, { size: 34, weight: 700, align: 'center' });
+    text('After the chip was frozen, a public random draw chose 24 of the 82 protocols in its pool:', W / 2, 112, { size: 21, align: 'center', color: K.dim });
+    D.trial.forEach((n, i) => {
+      const x = 48 + (i % 4) * 299, y = 146 + Math.floor(i / 4) * 66, on = ease(done - i);
+      box(x, y, 287, 56, 8, K.card, on > 0.5 ? K.eth : K.rule, on > 0.5 ? 2 : 1.5);
+      text(n, x + 16, y + 35, { size: 19, weight: 600 });
+      if (on > 0) { g.save(); g.globalAlpha = k * on; g.strokeStyle = K.eth; g.lineWidth = 3.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + 251, y + 29); g.lineTo(x + 258, y + 36); g.lineTo(x + 271, y + 20); g.stroke(); g.restore(); }
+    });
+    g.restore();
+    caption(t, 67, 71.8, ['Each one spoken, judged by sigrok\'s decoder,', 'and refused when one bit is wrong.']);
+    caption(t, 72, 75.8, ['Each one paused six times in mid-transfer.', 'All 24 come through whole.']);
+  }],
+  [76, 82, t => {                                              // the chip
+    const k = fade(t, 76, 82.6), im = die;
+    g.save(); g.globalAlpha = k;
+    const w = 1100, h = w * im.height / im.width; g.drawImage(im, (W - w) / 2, 40, w, h);
+    const y = 40 + h + 56;
+    text('Laid out for Tiny Tapeout, 8x4 tiles of IHP\'s 130 nm process, and ready to make.', W / 2, y, { size: 26, weight: 600, align: 'center' });
+    text('github.com/estirner/fermata', W / 2, y + 48, { size: 26, align: 'center', color: K.usb, weight: 600 });
+    text('Pause it yourself: estirner.github.io/fermata', W / 2, y + 86, { size: 22, align: 'center', color: K.dim });
+    g.restore();
+  }],
+];
+const die = new Image();
+const ready = new Promise(r => { die.onload = r; die.src = '../../docs/die.png'; }).then(() => document.fonts.ready);
+function draw(t) {
+  g.globalAlpha = 1; g.fillStyle = K.paper; g.fillRect(0, 0, W, H);
+  for (const [a, b, f] of scenes) if (t >= a && t < b) f(t);
+}
+if (location.hash === '#play') ready.then(() => { const t0 = performance.now(); (function f() { draw((performance.now() - t0) / 1000 % LENGTH); requestAnimationFrame(f); })(); });
+</script>

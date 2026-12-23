@@ -11,6 +11,7 @@ Each protocol runs three times, from its own image:
 Results go to flex/results/<name>.json; flex/report.py makes the table, flex/RESULTS.md.
 """
 import argparse
+import bisect
 import concurrent.futures as cf
 import importlib.util
 import json
@@ -47,8 +48,9 @@ def load(name):
     return t
 
 
-def build(name, D, wrong):
-    d = os.path.join(HERE, 'build', 'p', name + ('_wrong' if wrong else ''))
+def build(name, D, mode):
+    wrong = mode == 'wrong'
+    d = os.path.join(HERE, 'build', 'p', f'{name}_{mode}')
     shutil.rmtree(d, ignore_errors=True)
     shutil.copytree(os.path.join(HERE, 'p', name), d, ignore=shutil.ignore_patterns('*.py', '__pycache__'))
     for h in [os.path.join(HERE, 'flex.h')] + [os.path.join(HERE, 'lib', x) for x in os.listdir(os.path.join(HERE, 'lib'))]:
@@ -59,7 +61,7 @@ def build(name, D, wrong):
         f.write('#define DRAW_BYTES ' + ', '.join(f'0x{x:02x}' for x in D) + '\n')
     r = subprocess.run([os.path.join(HERE, '..', 'fw', 'build.sh'), d], capture_output=True, text=True)
     if r.returncode:
-        raise RuntimeError('build: ' + r.stderr[-1500:])
+        raise RuntimeError('build: ' + '\n'.join(x for x in r.stderr.splitlines() if 'error' in x)[:600])
     size = subprocess.run(['llvm-size', os.path.join(d, 'fw.elf')], capture_output=True, text=True).stdout.split()
     return d, int(size[size.index('filename') + 1]) if 'filename' in size else 0
 
@@ -79,9 +81,9 @@ def halter(b, t, log, rng):
             continue
         t0 = b.now
         yield from dbg.halt(t.HART)
-        w = B.edges((b.log()[0][-4000:], b.log()[1][-4000:]), f'halted{t.HART}')
-        req = [c for c, x in B.edges((b.log()[0][-4000:], b.log()[1][-4000:]), f'req{t.HART}') if x and c >= t0]
-        done = [c for c, x in w if x and c >= t0]
+        lt, lv = b.log()
+        k = max(0, bisect.bisect_left(lt, t0) - 1)
+        req, done = ([c for c, x in B.edges((lt[k:], lv[k:]), f'{p}{t.HART}') if x and c >= t0] for p in ('req', 'halted'))
         forced = (yield from dbg.csr(0x7c0)) >> 2 & 1
         log.append(dict(request=req[0] if req else None, halted=done[0] if done else None, forced=forced))
         yield b.wait(rng.uniform(*hold) * 60)
@@ -93,7 +95,7 @@ def simulate(name, mode, keep):
     t = load(name)
     t.HART = getattr(t, 'HART', 0)
     D = payload(name)
-    fw, size = build(name, D, mode == 'wrong')
+    fw, size = build(name, D, mode)
     b = B.Bench(fw)
     b.mode, b.result, halts = mode, {}, []
     b.more = mode == 'pause'                                # a peer that leads goes on until the halts are done
@@ -129,18 +131,20 @@ def simulate(name, mode, keep):
         clash = b.L.sim_clashes(b.s)
         assert clash <= getattr(t, 'CLASHES', 0), f'{clash} clocks with two drivers on a pin'
         for h in halts:
-            assert not h['forced'], f'a forced halt: {h}'
+            assert not h['forced'], f'a forced halt: {h} of {halts}'
             assert h['request'] and h['halted'], h
         if halts:
             w = [(h['halted'] - h['request']) / 60 for h in halts]
             out['halt_wait_us'] = [round(x, 1) for x in w]
             assert max(w) > 0
+        b.result['halts'] = len(halts)
         path = os.path.join(HERE, 'build', f'{name}_{mode}.vcd')
         try:
             text = {}
             for k, (chans, dec) in (t.JUDGE(D) if callable(t.JUDGE) else t.JUDGE).items():
                 text[k] = []
-                for w in t.windows(log, b.result) if hasattr(t, 'windows') else [(b.result.get('t0', 0), None)]:
+                ws = t.windows(log, b.result) if hasattr(t, 'windows') else [(b.result.get('t0', 0), None)]
+                for w in ws[k] if isinstance(ws, dict) else ws:
                     B.vcd(log, path, chans, t0=w[0], t1=w[1], step_ns=getattr(t, 'STEP_NS', 10),
                           invert=getattr(t, 'INVERT', ()))
                     text[k] += B.sigrok(path, dec)
@@ -156,29 +160,26 @@ def simulate(name, mode, keep):
             b.close()
 
 
-def one(name, keep=False, modes=('speaks', 'pauses', 'wrong')):
-    r = dict(name=name)
-    t0 = time.time()
-    for key, mode in (('speaks', 'plain'), ('pauses', 'pause'), ('wrong', 'wrong')):
-        if key not in modes:
-            continue
+def one(name, key, keep=False):
+    """One run of one protocol: its part of the results, and the test's description."""
+    mode = dict(speaks='plain', pauses='pause', wrong='wrong')[key]
+    t0, doc = time.time(), ''
+    try:
+        t, D, res, text, out = simulate(name, mode, keep)
+        if keep:
+            with open(os.path.join(HERE, 'build', f'{name}_{mode}.txt'), 'w') as f:
+                f.write('\n'.join(f'## {k}\n' + '\n'.join(v) for k, v in text.items()) + '\n')
+        doc = (t.__doc__ or '').strip()
         try:
-            t, D, res, text, out = simulate(name, mode, keep)
-            if keep:
-                with open(os.path.join(HERE, 'build', f'{name}_{mode}.txt'), 'w') as f:
-                    f.write('\n'.join(f'## {k}\n' + '\n'.join(v) for k, v in text.items()) + '\n')
-            r['doc'] = (t.__doc__ or '').strip()
-            try:
-                units = t.check(text, D, res)
-                r[key] = dict(ok=mode != 'wrong', units=units, **out)
-                if mode == 'wrong':
-                    r[key]['why'] = 'the judge accepted a wrong payload bit'
-            except AssertionError as e:
-                r[key] = dict(ok=mode == 'wrong', why=str(e)[:400], **out)
-        except Exception as e:                              # the run itself failed: never a pass, even for 'wrong'
-            r[key] = dict(ok=False, why=f'{type(e).__name__}: {e}'[:900], where=traceback.format_exc()[-700:])
+            r = dict(ok=mode != 'wrong', units=t.check(text, D, res), **out)
+            if mode == 'wrong':
+                r['why'] = 'the judge accepted a wrong payload bit'
+        except AssertionError as e:
+            r = dict(ok=mode == 'wrong', why=str(e)[:400], **out)
+    except Exception as e:                                  # the run itself failed: never a pass, even for 'wrong'
+        r = dict(ok=False, why=f'{type(e).__name__}: {e}'[:900], where=traceback.format_exc()[-700:])
     r['seconds'] = round(time.time() - t0, 1)
-    return r
+    return r, doc
 
 
 def main():
@@ -192,19 +193,25 @@ def main():
                               os.path.exists(os.path.join(HERE, 'p', d, 't.py')))
     os.makedirs(os.path.join(HERE, 'results'), exist_ok=True)
     bad = 0
-    with cf.ProcessPoolExecutor(min(a.jobs, len(names))) as ex:
-        fs = {ex.submit(one, n, a.keep, (a.only,) if a.only else ('speaks', 'pauses', 'wrong')): n for n in names}
+    keys = (a.only,) if a.only else ('speaks', 'pauses', 'wrong')
+    got = {n: {} for n in names}
+    with cf.ProcessPoolExecutor(a.jobs) as ex:
+        fs = {ex.submit(one, n, k, a.keep): (n, k) for n in names for k in keys}
         for f in cf.as_completed(fs):
-            r = f.result()
-            ok = {k: r[k]['ok'] for k in ('speaks', 'pauses', 'wrong') if k in r}
-            bad += not all(ok.values())
-            print(f"{r['name']:16s} " + ' '.join(f"{k} {'yes' if v else 'NO'}" for k, v in ok.items()) + f"  {r['seconds']} s",
-                  flush=True)
-            for k in ok:
-                if not ok[k]:
-                    print(f"    {k}: {r[k].get('why')}\n{r[k].get('where', '')}")
-            if not a.only and not r['name'].startswith('_'):
-                with open(os.path.join(HERE, 'results', r['name'] + '.json'), 'w') as g:
+            n, k = fs[f]
+            got[n][k], doc = f.result()
+            got[n]['doc'] = doc or got[n].get('doc', '')
+            if not all(x in got[n] for x in keys):
+                continue
+            r = dict(name=n, doc=got[n]['doc'], **{x: got[n][x] for x in keys})
+            bad += not all(r[x]['ok'] for x in keys)
+            print(f'{n:16s} ' + ' '.join(f"{x} {'yes' if r[x]['ok'] else 'NO'}" for x in keys) +
+                  '  ' + '/'.join(str(r[x]['seconds']) for x in keys) + ' s', flush=True)
+            for x in keys:
+                if not r[x]['ok']:
+                    print(f"    {x}: {r[x].get('why')}\n{r[x].get('where', '')}", flush=True)
+            if not a.only and not n.startswith('_'):
+                with open(os.path.join(HERE, 'results', n + '.json'), 'w') as g:
                     json.dump(r, g, indent=1)
                     g.write('\n')
     raise SystemExit(bad > 0)

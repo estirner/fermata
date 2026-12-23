@@ -1,0 +1,36 @@
+{
+ "name": "hdcp",
+ "doc": "HDCP 2.2 on HDMI's DDC bus (Digital Content Protection LLC, \"HDCP 2.2 on HDMI\", section 2.14; 100 kHz I2C): the display's side\nof the message exchange, with no cryptography: the payload stands where the certificate, random numbers and hashes go. sigrok's HDCP\ndecoder names the messages and its I2C decoder reads the payload. The bench is the source.",
+ "speaks": {
+  "ok": true,
+  "units": 12,
+  "chip_ms": 65.67,
+  "image_bytes": 1250,
+  "reference_edges": 39347,
+  "seconds": 5.7
+ },
+ "pauses": {
+  "ok": true,
+  "units": 24,
+  "chip_ms": 145.18,
+  "image_bytes": 1250,
+  "reference_edges": 87053,
+  "halt_wait_us": [
+   643.9,
+   43042.8,
+   1863.2,
+   31.6,
+   0.0,
+   41493.2
+  ],
+  "seconds": 11.5
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(609, 609)",
+  "chip_ms": 65.67,
+  "image_bytes": 1250,
+  "reference_edges": 39347,
+  "seconds": 5.0
+ }
+}

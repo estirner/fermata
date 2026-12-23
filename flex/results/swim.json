@@ -1,0 +1,36 @@
+{
+ "name": "swim",
+ "doc": "SWIM, the STM8's single-wire debug port (ST UM0470, low speed: 22 clocks of 8 MHz a bit): the programmer. The bench is\nan STM8 with 16 bytes of RAM at address 0.",
+ "speaks": {
+  "ok": true,
+  "units": 19,
+  "chip_ms": 14.2,
+  "image_bytes": 1802,
+  "reference_edges": 8469,
+  "seconds": 2.2
+ },
+ "pauses": {
+  "ok": true,
+  "units": 44,
+  "chip_ms": 31.12,
+  "image_bytes": 1802,
+  "reference_edges": 18621,
+  "halt_wait_us": [
+   5732.6,
+   187.8,
+   206.3,
+   69.0,
+   306.7,
+   293.2
+  ],
+  "seconds": 3.2
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(3, '0xf9', '0xfd')",
+  "chip_ms": 14.2,
+  "image_bytes": 1802,
+  "reference_edges": 8469,
+  "seconds": 1.8
+ }
+}

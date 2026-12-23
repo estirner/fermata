@@ -315,9 +315,9 @@ OpenOCD. Proofs cover what tests cannot exhaust: that a parked lane starts
 nothing but its prepared replies, that a pending halt takes effect within its
 bound, and that the laid-out netlist is the Verilog.
 
-One property is argued and tested but not proven: that halting one hart
-changes no cycle of any pin or lane it does not own. It follows from the
-fixed rotation, and gallery 3 and `test/` measure it on another hart's wire.
+That halting one hart changes no cycle of any pin or lane it does not own
+follows from the fixed rotation; it is proven for all time (`formal/iso`), and
+every test in `flex/` measures it on another hart's wire.
 
 ## 5. Prior art
 
@@ -357,6 +357,10 @@ fixed rotation, and gallery 3 and `test/` measure it on another hart's wire.
   RTL live but claims nothing for USB/IP.
 - JessicaTemplet, dishishshawn and fjpolo hold SCL or NAK while firmware is
   busy, which is one park rule without a debugger.
+- Chameleon (vignesh-nagarajan-vn/Chameleon-ASIC) relays an I2C bus under
+  Linux; since 2026-12-23 a stock gdb, through a stub on the host, stops the
+  bus at a watchpoint by stretching SCL on both sides, and edits the byte. Act
+  2 here, published 2026-12-22, does that to a sensor that is itself firmware.
 - matthiasgoergens' `second-layer/README.md` names "a legal pause point" for
   a peripheral with save states.
 

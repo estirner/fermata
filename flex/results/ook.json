@@ -1,0 +1,36 @@
+{
+ "name": "ook",
+ "doc": "On-off keying with Manchester code, as the keying input of a 433 MHz transmitter sees it (no standard fixes a rate; 4 kbit/s): the\ntransmitter.",
+ "speaks": {
+  "ok": true,
+  "units": 2,
+  "chip_ms": 80.2,
+  "image_bytes": 464,
+  "reference_edges": 48069,
+  "seconds": 4.9
+ },
+ "pauses": {
+  "ok": true,
+  "units": 14,
+  "chip_ms": 556.04,
+  "image_bytes": 464,
+  "reference_edges": 333574,
+  "halt_wait_us": [
+   23220.5,
+   20117.7,
+   22559.8,
+   14823.5,
+   24044.0,
+   23922.5
+  ],
+  "seconds": 39.7
+ },
+ "wrong": {
+  "ok": true,
+  "why": "11111111111111110001010001101010111001000110011001100001000101111100001000100100010001011110000000000011001100111100010000011001101110100101101101111111111111111100010100011010101110010001100110011000",
+  "chip_ms": 80.2,
+  "image_bytes": 464,
+  "reference_edges": 48069,
+  "seconds": 9.2
+ }
+}

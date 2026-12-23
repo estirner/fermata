@@ -27,8 +27,7 @@ struct Sim {
     int half = 4, jt = 0;                                    // clocks per JTAG step (7.5 MHz TCK)
 
     uint8_t board() {
-        uint8_t co = m.uio_out, ce = m.uio_oe, both = ce & ext_oe;
-        clashes += (both & (co ^ ext_val)) != 0;
+        uint8_t co = m.uio_out, ce = m.uio_oe;
         return (ce & co) | (ext_oe & ~ce & ext_val) | (~ce & ~ext_oe & pull);
     }
     void step() {
@@ -47,6 +46,8 @@ struct Sim {
         m.clk = 1;
         m.eval();
         cyc++;
+        b = board();                                         // what the board sees after the edge, like uo
+        clashes += (m.uio_oe & ext_oe & (m.uio_out ^ ext_val)) != 0;
         uint32_t p = m.uo | (uint32_t)b << 8 | (uint32_t)u << 16 | (uint32_t)m.req_halt << 24 | (uint32_t)m.halted << 28;
         if (p != pads) { pads = p; log_t.push_back(cyc); log_v.push_back(p); }
     }

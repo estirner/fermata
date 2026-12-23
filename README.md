@@ -1,22 +1,77 @@
 # Fermata: a protocol chip you can pause
 
-Fermata is a programmable I/O processor for Tiny Tapeout's IHP shuttle (8x4
-tiles), an entry to Jane Street's protocol emulator ASIC competition. Its
-protocols are firmware: four RISC-V hardware threads (harts) and two
-programmable serial lanes speak USB, Ethernet, I2C or whatever the firmware
-says. Its one idea: you can stop any hart in a debugger, in the middle of a
-conversation with a real computer, and the conversation survives. The halt
-waits for the protocol's next legal pause point (a *safepoint*), the wire
-then keeps doing what the protocol requires (a USB device NAKs, an I2C
-sensor stretches the clock), and the other harts keep their exact timing.
-gdb sees an ordinary halted RISC-V hart; Linux sees a slow but polite device.
+Stop a chip in a debugger while it talks to a computer, and the conversation
+usually dies: its pins freeze in the middle of a bit and the computer gives up
+on the device. Fermata is a programmable I/O chip that can be paused in the
+middle of any protocol it speaks, and the conversation survives. The pause
+waits for the protocol's next legal resting point (a *safepoint*), the wire
+then keeps doing what the protocol asks (a USB device answers "not now", an
+I2C sensor stretches the clock), and the chip's other programs do not move by
+one clock. gdb sees an ordinary halted RISC-V hart; Linux sees a slow but
+polite device.
+
+**[Try it in your browser](https://estirner.github.io/fermata/).** The page
+runs the chip's own Verilog as a USB device and an Ethernet port. Pause either
+one, at a safepoint or at once like an ordinary debugger, and watch the wire.
+
+[![The film: the same Ethernet reply, halted at once and at a safepoint](site/film.jpg)](https://estirner.github.io/fermata/film.mp4)
+
+*The film: 82 seconds, no sound.*
 
 ![A debugger halts the USB hart for 3.7 ms. The host's three polls in that time get a NAK, the reports resume with none lost, and the Ethernet hart answers every ping throughout. Close up: the halt was requested in the middle of a packet and took effect 31 us later, after the packet's ACK.](docs/pause.svg)
 
-Fixed peripherals have had this for decades (TI's C2000 "emulation suspend");
-a chip whose protocols are firmware did not, because when firmware stops, a
-bit-banged wire freezes mid-bit. `docs/architecture.md` has the design, its
-lineage and the reasons.
+An entry to Jane Street's protocol emulator ASIC competition, laid out for
+Tiny Tapeout's IHP shuttle in 8x4 tiles. Four RISC-V hardware threads (harts)
+and two programmable serial lanes make every protocol in firmware.
+
+| What it claims | How it is shown |
+|---|---|
+| **It pauses politely.** | Linux keeps its USB device while a debugger holds the program for 5 seconds; no transfer fails. A halt asked for at each of 181 bit positions of a USB transaction left every one of them whole. |
+| **It speaks protocols it was not designed for.** | After the chip was frozen, a public random draw chose 24 protocols from sigrok's catalogue. **All 24 work, and all 24 come through a debugger's halts whole**: [flex/RESULTS.md](flex/RESULTS.md). |
+| **The judges are not ours.** | Linux's drivers and network stack, `flashrom`, OpenOCD and gdb, and sigrok's protocol decoders. |
+| **It is finished.** | Design rules, circuit check, antennas and Tiny Tapeout's precheck are clean, 60 MHz holds at every corner, and the netlist is proven equal to the Verilog: [docs/layout.md](docs/layout.md). |
+
+Pausing politely is not a new idea. TI's C2000 chips let their fixed serial
+ports finish a unit when a debugger stops them ("emulation suspend"), and Java
+machines stop threads only at safepoints. Fermata does it for protocols that
+are firmware: the program says where its protocol may rest, and what each pin
+does meanwhile. `docs/architecture.md` has the design, and its section 5 the
+earlier work, inside the contest and out.
+
+## Protocols it was not designed for
+
+The contest asks whether the chip can be reprogrammed for protocols it was not
+designed for. Choosing them ourselves would prove little, so
+[drand](https://drand.love), a public random beacon, chose: the rules, the
+pool of 82 protocols and the frozen chip's checksums were published 24 minutes
+before the random value existed. The first 24 drawn were:
+
+> remote control encoder, SD card (SD mode), PCA9571 expander, AM230x humidity
+> sensor, stepper motor, WS2801 LED string, TCA6408A expander, STM8 SWIM debug
+> port, DSI lighting, 7-segment display, rotary encoder, Microwire EEPROM,
+> ENC28J60 Ethernet controller, I2C EEPROM, T55xx RFID writer, TLC5620
+> converter, Z80 processor bus, HDCP messages, MRF24J40 radio, DS1307 clock,
+> MLX90614 thermometer, Commodore serial bus, MDIO, on-off keying
+
+Each runs three times on the RTL. sigrok's decoder must read a random payload
+back whole; it must do so again while a debugger halts the program six times
+in mid-transfer; and it must refuse the same program with one payload bit
+flipped. JTAG, SWD and PS/2, which the contest's brief names, pass the same
+tests. `flex/README.md` has the rules, and what each judge could not see.
+
+## Check it yourself
+
+On Arch Linux, or in its container (`docker run -it -v "$PWD:/w" -w /w
+archlinux`), after `pacman -Syu python gcc make verilator clang lld llvm
+sigrok-cli`:
+
+    flex/build.sh                          # the chip's RTL as a library
+    python3 flex/run.py z80 iec jtag       # three protocols, each spoken, paused and spoiled
+    python3 flex/run.py                    # all of them
+
+`BUILD.md` has the rest: Linux against the live simulation, the proofs, the
+gate-level tests and the layout. GitHub runs the drawn protocols, the proofs,
+the layout and the precheck on every push.
 
 ## What it does, checked by software we did not write
 

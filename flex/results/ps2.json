@@ -6,7 +6,8 @@
   "units": 19,
   "chip_ms": 22.2,
   "image_bytes": 776,
-  "reference_edges": 13268
+  "reference_edges": 13268,
+  "seconds": 1.9
  },
  "pauses": {
   "ok": true,
@@ -19,16 +20,17 @@
    230.5,
    180.8,
    85.9,
-   336.7,
-   341.8
-  ]
+   447.7,
+   714.1
+  ],
+  "seconds": 3.3
  },
  "wrong": {
   "ok": true,
-  "why": "5ec30f9981e47b265ec30f9981e47b265e",
+  "why": "c2a9c59ad33dd09bc2a9c59ad33dd09bc2",
   "chip_ms": 22.2,
   "image_bytes": 776,
-  "reference_edges": 13268
- },
- "seconds": 7.2
+  "reference_edges": 13268,
+  "seconds": 3.2
+ }
 }

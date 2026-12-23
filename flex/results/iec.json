@@ -1,0 +1,36 @@
+{
+ "name": "iec",
+ "doc": "Commodore's serial IEEE-488 bus (IEC; timing from the \"Commodore 64 Programmer's Reference Guide\", serial bus timing): the\ncomputer, as talker and as listener. The bench is disk drive 8, which keeps what channel 2 gets and gives it back.",
+ "speaks": {
+  "ok": true,
+  "units": 48,
+  "chip_ms": 66.2,
+  "image_bytes": 1662,
+  "reference_edges": 39669,
+  "seconds": 6.0
+ },
+ "pauses": {
+  "ok": true,
+  "units": 56,
+  "chip_ms": 85.7,
+  "image_bytes": 1662,
+  "reference_edges": 51366,
+  "halt_wait_us": [
+   1038.5,
+   199.8,
+   296.2,
+   11.2,
+   675.6,
+   694.9
+  ],
+  "seconds": 7.2
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(4, '46', '42')",
+  "chip_ms": 66.2,
+  "image_bytes": 1662,
+  "reference_edges": 39669,
+  "seconds": 6.1
+ }
+}

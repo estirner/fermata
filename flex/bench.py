@@ -55,7 +55,7 @@ class Bench:
 
     # ---- what a peer yields
     def edge(self, *pins, t=None):
-        return (None if t is None else self.now + round(t), sum(1 << BIT[p] for p in pins), False)
+        return (None if t is None else self.now + round(t), sum(1 << BIT[p] for p in set(pins)), False)
 
     def wait(self, clocks):
         return (self.now + max(1, round(clocks)), 0, False)
@@ -195,6 +195,8 @@ class Debugger:
         t0 = self.b.now
         while not (yield from self.read(self.STATUS)) >> 9 & 1:
             assert self.b.now - t0 < limit_ms * 60000, f'hart {h} did not halt'
+            if self.b.now - t0 > 60000:
+                yield self.b.wait(3000)                     # a long wait: ask less often
         yield from self.write(self.CONTROL, 1 | h << 16)
 
     def resume(self, h):
@@ -269,11 +271,18 @@ def vcd(log, path, chans, t0=0, t1=None, step_ns=10, invert=()):
 
 
 def sigrok(path, decoders, samples=False):
+    """The decoders' annotations, one per line. 'stack|filter' keeps only the annotations sigrok-cli's -A names."""
     env = {k: v for k, v in os.environ.items() if not k.startswith('PYTHON') and k != 'VIRTUAL_ENV'}
     env['PATH'] = '/usr/bin:' + env.get('PATH', '')
-    cmd = ['sigrok-cli', '-I', 'vcd', '-i', path] + (['--protocol-decoder-samplenum'] if samples else [])
-    r = subprocess.run(cmd + ['-P', ','.join(decoders) if isinstance(decoders, (list, tuple)) else decoders],
-                       capture_output=True, text=True, timeout=900, env=env)
+    source = ['-I', 'vcd', '-i', path]
+    if decoders.startswith('swim'):                 # it wants the sample rate before the first sample: a session file has it
+        subprocess.run(['sigrok-cli'] + source + ['-o', path + '.sr'], check=True, env=env)
+        source = ['-i', path + '.sr']
+    cmd = ['sigrok-cli'] + source + (['--protocol-decoder-samplenum'] if samples else [])
+    stack, _, only = decoders.partition('|')
+    r = subprocess.run(cmd + ['-P', stack] + (['-A', only] if only else []), capture_output=True, text=True, timeout=900, env=env)
+    if os.path.exists(path + '.sr'):
+        os.remove(path + '.sr')
     if r.returncode or re.search(r'^(srd|sr|cli): ', r.stderr, re.M):
         raise RuntimeError(f'sigrok-cli: {r.stderr.strip()[-600:]}')
     return [x for x in r.stdout.splitlines() if x.strip()]

@@ -1,0 +1,36 @@
+{
+ "name": "mdio",
+ "doc": "MDIO, the management interface of Ethernet PHYs (IEEE 802.3 clauses 22 and 45; MDC at 2.5 MHz, its limit): the station (MAC) side.\nThe bench is the PHY.",
+ "speaks": {
+  "ok": true,
+  "units": 42,
+  "chip_ms": 1.6,
+  "image_bytes": 1172,
+  "reference_edges": 909,
+  "seconds": 0.3
+ },
+ "pauses": {
+  "ok": true,
+  "units": 63,
+  "chip_ms": 5.53,
+  "image_bytes": 1172,
+  "reference_edges": 3268,
+  "halt_wait_us": [
+   0.1,
+   5.7,
+   5.5,
+   12.8,
+   3.9,
+   28.2
+  ],
+  "seconds": 0.7
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(0, 'WRITE: 9C95 PHYAD: 05 REGAD: 16', 'WRITE: 9895 PHYAD: 05 REGAD: 16')",
+  "chip_ms": 1.6,
+  "image_bytes": 1172,
+  "reference_edges": 909,
+  "seconds": 0.4
+ }
+}

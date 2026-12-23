@@ -1,0 +1,36 @@
+{
+ "name": "am230x",
+ "doc": "Aosong AM2302 (DHT22) humidity and temperature sensor, single-wire bus (its datasheet): the sensor. The bench is the\nhost, which asks for a reading with a 2 ms start pulse.\n\nThe payload is the raw reading, so its numbers can lie outside what a real sensor measures. The bench asks every 9 ms;\nthe 2 s between readings that the datasheet wants is the sensing element's, not the wire's. A halted sensor does not\nsee a start pulse until it runs again: the halts here are shorter than the pulse, and a reading then still comes.",
+ "speaks": {
+  "ok": true,
+  "units": 4,
+  "chip_ms": 36.5,
+  "image_bytes": 598,
+  "reference_edges": 21848,
+  "seconds": 2.7
+ },
+ "pauses": {
+  "ok": true,
+  "units": 12,
+  "chip_ms": 108.5,
+  "image_bytes": 598,
+  "reference_edges": 65048,
+  "halt_wait_us": [
+   2894.2,
+   1682.4,
+   2472.1,
+   5543.5,
+   1737.5,
+   756.5
+  ],
+  "seconds": 9.3
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(0, '836cff02f0')",
+  "chip_ms": 36.5,
+  "image_bytes": 598,
+  "reference_edges": 21848,
+  "seconds": 2.6
+ }
+}

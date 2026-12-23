@@ -1,0 +1,36 @@
+{
+ "name": "rgb_led_spi",
+ "doc": "WS2801 RGB LED string (World Semi datasheet: clock up to 25 MHz, 500 us of low clock latches): the controller, at 7.5 MHz.\n\nA halt in the middle of a string would latch half of it; it waits for the string's end.",
+ "speaks": {
+  "ok": true,
+  "units": 5,
+  "chip_ms": 3.2,
+  "image_bytes": 406,
+  "reference_edges": 1870,
+  "seconds": 0.3
+ },
+ "pauses": {
+  "ok": true,
+  "units": 11,
+  "chip_ms": 11.32,
+  "image_bytes": 406,
+  "reference_edges": 6741,
+  "halt_wait_us": [
+   12.4,
+   19.7,
+   2.9,
+   19.0,
+   11.2,
+   18.6
+  ],
+  "seconds": 1.5
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(0, '#059620')",
+  "chip_ms": 3.2,
+  "image_bytes": 406,
+  "reference_edges": 1870,
+  "seconds": 0.4
+ }
+}

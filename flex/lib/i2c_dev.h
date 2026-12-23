@@ -9,6 +9,9 @@
 // that starts a transfer while the hart is halted has its clock stretched, as
 // an I2C device may, and loses nothing.
 #pragma once
+#ifndef I2C_READS
+#define I2C_READS(a) ((a) & 1)                  // which address bytes ask for a read
+#endif
 #define SDA UIO(3)
 #define SCL UIO(4)
 #define EV_START EV_PIN(0)
@@ -16,6 +19,8 @@
 #define EV_RISE  EV_PIN(2)
 #define EV_FALL  EV_PIN(3)
 
+static uint32_t i2c_select(uint32_t a), i2c_put(uint32_t n, uint32_t b), i2c_get(uint32_t n);
+static void i2c_done(void);
 static uint32_t i2c_out;                        // BUSY and what this hart pulls low
 
 static void i2c_low(uint32_t pin)  { PINS_OUT = i2c_out |= pin; }
@@ -70,7 +75,7 @@ static void i2c_transfer(void) {                // from a START, up to the next 
     if (a < 0) return;
     uint32_t mine = i2c_select(a);
     if (!i2c_ack(mine) || !mine) return;
-    if (a & 1) {
+    if (I2C_READS(a)) {
         for (uint32_t n = 0;; n++) {
             i2c_low(SCL);
             if (!i2c_tx(i2c_get(n))) return;

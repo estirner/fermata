@@ -1,0 +1,36 @@
+{
+ "name": "t55xx",
+ "doc": "T5557/ATA5577 RFID tags at 125 kHz (Atmel datasheet: standard write mode, 16 to 31 field clocks for a 0, 48 to 63 for a 1): the\nwriter.\n\nHart 1 makes the carrier and hart 0 keys it, so the tag keeps its power while a debugger holds hart 0.",
+ "speaks": {
+  "ok": true,
+  "units": 4,
+  "chip_ms": 125.2,
+  "image_bytes": 726,
+  "reference_edges": 75069,
+  "seconds": 9.0
+ },
+ "pauses": {
+  "ok": true,
+  "units": 11,
+  "chip_ms": 314.89,
+  "image_bytes": 726,
+  "reference_edges": 188884,
+  "halt_wait_us": [
+   11686.9,
+   6582.2,
+   4154.6,
+   11646.6,
+   6248.5,
+   8134.7
+  ],
+  "seconds": 18.5
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(2, 'Data: B48FAB37', 'Data: B08FAB37')",
+  "chip_ms": 125.2,
+  "image_bytes": 726,
+  "reference_edges": 75069,
+  "seconds": 8.1
+ }
+}
