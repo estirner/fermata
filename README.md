@@ -76,6 +76,9 @@ sigrok-cli`:
     python3 flex/run.py z80 iec jtag       # three protocols, each spoken, paused and spoiled
     python3 flex/run.py                    # all of them
 
+[`fpga/`](fpga/README.md) builds the same Verilog for an ECPIX-5 FPGA board; it is
+timed and simulated, but has not run on a board yet.
+
 `BUILD.md` has the rest: Linux against the live simulation, the proofs, the
 gate-level tests and the layout. GitHub runs the drawn protocols, the proofs,
 the layout and the precheck on every push.

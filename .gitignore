@@ -17,3 +17,4 @@ fw/*/fw.elf
 fw/*/fw.dis
 fw/*/*.hex
 flex/build/
+fpga/build/
