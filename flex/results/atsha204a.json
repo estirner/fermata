@@ -5,15 +5,15 @@
   "ok": true,
   "units": 6,
   "chip_ms": 48.74,
-  "image_bytes": 3220,
+  "image_bytes": 3258,
   "reference_edges": 29183,
-  "seconds": 5.9
+  "seconds": 3.4
  },
  "pauses": {
   "ok": true,
   "units": 12,
   "chip_ms": 100.14,
-  "image_bytes": 3220,
+  "image_bytes": 3258,
   "reference_edges": 60021,
   "halt_wait_us": [
    269.1,
@@ -21,16 +21,16 @@
    2883.9,
    1322.6,
    1632.1,
-   7.0
+   6.8
   ],
-  "seconds": 10.8
+  "seconds": 6.9
  },
  "wrong": {
   "ok": true,
   "why": "('23af8dfaa1c407a0b507189e2d4bc4a5fe5072055e3bf85f4af8e761d2b43b5a017b91', '23ab8dfaa1c407a0b507189e2d4bc4a5fe5472055e3bf85f4af8e761d2b43b5a01')",
   "chip_ms": 48.74,
-  "image_bytes": 3220,
+  "image_bytes": 3258,
   "reference_edges": 29183,
-  "seconds": 5.4
+  "seconds": 3.4
  }
 }

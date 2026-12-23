@@ -5,32 +5,32 @@
   "ok": true,
   "units": 2,
   "chip_ms": 24.19,
-  "image_bytes": 972,
+  "image_bytes": 1074,
   "reference_edges": 14464,
-  "seconds": 2.5
+  "seconds": 1.8
  },
  "pauses": {
   "ok": true,
   "units": 12,
   "chip_ms": 146.92,
-  "image_bytes": 972,
+  "image_bytes": 1074,
   "reference_edges": 88102,
   "halt_wait_us": [
-   2855.8,
-   8085.5,
-   9820.2,
-   6303.6,
-   11800.5,
-   10624.0
+   2856.0,
+   8085.7,
+   9820.4,
+   6303.9,
+   11800.4,
+   10624.2
   ],
-  "seconds": 15.8
+  "seconds": 10.4
  },
  "wrong": {
   "ok": true,
   "why": "(['Serial 1o\u00d5\u00c1'], ['Header pattern', 'FRM', 'Product 0x0a27', 'Serial 1o\u00d5\u00c5', 'Manufactured week 52, 2026', 'Version 1', 'Revision 3', 'Video input: VESA DFP 1.', 'Physical size: 60x34cm', 'Gamma: 2.20', 'Display type: RGB color', 'Generalized timing formula: not supported', 'Chromacity red: X 0.640, Y 0.330', 'Chromacity green: X 0.297, Y 0.598', 'Chromacity blue: X 0.150, Y 0.060', 'Chromacity wh",
   "chip_ms": 24.19,
-  "image_bytes": 972,
+  "image_bytes": 1074,
   "reference_edges": 14464,
-  "seconds": 2.1
+  "seconds": 1.8
  }
 }

@@ -124,6 +124,12 @@ What changed after the draw, besides the protocols:
 - An I2C device may name which address bytes ask for a read (one sensor needs
   it), a peer may be told when a transfer ends, a test may set the chip's clock
   (above), and the three runs of a protocol go side by side.
+- **The I2C device code could go deaf** (found and corrected on 24 December).
+  If the chip came up in the middle of another transfer, it ignored every
+  transfer after that, and it misread an address that followed a repeated START
+  after traffic to another chip. The bench had never tried either. The new test
+  `p/_i2cmid` does; the eight programs that use this code were run again and
+  pass.
 - **An audit of every clock on the recorded waveforms** found two of the first
   24 too fast for a moment, though they had passed: the SD host reached 1 MHz
   where a card being identified allows 400 kHz, and the TLC5620 controller 1.1

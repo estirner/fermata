@@ -36,6 +36,19 @@ static uint32_t i2c_edge(uint32_t ev) {
     return 1;
 }
 
+// Waits for a START (or a STOP, if asked) and forgets what goes by until then: another chip's
+// traffic, or a transfer that began before this hart came up. Only flags already seen are cleared,
+// and none once a START is there: after a halt its first clock edges may be waiting behind it.
+static uint32_t i2c_next(uint32_t what) {
+    for (;;) {
+        pe_wait_ev(EV_START | EV_STOP | EV_RISE | EV_FALL);
+        uint32_t s = PINS_EVSTAT << 8;
+        if (s & what)
+            return s;
+        PINS_EVSTAT = s >> 8;
+    }
+}
+
 // Eight bits after a fall of SCL, then the acknowledge's fall is still to come; -1 on START or STOP
 static int i2c_rx(void) {
     uint32_t b = 0;
@@ -69,7 +82,7 @@ static uint32_t i2c_tx(uint32_t b) {
 }
 
 static void i2c_transfer(void) {                // from a START, up to the next START or STOP
-    PINS_EVSTAT = EV_START >> 8;
+    PINS_EVSTAT = (EV_START | EV_STOP) >> 8;    // a STOP here is older than the START
     if (!i2c_edge(EV_FALL)) return;
     int a = i2c_rx(), b;
     if (a < 0) return;
@@ -94,13 +107,12 @@ static void i2c_device(uint32_t hart) {
     PINS_EV(3) = 12 | 2u << 4;                            // SCL falls
     PINS_EVSTAT = 0xf;
     for (;;) {
-        pe_wait_ev(EV_START);
+        i2c_next(EV_START);
         PINS_OUT = i2c_out = BUSY;
         do {
             i2c_transfer();
             PINS_OUT = i2c_out = BUSY;
-            pe_wait_ev(EV_START | EV_STOP);
-        } while (!(PINS_EVSTAT & EV_STOP >> 8));
+        } while (!(i2c_next(EV_START | EV_STOP) & EV_STOP));
         PINS_EVSTAT = 0xf;
         i2c_done();
         PINS_OUT = i2c_out = 0;

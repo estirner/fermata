@@ -5,32 +5,32 @@
   "ok": true,
   "units": 12,
   "chip_ms": 65.67,
-  "image_bytes": 1250,
+  "image_bytes": 1320,
   "reference_edges": 39347,
-  "seconds": 9.1
+  "seconds": 4.8
  },
  "pauses": {
   "ok": true,
   "units": 24,
   "chip_ms": 145.18,
-  "image_bytes": 1250,
+  "image_bytes": 1320,
   "reference_edges": 87053,
   "halt_wait_us": [
-   643.9,
-   43042.8,
+   644.0,
+   43042.9,
    1863.2,
-   31.6,
+   31.9,
    0.0,
-   41493.2
+   41493.4
   ],
-  "seconds": 17.6
+  "seconds": 9.8
  },
  "wrong": {
   "ok": true,
   "why": "(609, 609)",
   "chip_ms": 65.67,
-  "image_bytes": 1250,
+  "image_bytes": 1320,
   "reference_edges": 39347,
-  "seconds": 8.3
+  "seconds": 4.2
  }
 }

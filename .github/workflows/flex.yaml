@@ -27,7 +27,7 @@ jobs:
         run: flex/build.sh
 
       - name: Speak, pause, spoil
-        run: python3 flex/run.py --jobs 4
+        run: python3 flex/run.py --jobs 4 && python3 flex/run.py _i2cmid --jobs 3
 
       - name: The results as a table
         run: python3 flex/report.py && cat flex/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
