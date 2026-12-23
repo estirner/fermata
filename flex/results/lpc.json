@@ -1,0 +1,39 @@
+{
+ "name": "lpc",
+ "doc": "The low pin count bus of PC mainboards (Intel's LPC specification 1.1; its clock is PCI's, which may be anything up to 33 MHz): the host,\nat 0.6 to 0.9 MHz. The bench is a flash chip and a port 0x80 display. sigrok's decoder reads every cycle as if it were a read, so it\njudges the memory reads and the bench judges the writes.\n\nThe decoder takes every change of a pin while LCLK is high for another clock, so it misreads chipsets, which change LAD[3:0] just after\nthe rise (sigrok's own captures of an Intel H55 and of a POWER9 show it). Here LAD changes with the fall.",
+ "speaks": {
+  "ok": true,
+  "units": 60,
+  "chip_ms": 3.4,
+  "image_bytes": 1802,
+  "reference_edges": 1989,
+  "fastest_mhz": 0.938,
+  "seconds": 1.1
+ },
+ "pauses": {
+  "ok": true,
+  "units": 80,
+  "chip_ms": 7.85,
+  "image_bytes": 1802,
+  "reference_edges": 4657,
+  "fastest_mhz": 0.938,
+  "halt_wait_us": [
+   0.1,
+   0.9,
+   1.5,
+   0.0,
+   1.2,
+   3.9
+  ],
+  "seconds": 2.1
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(4, ['Start of cycle for a target', 'Cycle type: Memory read', 'Address: 0x63c6d41a', 'TAR, cycle 0: 1111', 'TAR, cycle 1: 1111', 'SYNC, cycle 0: 0000', 'DATA: 0x6b', 'TAR, cycle 0: 1111', 'TAR, cycle 1: 1111', 'Start of cycle for a target', 'Cycle type: Memory read', 'Address: 0xc36d74e8'], [('Address: 0x63c6d41a', 'Address: 0x67c6d41a'), ('DATA: 0x6b', 'DATA: 0x6f'), ('Address: 0x63c6d41a', 'Add",
+  "chip_ms": 3.4,
+  "image_bytes": 1802,
+  "reference_edges": 1989,
+  "fastest_mhz": 0.938,
+  "seconds": 1.1
+ }
+}

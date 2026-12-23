@@ -1,0 +1,39 @@
+{
+ "name": "sda2506",
+ "doc": "Siemens SDA 2506-5 serial EEPROM (its datasheet: clock high 2.5 to 60 us, low at least 5 us; 10 to 20 ms to erase or write a byte): the\nhost. The bench is the memory, blank but for one byte.",
+ "speaks": {
+  "ok": true,
+  "units": 53,
+  "chip_ms": 275.2,
+  "image_bytes": 1396,
+  "reference_edges": 165069,
+  "fastest_mhz": 0.0414,
+  "seconds": 22.2
+ },
+ "pauses": {
+  "ok": true,
+  "units": 74,
+  "chip_ms": 464.16,
+  "image_bytes": 1396,
+  "reference_edges": 278442,
+  "fastest_mhz": 0.0414,
+  "halt_wait_us": [
+   11195.1,
+   12146.4,
+   9462.2,
+   9731.4,
+   11914.1,
+   9108.9
+  ],
+  "seconds": 38.9
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(7, ['CB: 00', 'read: 20', 'read', 'FF', 'addr: 20', 'CB: 01', 'data: 50', 'Write to 20: 50', 'addr: 21', 'CB: 00'], ['CB: 00', 'read: 20', 'read', 'FF', 'addr: 20', 'CB: 01', 'data: 54', 'Write to 20: 54', 'addr: 21', 'CB: 00'])",
+  "chip_ms": 275.2,
+  "image_bytes": 1396,
+  "reference_edges": 165069,
+  "fastest_mhz": 0.0414,
+  "seconds": 21.5
+ }
+}

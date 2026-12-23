@@ -1,0 +1,39 @@
+{
+ "name": "avr_pdi",
+ "doc": "PDI, the Program and Debug Interface of Atmel's ATxmega (XMEGA AU manual, chapter 32): the programmer. The bench is the target. A clock\nthat stops for 100 us ends the session, so hart 1 makes it and goes on while a debugger holds hart 0.",
+ "speaks": {
+  "ok": true,
+  "units": 35,
+  "chip_ms": 6.2,
+  "image_bytes": 2348,
+  "reference_edges": 3669,
+  "fastest_mhz": 0.75,
+  "seconds": 1.0
+ },
+ "pauses": {
+  "ok": true,
+  "units": 51,
+  "chip_ms": 12.84,
+  "image_bytes": 2348,
+  "reference_edges": 7654,
+  "fastest_mhz": 0.75,
+  "halt_wait_us": [
+   85.0,
+   197.3,
+   149.6,
+   17.1,
+   6.8,
+   170.1
+  ],
+  "seconds": 2.0
+ },
+ "wrong": {
+  "ok": true,
+  "why": "('STS 0x01002000 0xba615cbf', 'STS 0x01002000 0xba615cbb')",
+  "chip_ms": 6.2,
+  "image_bytes": 2348,
+  "reference_edges": 3669,
+  "fastest_mhz": 0.75,
+  "seconds": 1.2
+ }
+}

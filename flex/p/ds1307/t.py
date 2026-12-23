@@ -1,8 +1,6 @@
-"""Dallas DS1307 real-time clock (its datasheet; 100 kHz I2C): the clock chip. The bench is the host: it sets the control register and
-reads time and RAM.
-
-The clock runs in another hart, so it keeps time while a debugger holds the hart that answers the bus; a host that asks meanwhile
-has its clock stretched.
+"""Dallas DS1307 real-time clock (its datasheet; 100 kHz I2C): the clock chip. The bench is the host: it sets the control register and reads
+time and RAM. The clock runs in another hart, so it keeps time while a debugger holds the hart that answers the bus; a host that asks
+meanwhile has its clock stretched.
 """
 import peers
 

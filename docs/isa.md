@@ -127,3 +127,29 @@ loader.
 
 Shared code: `fw/common/usb_dev.c` (a USB device with class hooks),
 `hid_class.c`, `tiny_class.c`, `eth_dev.c`, `i2c_master.c`, `lm75.c`.
+
+## 9. Adding a protocol
+
+`flex/p/` holds 85 small programs to start from, each with its test: hosts and
+devices, from one bit a second to 12 Mbit/s. A new protocol is one directory
+with two files.
+
+1. `main.c` includes `flex.h` (pins, rates, `US()`, `HZ()`) and starts in
+   `hart_main(hart)`. Hart 3 makes the reference square wave, unused harts
+   sleep.
+2. Pick what makes the bits. A **lane** codes and decodes NRZ, NRZI, Manchester
+   or raw pairs at a set rate or on a clock line, up to 15 Mbit/s with 16 bits
+   prepared at a time; `lib/spi_host.h` and `lib/uart_out.h` are ready made.
+   **Firmware on pins** does the rest: `until(t)` holds each edge to a clock,
+   and a loop of 25 instructions leaves time for a change every 1.7 us.
+3. Say where the protocol may rest. `busy_init(hart)` makes a pin the
+   safepoint condition; raise `BUSY` before a unit begins and lower it when the
+   wire is at rest. A lane counts as busy by itself while it sends or receives.
+   `HALT_BOUND_MS(n)` allows longer units than the 2 ms after reset.
+4. `t.py` names the pins and sigrok's decoder (`JUDGE`), plays the other side
+   (`peers_`, with ready-made I2C, SPI, 1-Wire and UART peers in `peers.py`) and
+   compares what the decoder read with the payload (`check`).
+
+`python3 flex/run.py <name> --keep` runs it and leaves the waveform and the
+decoder's text in `flex/build/`. A protocol outside the draw takes a fixed
+payload.

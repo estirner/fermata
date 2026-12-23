@@ -1,0 +1,36 @@
+{
+ "name": "ds28ea00",
+ "doc": "Maxim DS28EA00 1-Wire thermometer (its datasheet, standard speed): the thermometer. The bench is the host: it searches for the device,\nwrites its alarm limits, and reads eight temperatures. A conversion takes 1.5 ms here, up to 750 ms in a real one.",
+ "speaks": {
+  "ok": true,
+  "units": 8,
+  "chip_ms": 184.98,
+  "image_bytes": 2268,
+  "reference_edges": 110936,
+  "seconds": 12.2
+ },
+ "pauses": {
+  "ok": true,
+  "units": 8,
+  "chip_ms": 189.88,
+  "image_bytes": 2268,
+  "reference_edges": 113876,
+  "halt_wait_us": [
+   10861.6,
+   4261.3,
+   10244.2,
+   2260.0,
+   3211.5,
+   8470.6
+  ],
+  "seconds": 19.2
+ },
+ "wrong": {
+  "ok": true,
+  "why": "b'Bg\\x11\\xe1\\xfc\\x04\\x81S'",
+  "chip_ms": 184.98,
+  "image_bytes": 2268,
+  "reference_edges": 110936,
+  "seconds": 13.2
+ }
+}

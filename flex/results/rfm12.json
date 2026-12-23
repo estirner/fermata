@@ -1,0 +1,39 @@
+{
+ "name": "rfm12",
+ "doc": "HopeRF RFM12B 433 MHz radio over SPI (its datasheet: 16-bit commands, the FIFO read at 2.5 MHz or less): the host, at 2.5 MHz. The bench\nis the radio, at 49.3 kbit/s; the packet it was given comes back. sigrok's decoder fails on the commands\nthat change the frequency and the sync bytes, so both stay as after reset.",
+ "speaks": {
+  "ok": true,
+  "units": 74,
+  "chip_ms": 15.2,
+  "image_bytes": 1966,
+  "reference_edges": 9069,
+  "fastest_mhz": 2.5,
+  "seconds": 1.1
+ },
+ "pauses": {
+  "ok": true,
+  "units": 259,
+  "chip_ms": 53.47,
+  "image_bytes": 1966,
+  "reference_edges": 32026,
+  "fastest_mhz": 2.5,
+  "halt_wait_us": [
+   2444.9,
+   3329.6,
+   1282.9,
+   3097.0,
+   1111.5,
+   718.0
+  ],
+  "seconds": 7.0
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(2, [170, 170, 45, 212, 210, 91, 179, 2, 27, 21, 149, 178, 21, 249, 111, 140, 235, 156, 79, 89, 170], [210, 91, 179, 2, 27, 21, 149, 178, 21, 249, 111, 140, 235, 156, 79, 89], 52, 32)",
+  "chip_ms": 15.2,
+  "image_bytes": 1966,
+  "reference_edges": 9069,
+  "fastest_mhz": 2.5,
+  "seconds": 2.1
+ }
+}

@@ -7,7 +7,7 @@
   "chip_ms": 365.2,
   "image_bytes": 796,
   "reference_edges": 219070,
-  "seconds": 23.6
+  "seconds": 27.6
  },
  "pauses": {
   "ok": true,
@@ -23,7 +23,7 @@
    12359.1,
    4697.9
   ],
-  "seconds": 41.8
+  "seconds": 62.3
  },
  "wrong": {
   "ok": true,
@@ -31,6 +31,6 @@
   "chip_ms": 365.2,
   "image_bytes": 796,
   "reference_edges": 219070,
-  "seconds": 28.2
+  "seconds": 35.1
  }
 }

@@ -1,0 +1,36 @@
+{
+ "name": "usb_power_delivery",
+ "doc": "USB Power Delivery 2.0 on the CC wire of USB-C (biphase mark code, 300 kbit/s): the charger. The bench is the device it charges, which asks\nfor 9 V and confirms every message.",
+ "speaks": {
+  "ok": true,
+  "units": 17,
+  "chip_ms": 48.2,
+  "image_bytes": 2750,
+  "reference_edges": 28861,
+  "seconds": 3.6
+ },
+ "pauses": {
+  "ok": true,
+  "units": 52,
+  "chip_ms": 101.64,
+  "image_bytes": 2750,
+  "reference_edges": 60925,
+  "halt_wait_us": [
+   33131.0,
+   136.8,
+   1333.8,
+   1418.5,
+   689.9,
+   833.7
+  ],
+  "seconds": 9.8
+ },
+ "wrong": {
+  "ok": true,
+  "why": "('[2] VDO:85cb936f', '[2] VDO:85cb936b')",
+  "chip_ms": 48.2,
+  "image_bytes": 2750,
+  "reference_edges": 28861,
+  "seconds": 3.7
+ }
+}

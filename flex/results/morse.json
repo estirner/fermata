@@ -1,0 +1,39 @@
+{
+ "name": "morse",
+ "doc": "International Morse code (ITU-R M.1677-1) at 30 words a minute, a dot of 40 ms: the sender. The chip runs at 1 MHz here: the payload's 32\ncharacters take 21 s.",
+ "speaks": {
+  "ok": true,
+  "units": 38,
+  "mhz": 1,
+  "chip_ms": 23512.15,
+  "image_bytes": 450,
+  "reference_edges": 235070,
+  "seconds": 37.2
+ },
+ "pauses": {
+  "ok": true,
+  "units": 50,
+  "mhz": 1,
+  "chip_ms": 33356.98,
+  "image_bytes": 450,
+  "reference_edges": 333518,
+  "halt_wait_us": [
+   257594.0,
+   248287.0,
+   110851.0,
+   122538.0,
+   572826.0,
+   656367.0
+  ],
+  "seconds": 44.5
+ },
+ "wrong": {
+  "ok": true,
+  "why": "8e3b5fffd420b07c2a1825394b5a28d78e3b5f",
+  "mhz": 1,
+  "chip_ms": 23512.15,
+  "image_bytes": 450,
+  "reference_edges": 235070,
+  "seconds": 29.2
+ }
+}

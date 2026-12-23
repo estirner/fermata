@@ -1,0 +1,39 @@
+{
+ "name": "cec",
+ "doc": "HDMI-CEC (HDMI 1.4, supplement 1: one open-drain wire, 2.4 ms a bit): a player that commands the television. The bench is the\ntelevision and acknowledges; it refuses one message, which is sent again. A full message lasts 0.39 s, so the chip runs at 4 MHz here.",
+ "speaks": {
+  "ok": true,
+  "units": 6,
+  "mhz": 4,
+  "chip_ms": 1503.04,
+  "image_bytes": 646,
+  "reference_edges": 60069,
+  "seconds": 10.1
+ },
+ "pauses": {
+  "ok": true,
+  "units": 18,
+  "mhz": 4,
+  "chip_ms": 4875.57,
+  "image_bytes": 646,
+  "reference_edges": 194970,
+  "halt_wait_us": [
+   375486.2,
+   293249.2,
+   366176.0,
+   331471.5,
+   373932.2,
+   224274.5
+  ],
+  "seconds": 27.7
+ },
+ "wrong": {
+  "ok": true,
+  "why": "['HDR: Playback_1, TV | OPC: VENDOR_COMMAND | OPS: 0xaa, 0xb0, 0x58, 0xa6, 0x86, 0x52, 0x2b, 0x00, 0x9d, 0xa5, 0x0e, 0x0b, 0xc2, 0x5f | R: ACK', 'HDR: Playback_1, Broadcast | OPC: ACTIVE_SOURCE | OPS: 0x10, 0x00 | R: ACK', 'HDR: Playback_1, TV | OPC: NONE. Aborted cmd | R: NACK', 'HDR: Playback_1, TV | OPC: VENDOR_COMMAND | OPS: 0xaa, 0xb0, 0x58, 0xa6, 0x86, 0x52, 0x2b, 0x00, 0x9d, 0xa5, 0x0e, 0x0",
+  "mhz": 4,
+  "chip_ms": 1503.04,
+  "image_bytes": 646,
+  "reference_edges": 60069,
+  "seconds": 10.1
+ }
+}

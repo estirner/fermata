@@ -2,6 +2,7 @@
 The bench is the PHY.
 """
 MS, SPAN_US, STEP_NS, firmware = 1.4, 20, 20, ('differ', 'rounds', 'id')
+FASTEST = {'uio5': 2.5e6}
 JUDGE = {'x': ({'C': 'uio5', 'D': 'uio4'}, 'mdio:mdc=C:mdio=D|mdio=decode:frame-error')}
 
 

@@ -1,0 +1,36 @@
+{
+ "name": "wiegand",
+ "doc": "Wiegand, the wiring of access-control readers (26-bit format; pulses of 40 us, a bit every 1 ms, inside the usual 20 to 100 us and 0.2 to\n20 ms): the card reader.",
+ "speaks": {
+  "ok": true,
+  "units": 6,
+  "chip_ms": 185.2,
+  "image_bytes": 528,
+  "reference_edges": 111069,
+  "seconds": 17.0
+ },
+ "pauses": {
+  "ok": true,
+  "units": 17,
+  "chip_ms": 549.27,
+  "image_bytes": 528,
+  "reference_edges": 329512,
+  "halt_wait_us": [
+   8080.8,
+   16468.4,
+   23947.3,
+   7201.0,
+   2837.7,
+   790.9
+  ],
+  "seconds": 34.0
+ },
+ "wrong": {
+  "ok": true,
+  "why": "['26 bits 01011100010101110011110101', '26 bits 01001110001100011011100011', '26 bits 01010010000011001101101010', '26 bits 00111101000011110011001010', '26 bits 01101000101100100111000100', '26 bits 01001111110100101001111001']",
+  "chip_ms": 185.2,
+  "image_bytes": 528,
+  "reference_edges": 111069,
+  "seconds": 15.1
+ }
+}

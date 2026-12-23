@@ -27,7 +27,7 @@ and two programmable serial lanes make every protocol in firmware.
 | What it claims | How it is shown |
 |---|---|
 | **It pauses politely.** | Linux keeps its USB device while a debugger holds the program for 5 seconds; no transfer fails. A halt asked for at each of 181 bit positions of a USB transaction left every one of them whole. |
-| **It speaks protocols it was not designed for.** | After the chip was frozen, a public random draw chose 24 protocols from sigrok's catalogue. **All 24 work, and all 24 come through a debugger's halts whole**: [flex/RESULTS.md](flex/RESULTS.md). |
+| **It speaks protocols it was not designed for.** | After the chip was frozen, a public random draw put 82 protocols from sigrok's catalogue in order. The first 24 were the trial, the other 58 followed. **All 82 work, and all 82 come through a debugger's halts whole**: [flex/RESULTS.md](flex/RESULTS.md). |
 | **The judges are not ours.** | Linux's drivers and network stack, `flashrom`, OpenOCD and gdb, and sigrok's protocol decoders. |
 | **It is finished.** | Design rules, circuit check, antennas and Tiny Tapeout's precheck are clean, 60 MHz holds at every corner, and the netlist is proven equal to the Verilog: [docs/layout.md](docs/layout.md). |
 
@@ -53,11 +53,18 @@ before the random value existed. The first 24 drawn were:
 > converter, Z80 processor bus, HDCP messages, MRF24J40 radio, DS1307 clock,
 > MLX90614 thermometer, Commodore serial bus, MDIO, on-off keying
 
+All 24 pass, and so do the other 58, taken in the drawn order: FlexRay at 10
+Mbit/s, USB Power Delivery, AC'97 and S/PDIF audio, an NFC reader, HDMI-CEC,
+Qi charging, IEEE-488, LIN, Modbus, MIDI, the three trace formats of ARM
+processors and 44 more. No protocol of the pool is left out.
+
 Each runs three times on the RTL. sigrok's decoder must read a random payload
 back whole; it must do so again while a debugger halts the program six times
 in mid-transfer; and it must refuse the same program with one payload bit
-flipped. JTAG, SWD and PS/2, which the contest's brief names, pass the same
-tests. `flex/README.md` has the rules, and what each judge could not see.
+flipped. Where the chip makes the clock and the standard sets a limit, no
+period in any run may be shorter. JTAG, SWD and PS/2, which the contest's
+brief names, pass the same tests. `flex/README.md` has the rules, and what each
+judge could not see.
 
 ## Check it yourself
 

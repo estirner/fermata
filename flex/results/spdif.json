@@ -1,0 +1,39 @@
+{
+ "name": "spdif",
+ "doc": "S/PDIF digital audio (IEC 60958-3, consumer; 48 kHz stereo, 6.144 million symbols a second): the source. The chip runs at 49.152 MHz here,\nan audio crystal's frequency, so that every symbol is exactly eight clocks long. The stream has no pause of its own: a halt waits for the\nend of a block (192 frames, 4 ms), and the line is still until the resume.",
+ "speaks": {
+  "ok": true,
+  "units": 3,
+  "mhz": 49.152,
+  "chip_ms": 13.25,
+  "image_bytes": 790,
+  "reference_edges": 6454,
+  "seconds": 1.0
+ },
+ "pauses": {
+  "ok": true,
+  "units": 10,
+  "mhz": 49.152,
+  "chip_ms": 72.09,
+  "image_bytes": 790,
+  "reference_edges": 35375,
+  "halt_wait_us": [
+   3187.8,
+   836.1,
+   3380.5,
+   3978.8,
+   2159.0,
+   3072.3
+  ],
+  "seconds": 6.9
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(8, ['Preamble M', 'Audio 0x45c300', 'V', 'S: 0', 'C: 0', 'P: 1'], ['Preamble M', 'Audio 0x41c300', 'V', 'S: 0', 'C: 0', 'P: 0'])",
+  "mhz": 49.152,
+  "chip_ms": 13.25,
+  "image_bytes": 778,
+  "reference_edges": 6454,
+  "seconds": 1.7
+ }
+}

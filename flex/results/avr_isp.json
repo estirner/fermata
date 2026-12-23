@@ -1,0 +1,39 @@
+{
+ "name": "avr_isp",
+ "doc": "In-system programming of AVR microcontrollers over their SPI pins (ATmega88 datasheet, serial programming: SCK below a quarter of the\nchip's clock, 9 ms to erase and 4.5 ms to write a page): the programmer, at 125 kHz. The bench is an ATmega88. sigrok's decoder names the\ncommands that identify the chip and prints the others in hexadecimal.",
+ "speaks": {
+  "ok": true,
+  "units": 41,
+  "chip_ms": 48.2,
+  "image_bytes": 1106,
+  "reference_edges": 28869,
+  "fastest_mhz": 0.125,
+  "seconds": 5.0
+ },
+ "pauses": {
+  "ok": true,
+  "units": 41,
+  "chip_ms": 83.83,
+  "image_bytes": 1106,
+  "reference_edges": 50247,
+  "fastest_mhz": 0.125,
+  "halt_wait_us": [
+   146.1,
+   147.1,
+   82.1,
+   181.3,
+   29.2,
+   54.5
+  ],
+  "seconds": 8.8
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(9, 'Unknown command: 40 00 00 a2 (reply: 00 40 00 00)!', 'Unknown command: 40 00 00 a6 (reply: 00 40 00 00)!')",
+  "chip_ms": 48.2,
+  "image_bytes": 1106,
+  "reference_edges": 28869,
+  "fastest_mhz": 0.125,
+  "seconds": 5.4
+ }
+}

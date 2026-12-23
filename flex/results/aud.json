@@ -1,0 +1,36 @@
+{
+ "name": "aud",
+ "doc": "AUD, the branch trace port of Renesas SuperH processors (SH7058 manual, chapter on the Advanced User Debugger): the processor.",
+ "speaks": {
+  "ok": true,
+  "units": 107,
+  "chip_ms": 1.2,
+  "image_bytes": 798,
+  "reference_edges": 669,
+  "seconds": 0.5
+ },
+ "pauses": {
+  "ok": true,
+  "units": 152,
+  "chip_ms": 4.95,
+  "image_bytes": 798,
+  "reference_edges": 2918,
+  "halt_wait_us": [
+   0.1,
+   4.6,
+   0.9,
+   1.3,
+   0.1,
+   5.0
+  ],
+  "seconds": 0.8
+ },
+ "wrong": {
+  "ok": true,
+  "why": "[('0xA99796A7', '0xAD9796A7'), ('0xA99796A2', '0xAD9796A2'), ('0xA99796D2', '0xAD9796D2'), ('0xA997B2D2', '0xAD97B2D2')]",
+  "chip_ms": 1.2,
+  "image_bytes": 798,
+  "reference_edges": 669,
+  "seconds": 0.4
+ }
+}

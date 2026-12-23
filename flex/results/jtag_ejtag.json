@@ -1,0 +1,36 @@
+{
+ "name": "jtag_ejtag",
+ "doc": "EJTAG, the debug port of MIPS processors (MIPS EJTAG specification 2.6; the clock runs at 0.7 to 1.2 MHz): the probe, which feeds a\nstopped processor its instructions. The bench is the processor: it executes what it is given.",
+ "speaks": {
+  "ok": true,
+  "units": 87,
+  "chip_ms": 25.2,
+  "image_bytes": 1564,
+  "reference_edges": 15069,
+  "seconds": 3.0
+ },
+ "pauses": {
+  "ok": true,
+  "units": 102,
+  "chip_ms": 32.7,
+  "image_bytes": 1564,
+  "reference_edges": 19569,
+  "halt_wait_us": [
+   232.7,
+   208.4,
+   121.5,
+   134.7,
+   188.4,
+   175.5
+  ],
+  "seconds": 4.5
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(3, ('PrAcc: Load/Fetch, A: 0xFF200000, D: 0xA377DDEE', 'PrAcc: Load/Fetch, A: 0xFF200000, D: 0xA377DDEA'))",
+  "chip_ms": 25.2,
+  "image_bytes": 1564,
+  "reference_edges": 15069,
+  "seconds": 3.6
+ }
+}

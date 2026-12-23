@@ -1,0 +1,36 @@
+{
+ "name": "qi",
+ "doc": "Qi, the wireless charging of phones (WPC, system description part 1, version 1.1: 2 kbit/s bi-phase, at least 7 ms and at most 21 ms between\npackets): the phone. The bench is the charger; it takes its field away when the phone is full.",
+ "speaks": {
+  "ok": true,
+  "units": 8,
+  "chip_ms": 400.2,
+  "image_bytes": 930,
+  "reference_edges": 240069,
+  "seconds": 25.6
+ },
+ "pauses": {
+  "ok": true,
+  "units": 8,
+  "chip_ms": 763.65,
+  "image_bytes": 930,
+  "reference_edges": 458136,
+  "halt_wait_us": [
+   18171.5,
+   31020.7,
+   12785.4,
+   2736.8,
+   42541.2,
+   12608.4
+  ],
+  "seconds": 70.9
+ },
+ "wrong": {
+  "ok": true,
+  "why": "('94', '90')",
+  "chip_ms": 400.2,
+  "image_bytes": 930,
+  "reference_edges": 240069,
+  "seconds": 28.3
+ }
+}

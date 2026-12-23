@@ -1,0 +1,36 @@
+{
+ "name": "lin",
+ "doc": "LIN, the single wire bus of cars (LIN specification 2.2A, 19.2 kbit/s): the commander. The bench is the transceiver and a responder that\nanswers one identifier; the judge listens on the bus.",
+ "speaks": {
+  "ok": true,
+  "units": 6,
+  "chip_ms": 58.2,
+  "image_bytes": 1474,
+  "reference_edges": 34869,
+  "seconds": 6.2
+ },
+ "pauses": {
+  "ok": true,
+  "units": 19,
+  "chip_ms": 189.4,
+  "image_bytes": 1474,
+  "reference_edges": 113588,
+  "halt_wait_us": [
+   5781.8,
+   6606.2,
+   2811.7,
+   3686.5,
+   910.6,
+   1607.2
+  ],
+  "seconds": 18.1
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(0, ['Break condition', 'Sync', 'ID: 10 Parity: 1 (ok)', 'Data: 0x20', 'Data: 0xF6', 'Data: 0x70', 'Data: 0x0F', 'Data: 0xB5', 'Data: 0x0A', 'Data: 0x30', 'Data: 0x29', 'Checksum: 0x00'], ['Break condition', 'Sync', 'ID: 10 Parity: 1 (ok)', 'Data: 0x24', 'Data: 0xF6', 'Data: 0x70', 'Data: 0x0F', 'Data: 0xB5', 'Data: 0x0A', 'Data: 0x30', 'Data: 0x29', 'Checksum: 0xFB'])",
+  "chip_ms": 58.2,
+  "image_bytes": 1474,
+  "reference_edges": 34869,
+  "seconds": 6.5
+ }
+}

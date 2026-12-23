@@ -1,0 +1,36 @@
+{
+ "name": "pwm",
+ "doc": "Pulse-width modulation (no standard; 25 kHz, as four-wire fans take it): the source, one payload byte a period.",
+ "speaks": {
+  "ok": true,
+  "units": 64,
+  "chip_ms": 3.2,
+  "image_bytes": 330,
+  "reference_edges": 1870,
+  "seconds": 0.6
+ },
+ "pauses": {
+  "ok": true,
+  "units": 272,
+  "chip_ms": 14.8,
+  "image_bytes": 330,
+  "reference_edges": 8830,
+  "halt_wait_us": [
+   303.8,
+   196.7,
+   299.6,
+   351.1,
+   276.6,
+   454.7
+  ],
+  "seconds": 2.1
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(0, 88.3375, '40.0 \u03bcs', 89.66666666666667)",
+  "chip_ms": 3.2,
+  "image_bytes": 330,
+  "reference_edges": 1870,
+  "seconds": 0.4
+ }
+}

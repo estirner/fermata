@@ -13,7 +13,7 @@ static uint32_t ow_slot(uint32_t low, uint32_t sample, uint32_t end) {
     until(t + end);
     return v;
 }
-static uint32_t ow_reset(void) { return !ow_slot(US(480), US(550), US(960)); }      // 1: a device is there
+static uint32_t ow_reset(void) { return !ow_slot(US(490), US(560), US(980)); }      // 1: a device is there
 static uint32_t ow_bit(uint32_t v) { return v ? ow_slot(US(6), US(14), US(70)) : ow_slot(US(60), US(66), US(70)); }
 static uint32_t ow_byte(uint32_t b) {                                                // read: send 0xff
     uint32_t v = 0;

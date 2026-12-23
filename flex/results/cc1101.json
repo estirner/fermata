@@ -1,0 +1,39 @@
+{
+ "name": "cc1101",
+ "doc": "TI CC1101 sub-GHz radio over SPI (its datasheet: mode 0, up to 6.5 MHz in bursts): the host, at 6 MHz. The bench is the radio; the\npacket it was given comes back.",
+ "speaks": {
+  "ok": true,
+  "units": 12,
+  "chip_ms": 5.2,
+  "image_bytes": 1653,
+  "reference_edges": 3069,
+  "fastest_mhz": 6.0,
+  "seconds": 1.0
+ },
+ "pauses": {
+  "ok": true,
+  "units": 16,
+  "chip_ms": 10.2,
+  "image_bytes": 1653,
+  "reference_edges": 6069,
+  "fastest_mhz": 6.0,
+  "halt_wait_us": [
+   19.5,
+   0.1,
+   0.0,
+   25.1,
+   0.1,
+   0.0
+  ],
+  "seconds": 1.6
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(6, ['Strobe SFTX', 'Burst write: FIFO (3F) = 0C A4 51 93 7D C7 B7 53 E0 B9 46 FC A5 2D DA FA', 'Strobe STX', 'Strobe SFRX', 'Strobe SRX', 'Burst read: FIFO (3F) = 0C A4 51 93 7D C7 B7 53 E0 B9 46 FC A5 2D DA FA', 'Strobe SFTX'])",
+  "chip_ms": 5.2,
+  "image_bytes": 1653,
+  "reference_edges": 3069,
+  "fastest_mhz": 6.0,
+  "seconds": 1.0
+ }
+}

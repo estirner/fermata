@@ -1,0 +1,36 @@
+{
+ "name": "ieee488",
+ "doc": "IEEE-488, the instrument bus also called GPIB or HP-IB (IEEE 488.1: eight data lines, a handshake of three wires): the controller, talking.\nThe bench is the instrument that listens, which takes 0.5 to 3 us for each step.",
+ "speaks": {
+  "ok": true,
+  "units": 209,
+  "chip_ms": 2.2,
+  "image_bytes": 914,
+  "reference_edges": 1269,
+  "seconds": 0.4
+ },
+ "pauses": {
+  "ok": true,
+  "units": 266,
+  "chip_ms": 6.96,
+  "image_bytes": 914,
+  "reference_edges": 4124,
+  "halt_wait_us": [
+   2.5,
+   3.9,
+   1.5,
+   0.0,
+   4.9,
+   5.2
+  ],
+  "seconds": 1.2
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(11, [b'e\\xac\\xa1\\x984\\xb3\\x18\\x858B\\xc9\\xa7V\\xfe\\xed\\xd7'], 120.33333333333333)",
+  "chip_ms": 2.2,
+  "image_bytes": 914,
+  "reference_edges": 1269,
+  "seconds": 0.5
+ }
+}

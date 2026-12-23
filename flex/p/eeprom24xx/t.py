@@ -1,9 +1,10 @@
-"""24LC64 I2C EEPROM (Microchip datasheet; UM10204, standard mode, 100 kHz): the host. The bench is the EEPROM, busy for 1 ms after a
-page write.
+"""24LC64 I2C EEPROM (Microchip datasheet; UM10204, standard mode, 100 kHz): the host, at 88 kHz. The bench is the EEPROM, busy for 1 ms after
+a page write.
 """
 import peers
 
 MS, SPAN_US, firmware = 12, 1500, ('differ', 'rounds', 'i2c_nacks')
+FASTEST = {'uio4': 100e3}
 JUDGE = {'x': ({'SCL': 'uio4', 'SDA': 'uio3'}, 'i2c:scl=SCL:sda=SDA,eeprom24xx:chip=microchip_24lc64|eeprom24xx=page-write:'
               'seq-random-read:warnings')}
 

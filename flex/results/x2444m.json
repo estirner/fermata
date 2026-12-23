@@ -1,0 +1,39 @@
+{
+ "name": "x2444m",
+ "doc": "Xicor X2444 nonvolatile RAM over its serial bus (its datasheet: up to 1 MHz, 10 ms for a store): the host, at about 400 kHz. The bench is\nthe memory; it answers with the timing of a real one (sigrok's sample capture x2444m.sr).",
+ "speaks": {
+  "ok": true,
+  "units": 126,
+  "chip_ms": 28.2,
+  "image_bytes": 2352,
+  "reference_edges": 16869,
+  "fastest_mhz": 0.455,
+  "seconds": 2.0
+ },
+ "pauses": {
+  "ok": true,
+  "units": 146,
+  "chip_ms": 42.88,
+  "image_bytes": 2352,
+  "reference_edges": 25677,
+  "fastest_mhz": 0.455,
+  "halt_wait_us": [
+   53.0,
+   4.1,
+   43.4,
+   16.4,
+   48.3,
+   18.4
+  ],
+  "seconds": 3.1
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(2, 'WRITE: 0x0 => 0xc503', 'WRITE: 0x0 => 0xc103')",
+  "chip_ms": 28.2,
+  "image_bytes": 2352,
+  "reference_edges": 16869,
+  "fastest_mhz": 0.455,
+  "seconds": 2.1
+ }
+}

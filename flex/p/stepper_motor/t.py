@@ -2,6 +2,7 @@
 at 50,000 steps a second. A halt waits for the end of the move: a motor stopped dead between two steps loses its place.
 """
 MS, SPAN_US, PAUSE_FACTOR = 24, 1000, 1
+FASTEST = {'uo0': 250e3}
 JUDGE = {'x': ({'S': 'uo0', 'D': 'uo1'}, 'stepper_motor:step=S:dir=D')}
 
 

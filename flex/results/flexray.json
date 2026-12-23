@@ -1,0 +1,36 @@
+{
+ "name": "flexray",
+ "doc": "FlexRay, the car network, at 10 Mbit/s (protocol specification 2.1: static slots, 11-bit and 24-bit CRCs): a node that sends in slot 1 and\nlistens in slot 3 of every 1 ms cycle. The bench is the bus and the other node. Neither corrects its clock: both run from one.",
+ "speaks": {
+  "ok": true,
+  "units": 18,
+  "chip_ms": 9.2,
+  "image_bytes": 1768,
+  "reference_edges": 5463,
+  "seconds": 1.8
+ },
+ "pauses": {
+  "ok": true,
+  "units": 35,
+  "chip_ms": 20.77,
+  "image_bytes": 1768,
+  "reference_edges": 12402,
+  "halt_wait_us": [
+   69.7,
+   153.0,
+   182.2,
+   78.2,
+   63.0,
+   167.2
+  ],
+  "seconds": 3.2
+ },
+ "wrong": {
+  "ok": true,
+  "why": "('Data byte 0: 0xd2', 'Data byte 0: 0xd6')",
+  "chip_ms": 9.2,
+  "image_bytes": 1768,
+  "reference_edges": 5463,
+  "seconds": 1.6
+ }
+}

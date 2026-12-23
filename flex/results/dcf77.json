@@ -1,0 +1,39 @@
+{
+ "name": "dcf77",
+ "doc": "DCF77, the German time signal (PTB's code: one bit a second, 100 or 200 ms), as a receiver's output gives it: the sender. The chip runs\nat 1 MHz here: a minute of signal at 60 MHz is 3.6 billion clocks to simulate.",
+ "speaks": {
+  "ok": true,
+  "units": 59,
+  "mhz": 1,
+  "chip_ms": 63512.15,
+  "image_bytes": 490,
+  "reference_edges": 635070,
+  "seconds": 108.2
+ },
+ "pauses": {
+  "ok": true,
+  "units": 59,
+  "mhz": 1,
+  "chip_ms": 69992.97,
+  "image_bytes": 490,
+  "reference_edges": 699878,
+  "halt_wait_us": [
+   67362.0,
+   59012.0,
+   50203.0,
+   86151.0,
+   118887.0,
+   68611.0
+  ],
+  "seconds": 115.9
+ },
+ "wrong": {
+  "ok": true,
+  "why": "['Start of minute (always 0)', 'Special bits: 01000110001101', 'Call bit: not set', 'Summer time announcement: not active', 'CEST: not in effect', 'CET: in effect', 'Leap second announcement: not active', 'Start of encoded time (always 1)', 'Minutes: 24', 'Minute parity: OK', 'Hours: 11', 'Hour parity: OK', 'Day: 24', 'Day of week: 4 (Thursday)', 'Month: 12 (December)', 'Year: 26', 'Date parity: O",
+  "mhz": 1,
+  "chip_ms": 63512.15,
+  "image_bytes": 490,
+  "reference_edges": 635070,
+  "seconds": 109.0
+ }
+}

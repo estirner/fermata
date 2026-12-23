@@ -7,7 +7,8 @@
   "chip_ms": 24.2,
   "image_bytes": 352,
   "reference_edges": 14470,
-  "seconds": 1.6
+  "fastest_mhz": 0.05,
+  "seconds": 3.1
  },
  "pauses": {
   "ok": true,
@@ -15,6 +16,7 @@
   "chip_ms": 44.93,
   "image_bytes": 352,
   "reference_edges": 26909,
+  "fastest_mhz": 0.05,
   "halt_wait_us": [
    1575.7,
    359.6,
@@ -23,7 +25,7 @@
    620.0,
    372.2
   ],
-  "seconds": 3.8
+  "seconds": 5.2
  },
  "wrong": {
   "ok": true,
@@ -31,6 +33,7 @@
   "chip_ms": 24.2,
   "image_bytes": 352,
   "reference_edges": 14470,
-  "seconds": 1.6
+  "fastest_mhz": 0.05,
+  "seconds": 2.6
  }
 }

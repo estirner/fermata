@@ -1,0 +1,36 @@
+{
+ "name": "em4305",
+ "doc": "EM4305 RFID tags at 125 kHz (EM Microelectronic's datasheet 4205-4305-DS-01: 32 field clocks a bit, 55 for the first field stop): the\nreader. The bench is the tag, with the datasheet's 10.8 ms to write a word. Hart 1 makes the field and hart 0 keys it, so the tag keeps\nits power while a debugger holds hart 0.",
+ "speaks": {
+  "ok": true,
+  "units": 9,
+  "chip_ms": 250.2,
+  "image_bytes": 2262,
+  "reference_edges": 150069,
+  "seconds": 30.1
+ },
+ "pauses": {
+  "ok": true,
+  "units": 17,
+  "chip_ms": 555.8,
+  "image_bytes": 2262,
+  "reference_edges": 333428,
+  "halt_wait_us": [
+   17247.5,
+   9310.6,
+   27350.8,
+   11156.7,
+   8193.2,
+   20853.9
+  ],
+  "seconds": 62.5
+ },
+ "wrong": {
+  "ok": true,
+  "why": "[('Data: 80', 'Data: 84')]",
+  "chip_ms": 250.2,
+  "image_bytes": 2262,
+  "reference_edges": 150069,
+  "seconds": 29.5
+ }
+}

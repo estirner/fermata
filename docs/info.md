@@ -11,7 +11,8 @@ asks (a USB device answers NAK, a flash chip answers "busy", an I2C sensor stret
 not miss a clock.
 
 Firmware in this repository speaks low-speed USB (HID, and an I2C adapter), 10BASE-T Ethernet (ARP and ping), I2C, UART,
-SPI as a master and as a flash chip, I2S, CAN, DALI, DMX512, 1-Wire, WS2812 and the NEC remote code.
+SPI as a master and as a flash chip, I2S, CAN, DALI, DMX512, 1-Wire, WS2812 and the NEC remote code. After the chip was
+frozen, a public random draw put 82 more protocols in order, and firmware for all of them passes (`flex/`).
 
 ## How to test
 

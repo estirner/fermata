@@ -1,0 +1,36 @@
+{
+ "name": "maple_bus",
+ "doc": "The Dreamcast's Maple bus (Marcus Comstedt's description of the wire: two lines that take turns as clock and data, 2 Mbit/s): the\nconsole. The bench is a vibration pack, which acknowledges each frame.",
+ "speaks": {
+  "ok": true,
+  "units": 11,
+  "chip_ms": 5.2,
+  "image_bytes": 1078,
+  "reference_edges": 3069,
+  "seconds": 0.8
+ },
+ "pauses": {
+  "ok": true,
+  "units": 17,
+  "chip_ms": 12.04,
+  "image_bytes": 1078,
+  "reference_edges": 7169,
+  "halt_wait_us": [
+   97.7,
+   101.5,
+   133.6,
+   89.9,
+   142.7,
+   98.1
+  ],
+  "seconds": 1.9
+ },
+ "wrong": {
+  "ok": true,
+  "why": "[b'\\x0c\\xc5N\\x0e', b'\\xd6\\xb4g\\xec', b'IY\\xf3\\xdf', b'.\\xfe\\xb2K', b'\\x0c\\xc5N\\x0e', b'\\xd6\\xb4g\\xec', b'IY\\xf3\\xdf', b'.\\xfe\\xb2K', b'\\x0c\\xc5N\\x0e', b'\\xd6\\xb4g\\xec', b'IY\\xf3\\xdf']",
+  "chip_ms": 5.2,
+  "image_bytes": 1078,
+  "reference_edges": 3069,
+  "seconds": 0.7
+ }
+}

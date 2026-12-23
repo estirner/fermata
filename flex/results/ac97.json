@@ -1,0 +1,36 @@
+{
+ "name": "ac97",
+ "doc": "AC'97, the link between a PC's sound controller and its codec (Intel's AC'97 2.3: 12.288 MHz, frames of 256 bits at 48 kHz): the\ncontroller. The bench is the codec: it gives the clock, plays what it gets and answers when a register is read. The frames may not stop,\nso hart 1 sends them and hart 0 fills them: while a debugger holds hart 0 the frames go on, marked empty.",
+ "speaks": {
+  "ok": true,
+  "units": 36,
+  "chip_ms": 2.4,
+  "image_bytes": 1490,
+  "reference_edges": 1375,
+  "seconds": 1.3
+ },
+ "pauses": {
+  "ok": true,
+  "units": 138,
+  "chip_ms": 7.81,
+  "image_bytes": 1490,
+  "reference_edges": 4621,
+  "halt_wait_us": [
+   11.8,
+   55.0,
+   83.8,
+   66.2,
+   67.2,
+   12.3
+  ],
+  "seconds": 4.7
+ },
+ "wrong": {
+  "ok": true,
+  "why": "('b5d40', 'b1d40')",
+  "chip_ms": 2.4,
+  "image_bytes": 1490,
+  "reference_edges": 1375,
+  "seconds": 1.3
+ }
+}

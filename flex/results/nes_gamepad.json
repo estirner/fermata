@@ -1,0 +1,36 @@
+{
+ "name": "nes_gamepad",
+ "doc": "The controller of a Nintendo Entertainment System (a 4021 shift register): the controller. The bench is the console, with the timing\nof the usual reading loop on its 1.79 MHz processor and one reading a frame, 60 a second.",
+ "speaks": {
+  "ok": true,
+  "units": 16,
+  "chip_ms": 267.23,
+  "image_bytes": 436,
+  "reference_edges": 160285,
+  "seconds": 24.1
+ },
+ "pauses": {
+  "ok": true,
+  "units": 16,
+  "chip_ms": 267.23,
+  "image_bytes": 436,
+  "reference_edges": 160285,
+  "halt_wait_us": [
+   0.1,
+   2.6,
+   42.6,
+   14.2,
+   27.0,
+   0.8
+  ],
+  "seconds": 20.3
+ },
+ "wrong": {
+  "ok": true,
+  "why": "('B + West', 'B + South + West')",
+  "chip_ms": 267.23,
+  "image_bytes": 436,
+  "reference_edges": 160285,
+  "seconds": 26.4
+ }
+}

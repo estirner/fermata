@@ -1,5 +1,5 @@
 // An I2C host on uio[3] (SDA) and uio[4] (SCL), open drain, with clock
-// stretching. I2C_Q is a quarter of a bit in clocks: 150 for 100 kHz. BUSY is
+// stretching. I2C_Q is a quarter of a bit in clocks: 150 for 88 kHz. BUSY is
 // high from START to STOP.
 #pragma once
 #ifndef I2C_Q

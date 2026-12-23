@@ -1,13 +1,13 @@
 {
  "name": "ds1307",
- "doc": "Dallas DS1307 real-time clock (its datasheet; 100 kHz I2C): the clock chip. The bench is the host: it sets the control register and\nreads time and RAM.\n\nThe clock runs in another hart, so it keeps time while a debugger holds the hart that answers the bus; a host that asks meanwhile\nhas its clock stretched.",
+ "doc": "Dallas DS1307 real-time clock (its datasheet; 100 kHz I2C): the clock chip. The bench is the host: it sets the control register and reads\ntime and RAM. The clock runs in another hart, so it keeps time while a debugger holds the hart that answers the bus; a host that asks\nmeanwhile has its clock stretched.",
  "speaks": {
   "ok": true,
   "units": 3,
   "chip_ms": 7.99,
   "image_bytes": 1484,
   "reference_edges": 4742,
-  "seconds": 0.7
+  "seconds": 1.4
  },
  "pauses": {
   "ok": true,
@@ -23,7 +23,7 @@
    2115.3,
    900.5
   ],
-  "seconds": 2.9
+  "seconds": 4.3
  },
  "wrong": {
   "ok": true,
@@ -31,6 +31,6 @@
   "chip_ms": 7.99,
   "image_bytes": 1484,
   "reference_edges": 4742,
-  "seconds": 0.7
+  "seconds": 1.1
  }
 }

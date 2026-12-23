@@ -1,11 +1,12 @@
-"""SD card in SD mode (SD Physical Layer Simplified Specification: 400 kHz while identifying, up to 25 MHz after): the host,
-at 400 kHz throughout, on one data line. The bench is an SDHC card, which checks every CRC and keeps the block.
+"""SD card in SD mode (SD Physical Layer Simplified Specification: 400 kHz while identifying, up to 25 MHz after): the host, at about 300 kHz
+throughout, on one data line. The bench is an SDHC card, which checks every CRC and keeps the block.
 
 sigrok's decoder reads the command line only; the bench checks the data line.
 """
 import bench as B
 
 MS, SPAN_US, PAUSE_FACTOR, STEP_NS, LIMIT_MS = 55, 8000, 1, 100, 400
+FASTEST = {'uo0': 400e3}
 firmware = ('faults', 'differ', 'rounds')
 JUDGE = {'x': ({'CMD': 'uio0', 'CLK': 'uo0', 'DAT0': 'uio1'}, 'sdcard_sd:cmd=CMD:clk=CLK:dat0=DAT0|sdcard_sd=cmd:raw-bits:fields')}
 

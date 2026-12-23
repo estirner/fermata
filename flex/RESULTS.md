@@ -4,32 +4,32 @@ Written by `report.py` from `results/`. The rules and the columns are explained 
 
 Round 6753012 of drand, 2026-12-23 10:23:00 UTC, gave `b1f9f5b1b791763cc5f8331750400d686b0e35ae6c7b836d981b6247a79c3c3a`.
 
-**The trial: 24 of 24** speak, pause and refuse a wrong bit. Of the other 58 in the drawn order, 0 were attempted and 0 pass.
+**The trial: 24 of 24** speak, pause and refuse a wrong bit. Of the other 58 in the drawn order, 58 were attempted and 58 pass.
 
 ## The trial: the first 24 drawn
 
 | # | Decoder | Protocol | speaks | pauses | wrong bit | longest wait (µs) | What the chip does |
 |---|---|---|---|---|---|---|---|
 | 1 | [`rc_encode`](p/rc_encode) | Remote control encoder | yes | yes | refused | 12,425 | PT2262 remote control encoder (Princeton Technology datasheet), at the 76 kHz oscillator of its infrared circuit: the encoder. |
-| 2 | [`sdcard_sd`](p/sdcard_sd) | Secure Digital card (SD mode) | yes | yes | refused | 10,258 | SD card in SD mode (SD Physical Layer Simplified Specification: 400 kHz while identifying, up to 25 MHz after): the host, at 400 kHz throughout, on one data line. The bench is an SDHC card, which checks every CRC and keeps the block. |
-| 3 | [`pca9571`](p/pca9571) | NXP PCA9571 | yes | yes | refused | 162 | NXP PCA9571 output expander over I2C (its datasheet; UM10204, standard mode, 100 kHz): the host. The bench is the expander. |
+| 2 | [`sdcard_sd`](p/sdcard_sd) | Secure Digital card (SD mode) | yes | yes | refused | 13,754 | SD card in SD mode (SD Physical Layer Simplified Specification: 400 kHz while identifying, up to 25 MHz after): the host, at about 300 kHz throughout, on one data line. The bench is an SDHC card, which checks every CRC and keeps the block. |
+| 3 | [`pca9571`](p/pca9571) | NXP PCA9571 | yes | yes | refused | 162 | NXP PCA9571 output expander over I2C (its datasheet; UM10204, standard mode, 100 kHz): the host, at 88 kHz. The bench is the expander. |
 | 4 | [`am230x`](p/am230x) | Aosong AM230x/DHTxx/RHTxx | yes | yes | refused | 5,544 | Aosong AM2302 (DHT22) humidity and temperature sensor, single-wire bus (its datasheet): the sensor. The bench is the host, which asks for a reading with a 2 ms start pulse. |
 | 5 | [`stepper_motor`](p/stepper_motor) | Stepper motor position / speed | yes | yes | refused | 1,683 | Step and direction for a stepper motor driver (TI DRV8825: pulses of 1.9 us or more, up to 250 kHz): the controller, at 50,000 steps a second. A halt waits for the end of the move: a motor stopped dead between two steps loses its place. |
 | 6 | [`rgb_led_spi`](p/rgb_led_spi) | RGB LED string decoder (SPI) | yes | yes | refused | 20 | WS2801 RGB LED string (World Semi datasheet: clock up to 25 MHz, 500 us of low clock latches): the controller, at 7.5 MHz. |
-| 7 | [`tca6408a`](p/tca6408a) | Texas Instruments TCA6408A | yes | yes | refused | 426 | TI TCA6408A input and output expander over I2C (SCPS192; UM10204, standard mode, 100 kHz): the host. The bench is the expander. |
+| 7 | [`tca6408a`](p/tca6408a) | Texas Instruments TCA6408A | yes | yes | refused | 426 | TI TCA6408A input and output expander over I2C (SCPS192; UM10204, standard mode, 100 kHz): the host, at 88 kHz. The bench is the expander. |
 | 8 | [`swim`](p/swim) | STM8 SWIM bus | yes | yes | refused | 5,733 | SWIM, the STM8's single-wire debug port (ST UM0470, low speed: 22 clocks of 8 MHz a bit): the programmer. The bench is an STM8 with 16 bytes of RAM at address 0. |
 | 9 | [`dsi`](p/dsi) | Digital Serial Interface | yes | yes | refused | 19,296 | DSI, the Digital Serial Interface of lighting ballasts (Tridonic; 1200 baud Manchester, as sigrok's decoder times it): the controller. |
 | 10 | [`seven_segment`](p/seven_segment) | 7-segment display | yes | yes | refused | 764 | Seven-segment display, common cathode, 1 ms a digit (a display's usual refresh; it has no standard): the driver. |
 | 11 | [`graycode`](p/graycode) | Gray code and rotary encoder | yes | yes | refused | 1,263 | A rotary encoder: two-bit Gray code in quadrature (no standard; 50,000 steps a second, a fast optical encoder): the encoder. |
-| 12 | [`eeprom93xx`](p/eeprom93xx) | 93xx Microwire EEPROM | yes | yes | refused | 225 | 93C66 EEPROM over Microwire (Microchip 93LC66: 1 MHz at 3.3 V): the host, at 500 kHz. The bench is the EEPROM; it takes 100 us to program a word (a real one takes milliseconds). |
-| 13 | [`enc28j60`](p/enc28j60) | Microchip ENC28J60 | yes | yes | refused | 25 | Microchip ENC28J60 Ethernet controller over SPI (its datasheet: mode 0, up to 20 MHz; the errata want at least 8): the host, at 10 MHz. The bench is the controller. |
-| 14 | [`eeprom24xx`](p/eeprom24xx) | 24xx I²C EEPROM | yes | yes | refused | 1,470 | 24LC64 I2C EEPROM (Microchip datasheet; UM10204, standard mode, 100 kHz): the host. The bench is the EEPROM, busy for 1 ms after a page write. |
-| 15 | [`t55xx`](p/t55xx) | RFID T55xx | yes | yes | refused | 11,687 | T5557/ATA5577 RFID tags at 125 kHz (Atmel datasheet: standard write mode, 16 to 31 field clocks for a 0, 48 to 63 for a 1): the writer. |
-| 16 | [`tlc5620`](p/tlc5620) | Texas Instruments TLC5620 | yes | yes | refused | 37 | Texas Instruments TLC5620 quad DAC (datasheet: 1 MHz clock, 11-bit words, LOAD and LDAC): the controller, at 1 MHz. |
+| 12 | [`eeprom93xx`](p/eeprom93xx) | 93xx Microwire EEPROM | yes | yes | refused | 170 | 93C66 EEPROM over Microwire (Microchip 93LC66: 1 MHz at 3.3 V): the host, at about 400 kHz. The bench is the EEPROM; it takes 100 us to program a word (a real one takes milliseconds). |
+| 13 | [`enc28j60`](p/enc28j60) | Microchip ENC28J60 | yes | yes | refused | 26 | Microchip ENC28J60 Ethernet controller over SPI (its datasheet: mode 0, up to 20 MHz; the errata want at least 8): the host, at 10 MHz. The bench is the controller. |
+| 14 | [`eeprom24xx`](p/eeprom24xx) | 24xx I²C EEPROM | yes | yes | refused | 1,470 | 24LC64 I2C EEPROM (Microchip datasheet; UM10204, standard mode, 100 kHz): the host, at 88 kHz. The bench is the EEPROM, busy for 1 ms after a page write. |
+| 15 | [`t55xx`](p/t55xx) | RFID T55xx | yes | yes | refused | 11,687 | T5557/ATA5577 RFID tags at 125 kHz (Atmel datasheet: standard write mode, 16 to 31 field clocks for a 0, 48 to 63 for a 1): the writer. Hart 1 makes the carrier and hart 0 keys it, so the tag keeps its power while a debugger holds hart 0. |
+| 16 | [`tlc5620`](p/tlc5620) | Texas Instruments TLC5620 | yes | yes | refused | 54 | Texas Instruments TLC5620 quad DAC (datasheet: a clock of up to 1 MHz, 11-bit words, LOAD and LDAC): the controller, at 750 kHz. |
 | 17 | [`z80`](p/z80) | Zilog Z80 CPU | yes | yes | refused | 19 | The bus of a Z80 processor (Zilog UM0080; a Z84C00 may run at any clock up to 6 MHz): the processor, at 500 kHz (at 1 MHz this firmware did not keep the exact number of clocks an instruction takes). It runs a program from the bench's memory that pushes and pops every register. The chip has no pins for the address: two 74HC574 registers outside it hold that, the bench models them, and the judge sees data and control only. |
 | 18 | [`hdcp`](p/hdcp) | HDCP over HDMI | yes | yes | refused | 43,043 | HDCP 2.2 on HDMI's DDC bus (Digital Content Protection LLC, "HDCP 2.2 on HDMI", section 2.14; 100 kHz I2C): the display's side of the message exchange, with no cryptography: the payload stands where the certificate, random numbers and hashes go. sigrok's HDCP decoder names the messages and its I2C decoder reads the payload. The bench is the source. |
-| 19 | [`mrf24j40`](p/mrf24j40) | Microchip MRF24J40 | yes | yes | refused | 5 | Microchip MRF24J40 IEEE 802.15.4 radio over SPI (its datasheet: mode 0, up to 10 MHz): the host, at 10 MHz. The bench is the radio; what it sends comes back. |
-| 20 | [`ds1307`](p/ds1307) | Dallas DS1307 | yes | yes | refused | 2,152 | Dallas DS1307 real-time clock (its datasheet; 100 kHz I2C): the clock chip. The bench is the host: it sets the control register and reads time and RAM. |
+| 19 | [`mrf24j40`](p/mrf24j40) | Microchip MRF24J40 | yes | yes | refused | 1 | Microchip MRF24J40 IEEE 802.15.4 radio over SPI (its datasheet: mode 0, up to 10 MHz): the host, at 10 MHz. The bench is the radio; what it sends comes back. |
+| 20 | [`ds1307`](p/ds1307) | Dallas DS1307 | yes | yes | refused | 2,152 | Dallas DS1307 real-time clock (its datasheet; 100 kHz I2C): the clock chip. The bench is the host: it sets the control register and reads time and RAM. The clock runs in another hart, so it keeps time while a debugger holds the hart that answers the bus; a host that asks meanwhile has its clock stretched. |
 | 21 | [`mlx90614`](p/mlx90614) | Melexis MLX90614 | yes | yes | refused | 352 | Melexis MLX90614 infrared thermometer (its datasheet; SMBus word read with a check byte, 100 kHz): the sensor. The bench is the host. sigrok's MLX90614 decoder reads a temperature only when the host sends address byte 0x00 again before the data, as in sigrok's own capture of a real sensor; the datasheet's read (0xB5) is judged by its I2C decoder. |
 | 22 | [`iec`](p/iec) | Commodore bus | yes | yes | refused | 1,038 | Commodore's serial IEEE-488 bus (IEC; timing from the "Commodore 64 Programmer's Reference Guide", serial bus timing): the computer, as talker and as listener. The bench is disk drive 8, which keeps what channel 2 gets and gives it back. |
 | 23 | [`mdio`](p/mdio) | Management Data Input/Output | yes | yes | refused | 28 | MDIO, the management interface of Ethernet PHYs (IEEE 802.3 clauses 22 and 45; MDC at 2.5 MHz, its limit): the station (MAC) side. The bench is the PHY. |
@@ -47,61 +47,61 @@ Round 6753012 of drand, 2026-12-23 10:23:00 UTC, gave `b1f9f5b1b791763cc5f833175
 
 | # | Decoder | Protocol | speaks | pauses | wrong bit | longest wait (µs) | What the chip does |
 |---|---|---|---|---|---|---|---|
-| 25 | `modbus` | Modbus RTU over RS232/RS485 | not attempted | | | | |
-| 26 | `dcf77` | DCF77 time protocol | not attempted | | | | |
-| 27 | `wiegand` | Wiegand interface | not attempted | | | | |
-| 28 | `tdm_audio` | Time division multiplex audio | not attempted | | | | |
-| 29 | `xfp` | 10 Gigabit Small Form Factor Pluggable Module (XFP) | not attempted | | | | |
-| 30 | `ade77xx` | Analog Devices ADE77xx | not attempted | | | | |
-| 31 | `jtag_stm32` | Joint Test Action Group / ST STM32 | not attempted | | | | |
-| 32 | `em4100` | RFID EM4100 | not attempted | | | | |
-| 33 | `cec` | HDMI-CEC | not attempted | | | | |
-| 34 | `sda2506` | Siemens SDA 2506-5 | not attempted | | | | |
-| 35 | `midi` | Musical Instrument Digital Interface | not attempted | | | | |
-| 36 | `rtc8564` | Epson RTC-8564 JE/NB | not attempted | | | | |
-| 37 | `cfp` | 100 Gigabit C form-factor pluggable | not attempted | | | | |
-| 38 | `pwm` | Pulse-width modulation | not attempted | | | | |
-| 39 | `nrf24l01` | Nordic Semiconductor nRF24L01(+) | not attempted | | | | |
-| 40 | `avr_pdi` | Atmel Program and Debug Interface | not attempted | | | | |
-| 41 | `aud` | Advanced User Debugger | not attempted | | | | |
-| 42 | `edid` | Extended Display Identification Data | not attempted | | | | |
-| 43 | `ds243x` | Maxim DS2432/3 | not attempted | | | | |
-| 44 | `em4305` | RFID EM4205/EM4305 | not attempted | | | | |
-| 45 | `sdcard_spi` | Secure Digital card (SPI mode) | not attempted | | | | |
-| 46 | `arm_tpiu` | ARM Trace Port Interface Unit | not attempted | | | | |
-| 47 | `ssi32` | Synchronous Serial Interface (32bit) | not attempted | | | | |
-| 48 | `qi` | Qi charger protocol | not attempted | | | | |
-| 49 | `rfm12` | HopeRF RFM12 | not attempted | | | | |
-| 50 | `amulet_ascii` | Amulet LCD ASCII | not attempted | | | | |
-| 51 | `avr_isp` | AVR In-System Programming | not attempted | | | | |
-| 52 | `ds2408` | Maxim DS2408 | not attempted | | | | |
-| 53 | `nes_gamepad` | Nintendo Entertainment System gamepad | not attempted | | | | |
-| 54 | `maple_bus` | SEGA Maple bus | not attempted | | | | |
-| 55 | `mxc6225xu` | MEMSIC MXC6225XU | not attempted | | | | |
-| 56 | `ir_rc5` | IR RC-5 | not attempted | | | | |
-| 57 | `lpc` | Low Pin Count | not attempted | | | | |
-| 58 | `ook_oregon` | Oregon Scientific | not attempted | | | | |
-| 59 | `jtag_ejtag` | Joint Test Action Group / EJTAG (MIPS) | not attempted | | | | |
-| 60 | `ac97` | Audio Codec '97 | not attempted | | | | |
-| 61 | `lin` | Local Interconnect Network | not attempted | | | | |
-| 62 | `usb_power_delivery` | USB Power Delivery | not attempted | | | | |
-| 63 | `st7735` | Sitronix ST7735 | not attempted | | | | |
-| 64 | `pan1321` | Panasonic PAN1321 | not attempted | | | | |
-| 65 | `mcs48` | Intel MCS-48 | not attempted | | | | |
-| 66 | `cc1101` | Texas Instruments CC1101 | not attempted | | | | |
-| 67 | `arm_itm` | ARM Instrumentation Trace Macroblock | not attempted | | | | |
-| 68 | `adns5020` | Avago ADNS-5020 | not attempted | | | | |
-| 69 | `ieee488` | IEEE-488 GPIB/HPIB/IEC | not attempted | | | | |
-| 70 | `miller` | Miller encoding | not attempted | | | | |
-| 71 | `ir_rc6` | IR RC-6 | not attempted | | | | |
-| 72 | `x2444m` | Xicor X2444M/P | not attempted | | | | |
-| 73 | `morse` | Morse code | not attempted | | | | |
-| 74 | `adf435x` | Analog Devices ADF4350/1 | not attempted | | | | |
-| 75 | `ds28ea00` | Maxim DS28EA00 1-Wire digital thermometer | not attempted | | | | |
-| 76 | `atsha204a` | Microchip ATSHA204A | not attempted | | | | |
-| 77 | `max7219` | Maxim MAX7219/MAX7221 | not attempted | | | | |
-| 78 | `nunchuk` | Nintendo Wii Nunchuk | not attempted | | | | |
-| 79 | `microwire` | Microwire | not attempted | | | | |
-| 80 | `flexray` | FlexRay | not attempted | | | | |
-| 81 | `spdif` | Sony/Philips Digital Interface Format | not attempted | | | | |
-| 82 | `arm_etmv3` | ARM Embedded Trace Macroblock v3 | not attempted | | | | |
+| 25 | [`modbus`](p/modbus) | Modbus RTU over RS232/RS485 | yes | yes | refused | 11,360 | Modbus RTU (Modbus over serial line 1.02: 19200 baud, even parity, 3.5 characters between frames): the server. The bench is the client, on an RS-485 port. Another hart collects the request, so one that arrives while a debugger holds the server's hart is answered after the resume, inside the client's time limit. |
+| 26 | [`dcf77`](p/dcf77) | DCF77 time protocol | yes | yes | refused | 118,887 | DCF77, the German time signal (PTB's code: one bit a second, 100 or 200 ms), as a receiver's output gives it: the sender. The chip runs at 1 MHz here: a minute of signal at 60 MHz is 3.6 billion clocks to simulate. |
+| 27 | [`wiegand`](p/wiegand) | Wiegand interface | yes | yes | refused | 23,947 | Wiegand, the wiring of access-control readers (26-bit format; pulses of 40 us, a bit every 1 ms, inside the usual 20 to 100 us and 0.2 to 20 ms): the card reader. |
+| 28 | [`tdm_audio`](p/tdm_audio) | Time division multiplex audio | yes | yes | refused | 303 | TDM audio, eight channels of 16 bits at 48 kHz (6.144 MHz bit clock, data one bit after the frame sync, as audio codecs take it): the source of the samples. The bench is the codec and makes both clocks. |
+| 29 | [`xfp`](p/xfp) | 10 Gigabit Small Form Factor Pluggable Module (XFP) | yes | yes | refused | 4,580 | The management interface of XFP modules, 10 Gigabit transceivers (XFP MSA, chapter 5: I2C at 100 kHz, address 0x50): the module. The bench is the network card: it selects page 1 and reads all 256 bytes. |
+| 30 | [`ade77xx`](p/ade77xx) | Analog Devices ADE77xx | yes | yes | refused | 8 | Analog Devices ADE7758 three-phase energy meter over SPI (its datasheet: mode 1, up to 10 MHz, 0.9 us between written bytes and 4 us before a read): the controller, at 10 MHz. The bench is the meter chip. |
+| 31 | [`jtag_stm32`](p/jtag_stm32) | Joint Test Action Group / ST STM32 | yes | yes | refused | 51 | JTAG with the two TAPs of an STM32F1 (ST's manual RM0008, chapter 31; ARM Debug Interface 5): the debugger. The bench is the chip, its debug port and its memory. |
+| 32 | [`em4100`](p/em4100) | RFID EM4100 | yes | yes | refused | 29,270 | EM4100 RFID tag (EM Microelectronic's datasheet: 64 cycles of the 125 kHz field a bit, Manchester): the tag. The bench is the reader's field. |
+| 33 | [`cec`](p/cec) | HDMI-CEC | yes | yes | refused | 375,486 | HDMI-CEC (HDMI 1.4, supplement 1: one open-drain wire, 2.4 ms a bit): a player that commands the television. The bench is the television and acknowledges; it refuses one message, which is sent again. A full message lasts 0.39 s, so the chip runs at 4 MHz here. |
+| 34 | [`sda2506`](p/sda2506) | Siemens SDA 2506-5 | yes | yes | refused | 12,146 | Siemens SDA 2506-5 serial EEPROM (its datasheet: clock high 2.5 to 60 us, low at least 5 us; 10 to 20 ms to erase or write a byte): the host. The bench is the memory, blank but for one byte. |
+| 35 | [`midi`](p/midi) | Musical Instrument Digital Interface | yes | yes | refused | 10,668 | MIDI 1.0 (31250 baud): a keyboard that sends notes, controls, the timing clock and a system exclusive message. |
+| 36 | [`rtc8564`](p/rtc8564) | Epson RTC-8564 JE/NB | yes | yes | refused | 868 | Epson RTC-8564 real-time clock (its manual; 100 kHz I2C): the host, at 88 kHz. The bench is the clock chip; the payload goes through its timer register, a byte in each round. |
+| 37 | [`cfp`](p/cfp) | 100 Gigabit C form-factor pluggable | yes | yes | refused | 22 | The management interface of CFP modules, 100 Gigabit transceivers (CFP MSA management interface: MDIO clause 45, up to 4 MHz): the host, at 3.75 MHz. The bench is the module. |
+| 38 | [`pwm`](p/pwm) | Pulse-width modulation | yes | yes | refused | 455 | Pulse-width modulation (no standard; 25 kHz, as four-wire fans take it): the source, one payload byte a period. |
+| 39 | [`nrf24l01`](p/nrf24l01) | Nordic Semiconductor nRF24L01(+) | yes | yes | refused | 26 | Nordic nRF24L01+ 2.4 GHz radio over SPI (its specification: mode 0, up to 10 MHz): the host, at 10 MHz. The bench is the radio; the packet it was given comes back. |
+| 40 | [`avr_pdi`](p/avr_pdi) | Atmel Program and Debug Interface | yes | yes | refused | 197 | PDI, the Program and Debug Interface of Atmel's ATxmega (XMEGA AU manual, chapter 32): the programmer. The bench is the target. A clock that stops for 100 us ends the session, so hart 1 makes it and goes on while a debugger holds hart 0. |
+| 41 | [`aud`](p/aud) | Advanced User Debugger | yes | yes | refused | 5 | AUD, the branch trace port of Renesas SuperH processors (SH7058 manual, chapter on the Advanced User Debugger): the processor. |
+| 42 | [`edid`](p/edid) | Extended Display Identification Data | yes | yes | refused | 11,800 | EDID over DDC2B, how a monitor names itself (VESA E-EDID standard 1.3; I2C at 100 kHz): the monitor. The bench is the graphics card. |
+| 43 | [`ds243x`](p/ds243x) | Maxim DS2432/3 | yes | yes | refused | 8,201 | Maxim DS2433 1-Wire EEPROM (its datasheet, standard speed): the host. The bench is the memory. |
+| 44 | [`em4305`](p/em4305) | RFID EM4205/EM4305 | yes | yes | refused | 27,351 | EM4305 RFID tags at 125 kHz (EM Microelectronic's datasheet 4205-4305-DS-01: 32 field clocks a bit, 55 for the first field stop): the reader. The bench is the tag, with the datasheet's 10.8 ms to write a word. Hart 1 makes the field and hart 0 keys it, so the tag keeps its power while a debugger holds hart 0. |
+| 45 | [`sdcard_spi`](p/sdcard_spi) | Secure Digital card (SPI mode) | yes | yes | refused | 4,295 | SD card in SPI mode (SD Physical Layer Simplified Specification, chapter 7; the host's clock here is 1 MHz): the card. The bench is the host: it sets the card up, writes a block and reads two, and checks every CRC. |
+| 46 | [`arm_tpiu`](p/arm_tpiu) | ARM Trace Port Interface Unit | yes | yes | refused | 64 | The trace port of ARM Cortex-M processors (CoreSight TPIU formatter, ARM IHI 0029, on SWO as a UART at 2 Mbit/s): the processor, with two streams in one line. |
+| 47 | [`ssi32`](p/ssi32) | Synchronous Serial Interface (32bit) | yes | yes | refused | 96 | SSI32, 64-byte messages between two processors over SPI (no public specification: the fields are those sigrok's decoder names, the check byte here is a CRC-8 with polynomial 0x07): the SPI host, at 10 MHz. The bench is the other processor; it sends each message back. |
+| 48 | [`qi`](p/qi) | Qi charger protocol | yes | yes | refused | 42,541 | Qi, the wireless charging of phones (WPC, system description part 1, version 1.1: 2 kbit/s bi-phase, at least 7 ms and at most 21 ms between packets): the phone. The bench is the charger; it takes its field away when the phone is full. |
+| 49 | [`rfm12`](p/rfm12) | HopeRF RFM12 | yes | yes | refused | 3,330 | HopeRF RFM12B 433 MHz radio over SPI (its datasheet: 16-bit commands, the FIFO read at 2.5 MHz or less): the host, at 2.5 MHz. The bench is the radio, at 49.3 kbit/s; the packet it was given comes back. sigrok's decoder fails on the commands that change the frequency and the sync bytes, so both stay as after reset. |
+| 50 | [`amulet_ascii`](p/amulet_ascii) | Amulet LCD ASCII | yes | yes | refused | 1,010 | The ASCII protocol of Amulet's LCD modules (Amulet Technologies; 115200 baud): the processor that sets the module's variables. The bench is the module. |
+| 51 | [`avr_isp`](p/avr_isp) | AVR In-System Programming | yes | yes | refused | 181 | In-system programming of AVR microcontrollers over their SPI pins (ATmega88 datasheet, serial programming: SCK below a quarter of the chip's clock, 9 ms to erase and 4.5 ms to write a page): the programmer, at 125 kHz. The bench is an ATmega88. sigrok's decoder names the commands that identify the chip and prints the others in hexadecimal. |
+| 52 | [`ds2408`](p/ds2408) | Maxim DS2408 | yes | yes | refused | 12,944 | Maxim DS2408 1-Wire switch with eight channels (its datasheet, standard speed): the switch. The bench is the host: it searches for the device, reads the channels, sets them, and reads the registers with their CRC-16. |
+| 53 | [`nes_gamepad`](p/nes_gamepad) | Nintendo Entertainment System gamepad | yes | yes | refused | 43 | The controller of a Nintendo Entertainment System (a 4021 shift register): the controller. The bench is the console, with the timing of the usual reading loop on its 1.79 MHz processor and one reading a frame, 60 a second. |
+| 54 | [`maple_bus`](p/maple_bus) | SEGA Maple bus | yes | yes | refused | 143 | The Dreamcast's Maple bus (Marcus Comstedt's description of the wire: two lines that take turns as clock and data, 2 Mbit/s): the console. The bench is a vibration pack, which acknowledges each frame. |
+| 55 | [`mxc6225xu`](p/mxc6225xu) | MEMSIC MXC6225XU | yes | yes | refused | 472 | MEMSIC MXC6225XU accelerometer (its datasheet; I2C at 100 kHz): the sensor. The bench is the host. sigrok's decoder prints the acceleration without its sign. |
+| 56 | [`ir_rc5`](p/ir_rc5) | IR RC-5 | yes | yes | refused | 24,186 | Philips RC-5 infrared remote control (36 kHz carrier, 14 bits of 1.78 ms, a frame every 114 ms): the remote. The bench is the receiver module, which gives the decoder the light without its carrier. The chip runs at 16 MHz here: twelve frames take 1.4 s. |
+| 57 | [`lpc`](p/lpc) | Low Pin Count | yes | yes | refused | 4 | The low pin count bus of PC mainboards (Intel's LPC specification 1.1; its clock is PCI's, which may be anything up to 33 MHz): the host, at 0.6 to 0.9 MHz. The bench is a flash chip and a port 0x80 display. sigrok's decoder reads every cycle as if it were a read, so it judges the memory reads and the bench judges the writes. |
+| 58 | [`ook_oregon`](p/ook_oregon) | Oregon Scientific | yes | yes | refused | 185,010 | Oregon Scientific weather sensor, message format 2.1 at 1024 bits a second (reverse engineered; sigrok's captures of a BTHR968): a THGN123N thermometer and hygrometer, as the keying input of its 433 MHz transmitter sees it. The chip runs at 16 MHz here, so that a halt may wait for the end of a message, 188 ms. |
+| 59 | [`jtag_ejtag`](p/jtag_ejtag) | Joint Test Action Group / EJTAG (MIPS) | yes | yes | refused | 233 | EJTAG, the debug port of MIPS processors (MIPS EJTAG specification 2.6; the clock runs at 0.7 to 1.2 MHz): the probe, which feeds a stopped processor its instructions. The bench is the processor: it executes what it is given. |
+| 60 | [`ac97`](p/ac97) | Audio Codec '97 | yes | yes | refused | 84 | AC'97, the link between a PC's sound controller and its codec (Intel's AC'97 2.3: 12.288 MHz, frames of 256 bits at 48 kHz): the controller. The bench is the codec: it gives the clock, plays what it gets and answers when a register is read. The frames may not stop, so hart 1 sends them and hart 0 fills them: while a debugger holds hart 0 the frames go on, marked empty. |
+| 61 | [`lin`](p/lin) | Local Interconnect Network | yes | yes | refused | 6,606 | LIN, the single wire bus of cars (LIN specification 2.2A, 19.2 kbit/s): the commander. The bench is the transceiver and a responder that answers one identifier; the judge listens on the bus. |
+| 62 | [`usb_power_delivery`](p/usb_power_delivery) | USB Power Delivery | yes | yes | refused | 33,131 | USB Power Delivery 2.0 on the CC wire of USB-C (biphase mark code, 300 kbit/s): the charger. The bench is the device it charges, which asks for 9 V and confirms every message. |
+| 63 | [`st7735`](p/st7735) | Sitronix ST7735 | yes | yes | refused | 26 | Sitronix ST7735 colour display over its 4-wire SPI (its datasheet: up to 15 MHz, 120 ms after a reset and after waking): the host, at 10 MHz. |
+| 64 | [`pan1321`](p/pan1321) | Panasonic PAN1321 | yes | yes | refused | 2,724 | Panasonic PAN1321 Bluetooth module (its AT command set on a UART at 115200 baud): the host. The bench is the module. |
+| 65 | [`mcs48`](p/mcs48) | Intel MCS-48 | yes | yes | refused | 5 | The program memory bus of Intel's MCS-48 microcontrollers (8039 datasheet, a cycle of 2.5 to 15 us): the processor's side, 6 us a cycle. The bench is an address latch and a 2716 EPROM. |
+| 66 | [`cc1101`](p/cc1101) | Texas Instruments CC1101 | yes | yes | refused | 25 | TI CC1101 sub-GHz radio over SPI (its datasheet: mode 0, up to 6.5 MHz in bursts): the host, at 6 MHz. The bench is the radio; the packet it was given comes back. |
+| 67 | [`arm_itm`](p/arm_itm) | ARM Instrumentation Trace Macroblock | yes | yes | refused | 172 | The instrumentation trace of ARM Cortex-M processors (ITM and DWT packets, ARMv7-M Architecture Reference Manual, appendix D4; SWO as a UART at 2 Mbit/s): the processor. |
+| 68 | [`adns5020`](p/adns5020) | Avago ADNS-5020 | yes | yes | refused | 108 | Avago ADNS-5020 optical mouse sensor (its datasheet: one data wire, a clock of up to 1 MHz): the sensor, at 500 kHz. The bench is the mouse's controller, which reads the movements. |
+| 69 | [`ieee488`](p/ieee488) | IEEE-488 GPIB/HPIB/IEC | yes | yes | refused | 5 | IEEE-488, the instrument bus also called GPIB or HP-IB (IEEE 488.1: eight data lines, a handshake of three wires): the controller, talking. The bench is the instrument that listens, which takes 0.5 to 3 us for each step. |
+| 70 | [`miller`](p/miller) | Miller encoding | yes | yes | refused | 234 | NFC, ISO/IEC 14443-3 type A at 106 kbit/s (modified Miller code; NXP's NTAG/Ultralight commands): the reader. The bench is the card: a seven-byte number, pages of memory, answers 91.2 or 86.4 us after the last pause, as the standard demands. |
+| 71 | [`ir_rc6`](p/ir_rc6) | IR RC-6 | yes | yes | refused | 22,714 | Philips RC-6 infrared remote control, mode 0 (36 kHz carrier, bits of 889 us, a frame every 107 ms): the remote. The bench is the receiver module, which gives the decoder the light without its carrier. The chip runs at 16 MHz here: eight frames take 0.85 s. |
+| 72 | [`x2444m`](p/x2444m) | Xicor X2444M/P | yes | yes | refused | 53 | Xicor X2444 nonvolatile RAM over its serial bus (its datasheet: up to 1 MHz, 10 ms for a store): the host, at about 400 kHz. The bench is the memory; it answers with the timing of a real one (sigrok's sample capture x2444m.sr). |
+| 73 | [`morse`](p/morse) | Morse code | yes | yes | refused | 656,367 | International Morse code (ITU-R M.1677-1) at 30 words a minute, a dot of 40 ms: the sender. The chip runs at 1 MHz here: the payload's 32 characters take 21 s. |
+| 74 | [`adf435x`](p/adf435x) | Analog Devices ADF4350/1 | yes | yes | refused | 44 | Analog Devices ADF4351 synthesizer (its datasheet: 32-bit registers, a clock of up to 20 MHz): the controller, at 10 MHz. The bench is the synthesizer, which works out its frequency and says when it has locked. |
+| 75 | [`ds28ea00`](p/ds28ea00) | Maxim DS28EA00 1-Wire digital thermometer | yes | yes | refused | 10,862 | Maxim DS28EA00 1-Wire thermometer (its datasheet, standard speed): the thermometer. The bench is the host: it searches for the device, writes its alarm limits, and reads eight temperatures. A conversion takes 1.5 ms here, up to 750 ms in a real one. |
+| 76 | [`atsha204a`](p/atsha204a) | Microchip ATSHA204A | yes | yes | refused | 2,935 | Microchip ATSHA204A authentication chip over I2C at 100 kHz (its datasheet; SHA-256 of FIPS 180-4): the chip. The bench is the host: it wakes the chip, reads its serial number and slot 1, and has it hash two challenges with the secret key, which Python's hashlib confirms. Hart 0 keeps the bus and is the one halted; hart 1 works out the hashes. |
+| 77 | [`max7219`](p/max7219) | Maxim MAX7219/MAX7221 | yes | yes | refused | 20 | Maxim MAX7219 LED display driver (its datasheet: 16-bit words, up to 10 MHz): the controller, at 10 MHz. The bench is the driver; what it passes on to the next chip in a chain comes back to the controller. |
+| 78 | [`nunchuk`](p/nunchuk) | Nintendo Wii Nunchuk | yes | yes | refused | 558 | Nintendo's Nunchuk (I2C at 100 kHz, address 0x52, six bytes a sample): the controller in the player's hand. The bench is the console, which starts it with the old sequence, so the samples travel scrambled. |
+| 79 | [`microwire`](p/microwire) | Microwire | yes | yes | refused | 1,012 | Microwire (National Semiconductor's three-wire bus; the commands of the 93C46 EEPROM): the EEPROM, on a bus clocked at 250 kHz. The bench is the host: it reads the payload, writes two words, waits for each and reads them back. |
+| 80 | [`flexray`](p/flexray) | FlexRay | yes | yes | refused | 182 | FlexRay, the car network, at 10 Mbit/s (protocol specification 2.1: static slots, 11-bit and 24-bit CRCs): a node that sends in slot 1 and listens in slot 3 of every 1 ms cycle. The bench is the bus and the other node. Neither corrects its clock: both run from one. |
+| 81 | [`spdif`](p/spdif) | Sony/Philips Digital Interface Format | yes | yes | refused | 3,979 | S/PDIF digital audio (IEC 60958-3, consumer; 48 kHz stereo, 6.144 million symbols a second): the source. The chip runs at 49.152 MHz here, an audio crystal's frequency, so that every symbol is exactly eight clocks long. The stream has no pause of its own: a halt waits for the end of a block (192 frames, 4 ms), and the line is still until the resume. |
+| 82 | [`arm_etmv3`](p/arm_etmv3) | ARM Embedded Trace Macroblock v3 | yes | yes | refused | 314 | The instruction trace of ARM Cortex-M processors (ETMv3.4, ARM IHI 0014, in the CoreSight formatter's frames, on SWO as a UART at 2 Mbit/s): the processor. |

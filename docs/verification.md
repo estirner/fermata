@@ -21,6 +21,7 @@ every corner, and section 7 lists what runs on its netlist.
 | Act 1, Ethernet | Linux's network stack, `ping` (TAP in a user namespace) | 10BASE-T in firmware: ARP, ICMP; isolation of the two harts | 5 of 5 replies; each hart halted without disturbing the other | `sim/live_eth.sh`, `sim/run.py act1` |
 | Act 2, I2C | Linux i2c-tiny-usb, lm75, lm-sensors | three harts: a USB-I2C adapter, an I2C master, an LM75 on the chip's own pins | 25.5 C read; a breakpoint holds SCL, the edit returns +42.0 C inside the driver's 2 s | `sim/live_act2.py`, `sim/run.py act2` |
 | Galleries 1 and 2 | sigrok's uart, spi + spiflash, can, rgb_led_ws281x, dali, dmx512, ir_nec, onewire decoders | eight protocols the chip was not designed for, as firmware | all eight decode; a polite halt mid-CAN-frame leaves the frame whole, a forced one cuts it | `sim/run.py gallery`, `gallery2` |
+| Flexibility trial | sigrok's decoders for 82 protocols in an order that a public random value set, and for JTAG, SWD and PS/2 | each protocol sends a random payload, does it again through six halts in mid-transfer, and fails with one bit flipped | 85 of 85 (section 3a) | `flex/run.py` |
 | Gallery 3 | the real `flashrom` program; sigrok's spi, spiflash and i2s decoders | the chip as a SPI flash, as a 15 MHz SPI master and as an I2S source, at the same time | flashrom identifies, reads, erases, writes and verifies the chip while a debugger halts it on the erase command | `sim/run.py gallery3` |
 | Real lines | the limits in USB 2.0 and IEEE 802.3 | line crossovers, edge jitter, clock offset, short and long end-of-packet | USB: every packet at every limit; Ethernet: every frame up to 12 ns of jitter, 18 of 20 at the standard's 13.5 ns | `sim/run.py phy` |
 | Netlist equals RTL | Yosys, ABC | all 4,124 flip-flops, every SRAM pin and output | proven (section 5b) | `formal/gate/run.sh` |
@@ -131,6 +132,25 @@ one was still going out.
 The gallery also found a real bug: its 9-byte `.rodata` left crt0's
 `bss_ready` word misaligned, so every hart faulted at boot. The shared
 linker script now word-aligns `.data` and `.bss`.
+
+## 3a. Protocols drawn at random
+
+The galleries show protocols we chose. `flex/` lets chance choose: the rules,
+the pool (82 decoders of sigrok's catalogue) and the checksums of the frozen
+chip were public before the random value that ordered the pool and set the
+payloads. The first 24 were the trial; all 82 are done, and all pass.
+`flex/README.md` has the rules and what each judge could not see,
+`flex/RESULTS.md` the table.
+
+Three runs guard against three ways to fool oneself. The **pauses** run shows
+that a clean decode is not luck of timing: six halts land inside a unit, none
+may be forced, and another hart's square wave may not move by one clock. The
+**wrong** run shows that the judge would notice: one payload bit flipped must
+be refused. And because a decoder accepts a clock that is too fast, every
+clock was measured on the recorded waveforms. That audit found two protocols
+that had passed while breaking their limits for a moment (an SD host at 1 MHz
+where 400 kHz is allowed, a converter's clock at 1.1 MHz instead of 1). Both
+are corrected, and the runner now enforces the limits.
 
 ## 3b. Real lines, not perfect ones
 

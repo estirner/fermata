@@ -1,0 +1,36 @@
+{
+ "name": "pan1321",
+ "doc": "Panasonic PAN1321 Bluetooth module (its AT command set on a UART at 115200 baud): the host. The bench is the module.",
+ "speaks": {
+  "ok": true,
+  "units": 5,
+  "chip_ms": 30.2,
+  "image_bytes": 2041,
+  "reference_edges": 18069,
+  "seconds": 3.8
+ },
+ "pauses": {
+  "ok": true,
+  "units": 17,
+  "chip_ms": 77.45,
+  "image_bytes": 2041,
+  "reference_edges": 46420,
+  "halt_wait_us": [
+   759.5,
+   2631.1,
+   2723.8,
+   1083.7,
+   721.2,
+   79.5
+  ],
+  "seconds": 7.5
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(5, ('Sending 16 data bytes: 79 fd 60 1d e9 40 85 5f 82 19 f7 1e fc 3b 69 33', 'Sending 16 data bytes: 7d fd 60 1d e9 40 85 5f 82 19 f7 1e fc 3b 69 33'))",
+  "chip_ms": 30.2,
+  "image_bytes": 2041,
+  "reference_edges": 18069,
+  "seconds": 2.6
+ }
+}

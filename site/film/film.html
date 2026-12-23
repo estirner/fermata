@@ -162,19 +162,19 @@ const scenes = [
     caption(t, 58.3, 65.8, ['The judge is Linux itself, with its own USB driver,', 'talking to the simulated chip.']);
   }],
   [66, 76, t => {                                              // the draw
-    const k = fade(t, 66, 76), done = clamp((t - 67.4) / 5.2) * 24;
+    const k = fade(t, 66, 76), done = clamp((t - 67.2) / 5.4) * D.trial.length;
     g.save(); g.globalAlpha = k;
-    text('Can it speak protocols it was not designed for?', W / 2, 74, { size: 34, weight: 700, align: 'center' });
-    text('After the chip was frozen, a public random draw chose 24 of the 82 protocols in its pool:', W / 2, 112, { size: 21, align: 'center', color: K.dim });
+    text('Can it speak protocols it was not designed for?', W / 2, 60, { size: 34, weight: 700, align: 'center' });
+    text('After the chip was frozen, a public random draw put the 82 protocols of its pool in order:', W / 2, 96, { size: 21, align: 'center', color: K.dim });
     D.trial.forEach((n, i) => {
-      const x = 48 + (i % 4) * 299, y = 146 + Math.floor(i / 4) * 66, on = ease(done - i);
-      box(x, y, 287, 56, 8, K.card, on > 0.5 ? K.eth : K.rule, on > 0.5 ? 2 : 1.5);
-      text(n, x + 16, y + 35, { size: 19, weight: 600 });
-      if (on > 0) { g.save(); g.globalAlpha = k * on; g.strokeStyle = K.eth; g.lineWidth = 3.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + 251, y + 29); g.lineTo(x + 258, y + 36); g.lineTo(x + 271, y + 20); g.stroke(); g.restore(); }
+      const x = 40 + (i % 6) * 201, y = 116 + Math.floor(i / 6) * 32, on = ease(done - i);
+      box(x, y, 195, 27, 5, K.card, on > 0.5 ? K.eth : K.rule, on > 0.5 ? 1.5 : 1);
+      text(n, x + 9, y + 19, { size: 15, weight: 600 });
+      if (on > 0) { g.save(); g.globalAlpha = k * on; g.strokeStyle = K.eth; g.lineWidth = 2.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + 174, y + 14); g.lineTo(x + 178, y + 18); g.lineTo(x + 186, y + 8); g.stroke(); g.restore(); }
     });
     g.restore();
     caption(t, 67, 71.8, ['Each one spoken, judged by sigrok\'s decoder,', 'and refused when one bit is wrong.']);
-    caption(t, 72, 75.8, ['Each one paused six times in mid-transfer.', 'All 24 come through whole.']);
+    caption(t, 72, 75.8, ['Each one paused six times in mid-transfer.', 'All 82 come through whole.']);
   }],
   [76, 82, t => {                                              // the chip
     const k = fade(t, 76, 82.6), im = die;

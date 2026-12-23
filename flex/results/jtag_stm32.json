@@ -1,0 +1,36 @@
+{
+ "name": "jtag_stm32",
+ "doc": "JTAG with the two TAPs of an STM32F1 (ST's manual RM0008, chapter 31; ARM Debug Interface 5): the debugger. The bench is the chip, its\ndebug port and its memory.",
+ "speaks": {
+  "ok": true,
+  "units": 76,
+  "chip_ms": 7.2,
+  "image_bytes": 2112,
+  "reference_edges": 4269,
+  "seconds": 1.2
+ },
+ "pauses": {
+  "ok": true,
+  "units": 110,
+  "chip_ms": 14.2,
+  "image_bytes": 2112,
+  "reference_edges": 8469,
+  "halt_wait_us": [
+   15.2,
+   11.8,
+   42.3,
+   35.8,
+   51.3,
+   13.5
+  ],
+  "seconds": 2.1
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(4, ['New transaction: DATA: 0x6bcbded1, A: 11, RnW: Write request', 'New transaction: DATA: 0xb2a5ce3f, A: 11, RnW: Write request', 'New transaction: DATA: 0xff10a2c7, A: 11, RnW: Write request', 'New transaction: DATA: 0xed3ddb8f, A: 11, RnW: Write request'])",
+  "chip_ms": 7.2,
+  "image_bytes": 2112,
+  "reference_edges": 4269,
+  "seconds": 1.2
+ }
+}

@@ -147,6 +147,16 @@ stands still, and tears everything down. `--no-usb` skips the attach, `--load`
 boots every hart halted with empty SRAMs and loads `fw/spike/fw.elf` through
 the debug port. Logs go to `sim/live/sim.log` and `sim/live/openocd.log`.
 
+## The flexibility trial
+
+`flex/build.sh` compiles the chip's RTL into a small Verilator library (about
+15 s), and `python3 flex/run.py [name ...] [--jobs N] [--keep]` builds each
+protocol's firmware, runs it three times and judges it with sigrok-cli; it needs
+nothing from `.venv`. All 85 take about four minutes with 12 jobs. `--keep`
+leaves waveforms and the decoders' text in `flex/build/`; `flex/report.py`
+writes `flex/RESULTS.md`. `flex/README.md` has the rules, `docs/isa.md` section
+9 how to add a protocol.
+
 ## Hardening
 
 One run is `harden/harden.sh [TAG]`, in this order: `tt_tool.py

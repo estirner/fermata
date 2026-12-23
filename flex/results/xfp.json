@@ -1,0 +1,36 @@
+{
+ "name": "xfp",
+ "doc": "The management interface of XFP modules, 10 Gigabit transceivers (XFP MSA, chapter 5: I2C at 100 kHz, address 0x50): the module. The\nbench is the network card: it selects page 1 and reads all 256 bytes.",
+ "speaks": {
+  "ok": true,
+  "units": 2,
+  "chip_ms": 49.64,
+  "image_bytes": 1174,
+  "reference_edges": 29731,
+  "seconds": 3.4
+ },
+ "pauses": {
+  "ok": true,
+  "units": 4,
+  "chip_ms": 102.5,
+  "image_bytes": 1174,
+  "reference_edges": 61448,
+  "halt_wait_us": [
+   25.7,
+   1039.3,
+   2953.3,
+   2532.8,
+   4579.6,
+   479.4
+  ],
+  "seconds": 8.0
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(['Vendor part number: 60CE39DAA02584FC'], ['Module identifier: XFP', 'Temp high alarm: 80.0 C', 'Temp low alarm: -10.0 C', 'Temp high warning: 75.0 C', 'Temp low warning: -5.0 C', 'Bias high alarm: 0.1 mA', 'Bias low alarm: 0.0 mA', 'Bias high warning: 0.1 mA', 'Bias low warning: 0.0 mA', 'TX power high alarm: 1.00 mW', 'TX power low alarm: 0.20 mW', 'TX power high warning: 0.80 mW', 'TX power lo",
+  "chip_ms": 49.64,
+  "image_bytes": 1174,
+  "reference_edges": 29731,
+  "seconds": 3.4
+ }
+}

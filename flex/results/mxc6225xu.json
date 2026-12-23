@@ -1,0 +1,36 @@
+{
+ "name": "mxc6225xu",
+ "doc": "MEMSIC MXC6225XU accelerometer (its datasheet; I2C at 100 kHz): the sensor. The bench is the host. sigrok's decoder prints the\nacceleration without its sign.",
+ "speaks": {
+  "ok": true,
+  "units": 8,
+  "chip_ms": 5.16,
+  "image_bytes": 986,
+  "reference_edges": 3041,
+  "seconds": 0.6
+ },
+ "pauses": {
+  "ok": true,
+  "units": 16,
+  "chip_ms": 12.66,
+  "image_bytes": 986,
+  "reference_edges": 7542,
+  "halt_wait_us": [
+   341.7,
+   23.6,
+   472.0,
+   435.3,
+   186.0,
+   398.2
+  ],
+  "seconds": 1.3
+ },
+ "wrong": {
+  "ok": true,
+  "why": "['XOUT: 0', 'YOUT: 107', 'XOUT: 202', 'YOUT: 80', 'XOUT: 45', 'YOUT: 139', 'XOUT: 50', 'YOUT: 104', 'XOUT: 167', 'YOUT: 157', 'XOUT: 42', 'YOUT: 176', 'XOUT: 66', 'YOUT: 64', 'XOUT: 10', 'YOUT: 118']",
+  "chip_ms": 5.16,
+  "image_bytes": 986,
+  "reference_edges": 3041,
+  "seconds": 0.9
+ }
+}

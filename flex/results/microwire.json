@@ -1,0 +1,36 @@
+{
+ "name": "microwire",
+ "doc": "Microwire (National Semiconductor's three-wire bus; the commands of the 93C46 EEPROM): the EEPROM, on a bus clocked at 250 kHz. The bench\nis the host: it reads the payload, writes two words, waits for each and reads them back.",
+ "speaks": {
+  "ok": true,
+  "units": 12,
+  "chip_ms": 7.11,
+  "image_bytes": 1030,
+  "reference_edges": 4213,
+  "seconds": 1.1
+ },
+ "pauses": {
+  "ok": true,
+  "units": 24,
+  "chip_ms": 18.49,
+  "image_bytes": 1030,
+  "reference_edges": 11044,
+  "halt_wait_us": [
+   204.5,
+   23.1,
+   887.4,
+   247.1,
+   1011.9,
+   782.4
+  ],
+  "seconds": 2.1
+ },
+ "wrong": {
+  "ok": true,
+  "why": "('0x7e3872932476c7f1e3db87d0d80fd093', '0x7624f1c7', '0x7624f1c7')",
+  "chip_ms": 7.11,
+  "image_bytes": 1030,
+  "reference_edges": 4213,
+  "seconds": 1.0
+ }
+}

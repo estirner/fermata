@@ -1,0 +1,36 @@
+{
+ "name": "edid",
+ "doc": "EDID over DDC2B, how a monitor names itself (VESA E-EDID standard 1.3; I2C at 100 kHz): the monitor. The bench is the graphics card.",
+ "speaks": {
+  "ok": true,
+  "units": 2,
+  "chip_ms": 24.19,
+  "image_bytes": 972,
+  "reference_edges": 14464,
+  "seconds": 2.5
+ },
+ "pauses": {
+  "ok": true,
+  "units": 12,
+  "chip_ms": 146.92,
+  "image_bytes": 972,
+  "reference_edges": 88102,
+  "halt_wait_us": [
+   2855.8,
+   8085.5,
+   9820.2,
+   6303.6,
+   11800.5,
+   10624.0
+  ],
+  "seconds": 15.8
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(['Serial 1o\u00d5\u00c1'], ['Header pattern', 'FRM', 'Product 0x0a27', 'Serial 1o\u00d5\u00c5', 'Manufactured week 52, 2026', 'Version 1', 'Revision 3', 'Video input: VESA DFP 1.', 'Physical size: 60x34cm', 'Gamma: 2.20', 'Display type: RGB color', 'Generalized timing formula: not supported', 'Chromacity red: X 0.640, Y 0.330', 'Chromacity green: X 0.297, Y 0.598', 'Chromacity blue: X 0.150, Y 0.060', 'Chromacity wh",
+  "chip_ms": 24.19,
+  "image_bytes": 972,
+  "reference_edges": 14464,
+  "seconds": 2.1
+ }
+}

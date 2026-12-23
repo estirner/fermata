@@ -1,12 +1,12 @@
 // A TLC5620 quad 8-bit DAC: CLK uo[0], DATA uo[1], LOAD uo[2], LDAC uo[3],
-// clocked at 1 MHz. Four values go in, then LDAC updates the four outputs at
+// clocked at 750 kHz (1 MHz at most). Four values go in, then LDAC updates the four outputs at
 // once; a halt never leaves half of them loaded.
 #include "flex.h"
 #define CLK UO(0)
 #define DATA UO(1)
 #define LOAD UO(2)
 #define LDAC UO(3)
-#define HALF 30u
+#define HALF 40u
 static const uint8_t data[16] = {DRAW_BYTES};
 void hart_main(uint32_t hart) {
     if (hart == 3) reference();

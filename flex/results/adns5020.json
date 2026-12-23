@@ -1,0 +1,36 @@
+{
+ "name": "adns5020",
+ "doc": "Avago ADNS-5020 optical mouse sensor (its datasheet: one data wire, a clock of up to 1 MHz): the sensor, at 500 kHz. The bench is the\nmouse's controller, which reads the movements.",
+ "speaks": {
+  "ok": true,
+  "units": 16,
+  "chip_ms": 4.17,
+  "image_bytes": 1068,
+  "reference_edges": 2451,
+  "seconds": 0.8
+ },
+ "pauses": {
+  "ok": true,
+  "units": 16,
+  "chip_ms": 6.89,
+  "image_bytes": 1068,
+  "reference_edges": 4081,
+  "halt_wait_us": [
+   63.8,
+   78.0,
+   43.9,
+   107.8,
+   42.2,
+   57.5
+  ],
+  "seconds": 1.2
+ },
+ "wrong": {
+  "ok": true,
+  "why": "[(151, 201), (111, 119), (98, 205), (178, 15), (77, 103), (121, 192), (0, 94), (173, 162), (151, 201)]",
+  "chip_ms": 4.17,
+  "image_bytes": 1068,
+  "reference_edges": 2451,
+  "seconds": 0.8
+ }
+}

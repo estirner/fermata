@@ -1,4 +1,5 @@
 """The other side of common buses, for the benches in p/*/t.py. All are generators over a Bench (bench.py)."""
+import bench
 
 
 class Tap:
@@ -409,21 +410,148 @@ class OneWireDevice:
                 pending = True
 
 
+class OneWireHost:
+    """A 1-Wire host at standard speed (Maxim application note 126's times). reset() tries until a device answers."""
+
+    def __init__(self, b, line='uio3'):
+        self.b, self.line, self.missed = b, line, 0
+
+    def reset(self):
+        b = self.b
+        while True:
+            b.od(self.line, 0)
+            yield b.wait(490 * 60)
+            b.od(self.line, 1)
+            yield b.wait(70 * 60)
+            there = not b.get(self.line)
+            yield b.wait(420 * 60)
+            if there:
+                return
+            self.missed += 1
+
+    def bit(self, v=1):
+        b = self.b
+        b.od(self.line, 0)
+        yield b.wait((6 if v else 60) * 60)
+        b.od(self.line, 1)
+        yield b.wait((8 if v else 2) * 60)
+        r = b.get(self.line)
+        yield b.wait((56 if v else 8) * 60)
+        return r
+
+    def byte(self, v=0xff):
+        r = 0
+        for i in range(8):
+            r |= (yield from self.bit(v >> i & 1)) << i
+        return r
+
+    def write(self, *data):
+        for v in data:
+            yield from self.byte(v)
+
+    def read(self, n):
+        out = []
+        for _ in range(n):
+            out.append((yield from self.byte()))
+        return bytes(out)
+
+    def search(self):
+        """The ROM of the only device on the line (or the lowest branch of several)."""
+        yield from self.write(0xf0)
+        rom = 0
+        for i in range(64):
+            v = yield from self.bit()
+            c = yield from self.bit()
+            assert not (v and c), 'nobody answers the search'
+            yield from self.bit(v)
+            rom |= v << i
+        return rom.to_bytes(8, 'little')
+
+
+def crc8_ow(d):
+    c = 0
+    for x in d:
+        c ^= x
+        for _ in range(8):
+            c = c >> 1 ^ (0x8c if c & 1 else 0)
+    return c
+
+
+def crc16_ow(d):
+    """As 1-Wire memories send it: inverted, low byte first."""
+    c = 0
+    for x in d:
+        c ^= x
+        for _ in range(8):
+            c = c >> 1 ^ (0xa001 if c & 1 else 0)
+    return (c ^ 0xffff).to_bytes(2, 'little')
+
+
+def uart_send(b, pin, data, bit, parity=None, level=1):
+    """Bytes on an input pin at `bit` clocks a bit, 8 data bits, parity None, 'even' or 'odd'; level: the line's rest."""
+    t = b.now + 1
+    for x in data:
+        p = [] if parity is None else [bin(x).count('1') & 1 ^ (parity == 'odd')]
+        for v in [0] + [x >> i & 1 for i in range(8)] + p + [1]:
+            yield b.at(t)
+            b.ui(pin, v ^ (not level))
+            t += bit
+    yield b.at(t)
+
+
 class UartIn:
     """Listens to a UART line: bytes with their start times."""
 
-    def __init__(self, b, pin='uo0', bit=None):
-        self.b, self.pin, self.bit, self.got = b, pin, bit, []
+    def __init__(self, b, pin='uo0', bit=None, parity=None):
+        self.b, self.pin, self.bit, self.got, self.n = b, pin, bit, [], 9 if parity is None else 10
+        self.parity = parity
 
     def run(self):
         b = self.b
+        while not b.get(self.pin):                  # before the firmware has set the line to rest
+            yield b.edge(self.pin)
         while True:
             while b.get(self.pin):
                 yield b.edge(self.pin)
             t0, v = b.now, 0
-            for i in range(9):
+            for i in range(self.n):
                 yield b.at(t0 + (i + 1.5) * self.bit)
                 v |= b.get(self.pin) << i
-            assert v >> 8, 'a framing error'
+            assert v >> self.n - 1, 'a framing error'
+            assert self.parity is None or bin(v & 0x1ff).count('1') & 1 == (self.parity == 'odd'), 'a parity error'
             self.got.append((t0, v & 0xff))
-            yield b.at(t0 + 9.6 * self.bit)
+            yield b.at(t0 + (self.n + 0.6) * self.bit)
+
+
+class IrReceiver:
+    """An infrared receiver module: its output falls 8 carrier periods into a burst and rises 8 after its end; `off` keeps carrier periods
+    that are wrong by more than 5 percent (a module's filter is a few kHz wide)."""
+
+    def __init__(self, b, led='uo0', out='ui3', khz=38):
+        self.b, self.led, self.out, self.period = b, led, out, 1000 * bench.MHZ / khz
+        self.bursts, self.off = 0, []
+        b.ui(out, 1)
+
+    def run(self):
+        b, p = self.b, self.period
+        while True:
+            while not b.get(self.led):
+                yield b.edge(self.led)
+            n, t = 0, b.now
+            self.bursts += 1
+            while True:                                 # one carrier period after another
+                while b.get(self.led):
+                    yield b.edge(self.led)
+                end = t + 1.5 * p
+                while not b.get(self.led) and b.now < end:
+                    yield b.edge(self.led, t=end - b.now)
+                if not b.get(self.led):
+                    break
+                if abs(b.now - t - p) > 0.05 * p:
+                    self.off.append((t, b.now - t))
+                t = b.now
+                n += 1
+                if n == 8:
+                    b.ui(self.out, 0)
+            yield b.wait(7.5 * p)
+            b.ui(self.out, 1)

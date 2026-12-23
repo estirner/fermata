@@ -1,0 +1,36 @@
+{
+ "name": "modbus",
+ "doc": "Modbus RTU (Modbus over serial line 1.02: 19200 baud, even parity, 3.5 characters between frames): the server. The bench is the client, on\nan RS-485 port. Another hart collects the request, so one that arrives while a debugger holds the server's hart is answered after the\nresume, inside the client's time limit.",
+ "speaks": {
+  "ok": true,
+  "units": 7,
+  "chip_ms": 112.86,
+  "image_bytes": 1476,
+  "reference_edges": 67661,
+  "seconds": 11.4
+ },
+ "pauses": {
+  "ok": true,
+  "units": 18,
+  "chip_ms": 306.56,
+  "image_bytes": 1476,
+  "reference_edges": 183880,
+  "halt_wait_us": [
+   11360.4,
+   3591.5,
+   5767.5,
+   5878.5,
+   6473.2,
+   2296.2
+  ],
+  "seconds": 27.7
+ },
+ "wrong": {
+  "ok": true,
+  "why": "('110300640008', '11031025982e8ba5f7c57421f0321ae086871ca790')",
+  "chip_ms": 112.86,
+  "image_bytes": 1476,
+  "reference_edges": 67661,
+  "seconds": 12.0
+ }
+}

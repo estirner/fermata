@@ -4,10 +4,11 @@
 #include "fermata.h"
 #include "draw.h"                               // DRAW0..DRAW15: 16 random bytes, new for each protocol
 
-#define US(x) ((uint32_t)((x) * 60.0))          // clocks at 60 MHz, for constants
-#define NS(x) ((uint32_t)((x) * 0.06 + 0.5))
-#define HZ(f) ((uint32_t)(60e6 / (f) + 0.5))    // clocks in one period
-#define RATE(f) ((uint32_t)((f) / 60e6 * 16777216.0 + 0.5))   // a lane's RATE for f symbols a second
+// MHZ (draw.h) is the chip's clock: 60 but for the few protocols whose test says otherwise
+#define US(x) ((uint32_t)((x) * (double)MHZ))   // clocks in x us, for constants
+#define NS(x) ((uint32_t)((x) * (MHZ / 1000.0) + 0.5))
+#define HZ(f) ((uint32_t)(MHZ * 1e6 / (f) + 0.5))             // clocks in one period
+#define RATE(f) ((uint32_t)((f) / (MHZ * 1e6) * 16777216.0 + 0.5))   // a lane's RATE for f symbols a second
 
 #define UO(n)  (1u << (n))                      // a pin's bit in PINS_OUT
 #define UIO(n) (1u << (8 + (n)))
@@ -34,10 +35,14 @@
 static inline void busy_init(uint32_t hart) { PINS_PIN(5) = PIN_FW(hart) | SAFE_LOW; }
 
 static inline void until(uint32_t t) { pe_wait(0, t); }
+static inline uint32_t or_now(uint32_t t) {     // t, or now when t has passed: a late edge does not cut the next one short
+    uint32_t now = cycle_now();
+    return (int32_t)(now - t) > 0 ? now : t;
+}
 static inline void pause_for(uint32_t clocks) { pe_wait(0, cycle_now() + clocks); }
 
-// The longest a polite halt may wait, in ms (up to 69); reset gives 2 ms
-#define HALT_BOUND_MS(ms) csr_write(0x7c0, MSAFE_BOUND((ms) * 60000u / 64))
+// The longest a polite halt may wait, in ms (up to 69 at 60 MHz); reset gives 2 ms
+#define HALT_BOUND_MS(ms) csr_write(0x7c0, MSAFE_BOUND((ms) * (MHZ * 1000u) / 64))
 
 // Hart 3's square wave on uo[6]: a change every 100 clocks, whatever the others do
 static inline void reference(void) {

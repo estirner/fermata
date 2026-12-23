@@ -1,0 +1,39 @@
+{
+ "name": "ir_rc5",
+ "doc": "Philips RC-5 infrared remote control (36 kHz carrier, 14 bits of 1.78 ms, a frame every 114 ms): the remote. The bench is the receiver\nmodule, which gives the decoder the light without its carrier. The chip runs at 16 MHz here: twelve frames take 1.4 s.",
+ "speaks": {
+  "ok": true,
+  "units": 13,
+  "mhz": 16,
+  "chip_ms": 1420.76,
+  "image_bytes": 538,
+  "reference_edges": 227269,
+  "seconds": 38.7
+ },
+ "pauses": {
+  "ok": true,
+  "units": 18,
+  "mhz": 16,
+  "chip_ms": 2137.75,
+  "image_bytes": 538,
+  "reference_edges": 341988,
+  "halt_wait_us": [
+   21249.4,
+   21181.9,
+   24186.5,
+   21110.7,
+   19322.1,
+   14589.0
+  ],
+  "seconds": 56.8
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(0, ['Startbit1: 1', 'Startbit2: 1', 'Togglebit: 0', 'Address: 30 (Lighting 2)', 'Command: 0 (0)'], 30, 32)",
+  "mhz": 16,
+  "chip_ms": 1420.76,
+  "image_bytes": 538,
+  "reference_edges": 227269,
+  "seconds": 37.9
+ }
+}

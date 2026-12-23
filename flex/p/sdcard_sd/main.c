@@ -1,5 +1,5 @@
 // A host for an SD card in SD mode, one data line: CLK uo[0], CMD uio[0], DAT0
-// uio[1], 400 kHz. It wakes the card, takes its address, writes a 512-byte
+// uio[1], about 300 kHz (400 at most). It wakes the card, takes its address, writes a 512-byte
 // block (the payload over and over) and reads it back.
 #include "flex.h"
 #define CLK UO(0)
@@ -12,7 +12,8 @@ static uint32_t t, out;                         // the levels of CMD and DAT0
 
 static void drive(uint32_t pin, uint32_t on) { PINS_PIN(pin) = PIN_FW(0) | (on ? PIN_DIR : 0); }
 // One clock: the outputs change with its fall, and the lines are read just before its rise
-static uint32_t tick(void) {
+static __attribute__((noinline)) uint32_t tick(void) {
+    t = or_now(t);
     PINS_OUT = BUSY | out;
     until(t += HALF);
     uint32_t in = PINS_IN;
@@ -77,6 +78,12 @@ static void rest(void) {                                       // eight clocks, 
     pause_for(US(20));
 }
 
+static __attribute__((noinline)) uint32_t ask(uint32_t n, uint32_t arg) {
+    uint32_t r = command(n, arg);
+    rest();
+    return r;
+}
+
 static uint32_t c16;
 static void write_block(void) {
     c16 = 0;
@@ -121,23 +128,21 @@ void hart_main(uint32_t hart) {
     PINS_OUT = BUSY | out;
     t = cycle_now() + 60;
     take(CMD, 80);                                             // 74 clocks or more to wake it
-    command(0, 0); rest();
-    if ((command(8, 0x1aa) & 0xfff) != 0x1aa) faults++;
-    rest();
+    ask(0, 0);
+    if ((ask(8, 0x1aa) & 0xfff) != 0x1aa) faults++;
     uint32_t ocr;
     do {
-        command(55, 0); rest();
-        ocr = command(41, 0x40300000); rest();
+        ask(55, 0);
+        ocr = ask(41, 0x40300000);
     } while (!(ocr >> 31));
-    command(2, 0); rest();
-    uint32_t rca = command(3, 0) & 0xffff0000;
-    rest();
-    command(7, rca); rest();
+    ask(2, 0);
+    uint32_t rca = ask(3, 0) & 0xffff0000;
+    ask(7, rca);
     uint32_t block = (DRAW0 | DRAW1 << 8 | DRAW2 << 16 | DRAW3 << 24) & 0x03ffffff;
     for (;;) {
         command(24, block); write_block(); rest();
         command(17, block); read_block(); rest();
-        command(13, rca); rest();
+        ask(13, rca);
         rounds++;
     }
 }

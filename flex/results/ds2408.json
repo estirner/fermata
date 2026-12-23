@@ -1,0 +1,36 @@
+{
+ "name": "ds2408",
+ "doc": "Maxim DS2408 1-Wire switch with eight channels (its datasheet, standard speed): the switch. The bench is the host: it searches for the\ndevice, reads the channels, sets them, and reads the registers with their CRC-16.",
+ "speaks": {
+  "ok": true,
+  "units": 8,
+  "chip_ms": 81.94,
+  "image_bytes": 2874,
+  "reference_edges": 49112,
+  "seconds": 7.7
+ },
+ "pauses": {
+  "ok": true,
+  "units": 16,
+  "chip_ms": 168.48,
+  "image_bytes": 2874,
+  "reference_edges": 101036,
+  "halt_wait_us": [
+   12944.2,
+   5809.9,
+   1337.9,
+   4248.3,
+   4601.7,
+   3286.5
+  ],
+  "seconds": 13.6
+ },
+ "wrong": {
+  "ok": true,
+  "why": "('ROM: 0xea1cb2c682b43729 (family code 0x29)', 'ROM: 0x361cb2c682b43329 (family code 0x29)')",
+  "chip_ms": 81.94,
+  "image_bytes": 2874,
+  "reference_edges": 49112,
+  "seconds": 7.6
+ }
+}

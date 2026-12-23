@@ -1,0 +1,39 @@
+{
+ "name": "ook_oregon",
+ "doc": "Oregon Scientific weather sensor, message format 2.1 at 1024 bits a second (reverse engineered; sigrok's captures of a BTHR968): a\nTHGN123N thermometer and hygrometer, as the keying input of its 433 MHz transmitter sees it. The chip runs at 16 MHz here, so that a halt\nmay wait for the end of a message, 188 ms.",
+ "speaks": {
+  "ok": true,
+  "units": 8,
+  "mhz": 16,
+  "chip_ms": 1640.76,
+  "image_bytes": 914,
+  "reference_edges": 262469,
+  "seconds": 31.8
+ },
+ "pauses": {
+  "ok": true,
+  "units": 19,
+  "mhz": 16,
+  "chip_ms": 4128.08,
+  "image_bytes": 914,
+  "reference_edges": 660441,
+  "halt_wait_us": [
+   182209.2,
+   130967.9,
+   98915.7,
+   185009.8,
+   114587.1,
+   29847.2
+  ],
+  "seconds": 87.0
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(0, ['Oregon v2.1 Preamble', 'Sync', 'SensorID: 1d20', 'Ch: 1', 'RollingCode: 86', 'Flags1: 0', '9', '2', '0', '0', '5', '4', '0', '3', '3', '0', '0', 'THGN123N,THGR122NX,THGN123N,THGR228N - Temp_Hum', 'Ch 1', 'Batt OK', '+2.9\u2103', 'Hum 45%', 'Checksum OK Calc 33 Rx 33'], ['Oregon v2.1 Preamble', 'Sync', 'SensorID: 1d20', 'Ch: 1', 'RollingCode: 82', 'Flags1: 0', '9', '2', '0', '0', '5', '4', '0', 'f",
+  "mhz": 16,
+  "chip_ms": 1640.76,
+  "image_bytes": 914,
+  "reference_edges": 262469,
+  "seconds": 28.2
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "name": "mcs48",
+ "doc": "The program memory bus of Intel's MCS-48 microcontrollers (8039 datasheet, a cycle of 2.5 to 15 us): the processor's side, 6 us a cycle. The\nbench is an address latch and a 2716 EPROM.",
+ "speaks": {
+  "ok": true,
+  "units": 116,
+  "chip_ms": 0.9,
+  "image_bytes": 608,
+  "reference_edges": 489,
+  "seconds": 0.3
+ },
+ "pauses": {
+  "ok": true,
+  "units": 183,
+  "chip_ms": 3.49,
+  "image_bytes": 608,
+  "reference_edges": 2042,
+  "halt_wait_us": [
+   0.8,
+   2.5,
+   0.2,
+   5.0,
+   5.1,
+   2.4
+  ],
+  "seconds": 0.7
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(116, ('047E:AB', '045E:8F'))",
+  "chip_ms": 0.9,
+  "image_bytes": 608,
+  "reference_edges": 489,
+  "seconds": 0.4
+ }
+}

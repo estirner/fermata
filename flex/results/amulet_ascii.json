@@ -1,0 +1,36 @@
+{
+ "name": "amulet_ascii",
+ "doc": "The ASCII protocol of Amulet's LCD modules (Amulet Technologies; 115200 baud): the processor that sets the module's variables. The bench is\nthe module.",
+ "speaks": {
+  "ok": true,
+  "units": 13,
+  "chip_ms": 20.2,
+  "image_bytes": 1118,
+  "reference_edges": 12068,
+  "seconds": 2.6
+ },
+ "pauses": {
+  "ok": true,
+  "units": 26,
+  "chip_ms": 40.2,
+  "image_bytes": 1118,
+  "reference_edges": 24068,
+  "halt_wait_us": [
+   84.3,
+   631.9,
+   667.8,
+   386.4,
+   21.6,
+   1010.5
+  ],
+  "seconds": 4.6
+ },
+ "wrong": {
+  "ok": true,
+  "why": "[('Value: 0xFB', 'Value: 0xFF'), ('Value: 0xFB', 'Value: 0xFF')]",
+  "chip_ms": 20.2,
+  "image_bytes": 1118,
+  "reference_edges": 12068,
+  "seconds": 2.5
+ }
+}

@@ -1,6 +1,4 @@
-"""T5557/ATA5577 RFID tags at 125 kHz (Atmel datasheet: standard write mode, 16 to 31 field clocks for a 0, 48 to 63 for a 1): the
-writer.
-
+"""T5557/ATA5577 RFID tags at 125 kHz (Atmel datasheet: standard write mode, 16 to 31 field clocks for a 0, 48 to 63 for a 1): the writer.
 Hart 1 makes the carrier and hart 0 keys it, so the tag keeps its power while a debugger holds hart 0.
 """
 import bench as B

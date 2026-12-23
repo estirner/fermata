@@ -1,0 +1,39 @@
+{
+ "name": "st7735",
+ "doc": "Sitronix ST7735 colour display over its 4-wire SPI (its datasheet: up to 15 MHz, 120 ms after a reset and after waking): the host, at\n10 MHz.",
+ "speaks": {
+  "ok": true,
+  "units": 26,
+  "chip_ms": 241.2,
+  "image_bytes": 1394,
+  "reference_edges": 144670,
+  "fastest_mhz": 10.0,
+  "seconds": 16.8
+ },
+ "pauses": {
+  "ok": true,
+  "units": 5604,
+  "chip_ms": 485.66,
+  "image_bytes": 1394,
+  "reference_edges": 291347,
+  "fastest_mhz": 10.0,
+  "halt_wait_us": [
+   5.2,
+   13.2,
+   22.0,
+   18.3,
+   26.5,
+   15.8
+  ],
+  "seconds": 45.8
+ },
+ "wrong": {
+  "ok": true,
+  "why": "('5E', '5A')",
+  "chip_ms": 241.2,
+  "image_bytes": 1394,
+  "reference_edges": 144670,
+  "fastest_mhz": 10.0,
+  "seconds": 21.9
+ }
+}

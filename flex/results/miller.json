@@ -1,0 +1,36 @@
+{
+ "name": "miller",
+ "doc": "NFC, ISO/IEC 14443-3 type A at 106 kbit/s (modified Miller code; NXP's NTAG/Ultralight commands): the reader. The bench is the card: a\nseven-byte number, pages of memory, answers 91.2 or 86.4 us after the last pause, as the standard demands.",
+ "speaks": {
+  "ok": true,
+  "units": 23,
+  "chip_ms": 24.2,
+  "image_bytes": 2158,
+  "reference_edges": 14468,
+  "seconds": 3.3
+ },
+ "pauses": {
+  "ok": true,
+  "units": 33,
+  "chip_ms": 38.08,
+  "image_bytes": 2158,
+  "reference_edges": 22795,
+  "halt_wait_us": [
+   167.5,
+   233.7,
+   39.3,
+   55.1,
+   118.0,
+   66.3
+  ],
+  "seconds": 3.7
+ },
+ "wrong": {
+  "ok": true,
+  "why": "('00100010100010000001101100100011101010001100010000011100100111100110010000', '00100010100010000001111100110011101010001100010000011100111100010010101000')",
+  "chip_ms": 24.2,
+  "image_bytes": 2158,
+  "reference_edges": 14468,
+  "seconds": 2.1
+ }
+}

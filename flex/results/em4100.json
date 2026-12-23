@@ -1,0 +1,36 @@
+{
+ "name": "em4100",
+ "doc": "EM4100 RFID tag (EM Microelectronic's datasheet: 64 cycles of the 125 kHz field a bit, Manchester): the tag. The bench is the reader's\nfield.",
+ "speaks": {
+  "ok": true,
+  "units": 5,
+  "chip_ms": 172.2,
+  "image_bytes": 1082,
+  "reference_edges": 103270,
+  "seconds": 19.5
+ },
+ "pauses": {
+  "ok": true,
+  "units": 16,
+  "chip_ms": 577.6,
+  "image_bytes": 1082,
+  "reference_edges": 346510,
+  "halt_wait_us": [
+   16555.4,
+   21773.4,
+   27963.0,
+   29269.5,
+   13747.1,
+   13347.7
+  ],
+  "seconds": 62.0
+ },
+ "wrong": {
+  "ok": true,
+  "why": "['56779384F0', 'C84216650F', '003A6C9329', '4D56779384', '56779384F0']",
+  "chip_ms": 172.2,
+  "image_bytes": 1082,
+  "reference_edges": 103270,
+  "seconds": 17.6
+ }
+}

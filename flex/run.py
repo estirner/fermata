@@ -28,6 +28,7 @@ sys.path.insert(0, HERE)
 import bench as B  # noqa: E402
 
 HALTS = 6
+FIXED = '5ac30f9981e47b2612fe6da0b7384c55'                  # the payload of a protocol outside the draw
 
 
 def draw():
@@ -37,8 +38,8 @@ def draw():
 
 def payload(name):
     if name.startswith('_') or not os.path.exists(os.path.join(HERE, 'draw.json')):
-        return bytes.fromhex('5ac30f9981e47b2612fe6da0b7384c55')      # the framework's own trial, not a drawn one
-    return bytes.fromhex(draw()['payload'][name])
+        return bytes.fromhex(FIXED)
+    return bytes.fromhex(draw()['payload'].get(name, FIXED))
 
 
 def load(name):
@@ -57,7 +58,7 @@ def build(name, D, mode):
         shutil.copy(h, d)
     D = bytes([D[0] ^ 0x04]) + D[1:] if wrong else D
     with open(os.path.join(d, 'draw.h'), 'w') as f:
-        f.write('#pragma once\n' + ''.join(f'#define DRAW{i} 0x{x:02x}u\n' for i, x in enumerate(D)))
+        f.write(f'#pragma once\n#define MHZ {B.MHZ}\n' + ''.join(f'#define DRAW{i} 0x{x:02x}u\n' for i, x in enumerate(D)))
         f.write('#define DRAW_BYTES ' + ', '.join(f'0x{x:02x}' for x in D) + '\n')
     r = subprocess.run([os.path.join(HERE, '..', 'fw', 'build.sh'), d], capture_output=True, text=True)
     if r.returncode:
@@ -72,11 +73,11 @@ def halter(b, t, log, rng):
     mid = getattr(t, 'MID', 'uo5')
     span = getattr(t, 'SPAN_US', 200)                       # how far into a unit a request may fall
     hold = getattr(t, 'HOLD_US', (50, 800))
-    yield b.wait(getattr(t, 'SETTLE_US', 100) * 60)
+    yield b.wait(getattr(t, 'SETTLE_US', 100) * B.MHZ)
     while len(log) < getattr(t, 'HALTS', HALTS):
         while not b.get(mid):
             yield b.edge(mid)
-        yield b.wait(rng.uniform(0, span) * 60)
+        yield b.wait(rng.uniform(0, span) * B.MHZ)
         if not b.get(mid):
             continue
         t0 = b.now
@@ -86,15 +87,17 @@ def halter(b, t, log, rng):
         req, done = ([c for c, x in B.edges((lt[k:], lv[k:]), f'{p}{t.HART}') if x and c >= t0] for p in ('req', 'halted'))
         forced = (yield from dbg.csr(0x7c0)) >> 2 & 1
         log.append(dict(request=req[0] if req else None, halted=done[0] if done else None, forced=forced))
-        yield b.wait(rng.uniform(*hold) * 60)
+        yield b.wait(rng.uniform(*hold) * B.MHZ)
         yield from dbg.resume(t.HART)
-        yield b.wait(rng.uniform(0, 3 * span) * 60)
+        yield b.wait(rng.uniform(0, 3 * span) * B.MHZ)
 
 
 def simulate(name, mode, keep):
     t = load(name)
     t.HART = getattr(t, 'HART', 0)
     D = payload(name)
+    B.MHZ = getattr(t, 'MHZ', 60)                           # the chip's clock, which its board sets: a very slow protocol runs it slower
+    ms1 = 1000 * B.MHZ
     fw, size = build(name, D, mode)
     b = B.Bench(fw)
     b.mode, b.result, halts = mode, {}, []
@@ -109,32 +112,37 @@ def simulate(name, mode, keep):
                 yield from b.dbg.resume(h)
         b.run(task=b.spawn(boot()))
         ms = t.MS * (getattr(t, 'PAUSE_FACTOR', 2) if mode == 'pause' else 1)
-        end = b.now + round(ms * 60000)
+        end = b.now + round(ms * ms1)
         if mode == 'pause':
-            b.run(task=b.spawn(halter(b, t, halts, random.Random(name))), until=b.now + round(60000 * getattr(t, 'LIMIT_MS', 300)))
+            b.run(task=b.spawn(halter(b, t, halts, random.Random(name))), until=b.now + round(ms1 * getattr(t, 'LIMIT_MS', 300)))
             assert len(halts) == getattr(t, 'HALTS', HALTS), f'only {len(halts)} halts landed in a unit'
             b.more = False
-            end = max(end, b.now + round(t.MS * 60000))
+            end = max(end, b.now + round(t.MS * ms1))
         if peers and getattr(t, 'UNTIL_PEERS', False):
             for p in peers:
-                b.run(task=p, until=b.now + round(60000 * getattr(t, 'LIMIT_MS', 300)))
+                b.run(task=p, until=b.now + round(ms1 * getattr(t, 'LIMIT_MS', 300)))
                 assert p not in b.tasks, 'a peer never finished'
         else:
             b.run(until=end)
         log = b.log()
-        out = dict(chip_ms=round(b.now / 60000, 2), image_bytes=size)
+        out = dict(**({'mhz': B.MHZ} if B.MHZ != 60 else {}), chip_ms=round(b.now / ms1, 2), image_bytes=size)
         if getattr(t, 'REFERENCE', True):
             e = B.edges(log, 'uo6')[2:]
             off = [y[0] - x[0] for x, y in zip(e, e[1:]) if y[0] - x[0] != 100]
             assert len(e) > 100 and not off, f'the reference pin moved: {off[:5]} of {len(e)}'
             out['reference_edges'] = len(e)
+        for pin, top in getattr(t, 'FASTEST', {}).items():      # the highest clock the standard allows, in Hz: no period is shorter
+            r = [c for c, v in B.edges(log, pin) if v]
+            short = min(y - x for x, y in zip(r, r[1:]))
+            assert short >= B.MHZ * 1e6 / top - 1e-6, f'{pin} runs at {B.MHZ / short:.3g} MHz for a moment'
+            out['fastest_mhz'] = float(f'{B.MHZ / short:.3g}')
         clash = b.L.sim_clashes(b.s)
         assert clash <= getattr(t, 'CLASHES', 0), f'{clash} clocks with two drivers on a pin'
         for h in halts:
             assert not h['forced'], f'a forced halt: {h} of {halts}'
             assert h['request'] and h['halted'], h
         if halts:
-            w = [(h['halted'] - h['request']) / 60 for h in halts]
+            w = [(h['halted'] - h['request']) / B.MHZ for h in halts]
             out['halt_wait_us'] = [round(x, 1) for x in w]
             assert max(w) > 0
         b.result['halts'] = len(halts)

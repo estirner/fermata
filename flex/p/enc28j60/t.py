@@ -4,6 +4,7 @@ The bench is the controller.
 import peers
 
 MS, SPAN_US, STEP_NS, firmware = 1.5, 8, 5, ('differ', 'rounds', 'revision')
+FASTEST = {'uio5': 20e6}
 JUDGE = {'x': ({'C': 'uio5', 'S': 'uio6', 'O': 'uo3', 'I': 'ui7'}, 'spi:clk=C:cs=S:mosi=O:miso=I,enc28j60|enc28j60')}
 
 

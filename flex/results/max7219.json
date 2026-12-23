@@ -1,0 +1,39 @@
+{
+ "name": "max7219",
+ "doc": "Maxim MAX7219 LED display driver (its datasheet: 16-bit words, up to 10 MHz): the controller, at 10 MHz. The bench is the driver; what it\npasses on to the next chip in a chain comes back to the controller.",
+ "speaks": {
+  "ok": true,
+  "units": 23,
+  "chip_ms": 1.7,
+  "image_bytes": 1140,
+  "reference_edges": 969,
+  "fastest_mhz": 10.0,
+  "seconds": 0.4
+ },
+ "pauses": {
+  "ok": true,
+  "units": 34,
+  "chip_ms": 5.73,
+  "image_bytes": 1140,
+  "reference_edges": 3387,
+  "fastest_mhz": 10.0,
+  "halt_wait_us": [
+   5.7,
+   20.2,
+   0.0,
+   4.8,
+   0.1,
+   13.4
+  ],
+  "seconds": 1.0
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(1, 'Digit 1: 63', 'Digit 1: 67')",
+  "chip_ms": 1.7,
+  "image_bytes": 1140,
+  "reference_edges": 969,
+  "fastest_mhz": 10.0,
+  "seconds": 0.6
+ }
+}

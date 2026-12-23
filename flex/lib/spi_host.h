@@ -10,7 +10,7 @@ static void spi_init(uint32_t hart, uint32_t half, uint32_t mode, uint32_t msb) 
     PINS_OWN = OWN_LANE1(hart);
     PINS_LANEIN = 7u << 8 | 13u << 12 | 14u << 20;
     LANE(1, L_CFG) = 0;
-    LANE(1, L_RATE) = (1u << 24) / half + (half & (half - 1) ? 1 : 0);
+    LANE(1, L_RATE) = 0xffffff / half;
     LANE(1, L_HUNT) = 7u << 24;
     LANE(1, L_TIMES) = 0;
     LANE(1, L_TAIL) = 0;

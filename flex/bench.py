@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BIT = {**{f'uo{i}': i for i in range(8)}, **{f'uio{i}': 8 + i for i in range(8)}, **{f'ui{i}': 16 + i for i in range(8)},
        **{f'req{i}': 24 + i for i in range(4)}, **{f'halted{i}': 28 + i for i in range(4)}}
 US = 60
+MHZ = 60                                        # the chip's clock; run.py sets it from a test's MHZ
 
 
 def lib():
@@ -190,11 +191,11 @@ class Debugger:
         yield from self.write(self.CONTROL, 1 | h << 16)
         return bool((yield from self.read(self.STATUS)) >> 9 & 1)
 
-    def halt(self, h, limit_ms=75):
+    def halt(self, h, limit=4500000):
         yield from self.write(self.CONTROL, 1 | h << 16 | 1 << 31)
         t0 = self.b.now
         while not (yield from self.read(self.STATUS)) >> 9 & 1:
-            assert self.b.now - t0 < limit_ms * 60000, f'hart {h} did not halt'
+            assert self.b.now - t0 < limit, f'hart {h} did not halt'
             if self.b.now - t0 > 60000:
                 yield self.b.wait(3000)                     # a long wait: ask less often
         yield from self.write(self.CONTROL, 1 | h << 16)
@@ -263,11 +264,11 @@ def vcd(log, path, chans, t0=0, t1=None, step_ns=10, invert=()):
                 prev = v0
             ch = ''.join(f'{(v >> k & 1) ^ x}{c}\n' for c, k, x in ks if (v ^ prev) >> k & 1)
             if ch:
-                at = max(last + 1, round((t - t0) * 50 / 3 / step_ns))
+                at = max(last + 1, round((t - t0) * 1000 / MHZ / step_ns))
                 f.write(f'#{at}\n{ch}')
                 last = at
             prev = v
-        f.write(f'#{max(last + 1, round(((t1 or log[0][-1]) - t0) * 50 / 3 / step_ns))}\n')
+        f.write(f'#{max(last + 1, round(((t1 or log[0][-1]) - t0) * 1000 / MHZ / step_ns))}\n')
 
 
 def sigrok(path, decoders, samples=False):

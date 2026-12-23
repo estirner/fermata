@@ -4,6 +4,7 @@ radio; what it sends comes back.
 import peers
 
 MS, SPAN_US, STEP_NS, firmware = 2, 3, 5, ('differ', 'rounds')
+FASTEST = {'uio5': 10e6}
 JUDGE = {'x': ({'C': 'uio5', 'S': 'uio6', 'O': 'uo3', 'I': 'ui7'}, 'spi:clk=C:cs=S:mosi=O:miso=I,mrf24j40|mrf24j40=tx-frame:rx-frame:'
               'warning'),
          'a': ({'C': 'uio5', 'S': 'uio6', 'O': 'uo3', 'I': 'ui7'}, 'spi:clk=C:cs=S:mosi=O:miso=I,mrf24j40|mrf24j40=sread:swrite')}

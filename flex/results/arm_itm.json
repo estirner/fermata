@@ -1,0 +1,36 @@
+{
+ "name": "arm_itm",
+ "doc": "The instrumentation trace of ARM Cortex-M processors (ITM and DWT packets, ARMv7-M Architecture Reference Manual, appendix D4; SWO as a\nUART at 2 Mbit/s): the processor.",
+ "speaks": {
+  "ok": true,
+  "units": 10,
+  "chip_ms": 4.2,
+  "image_bytes": 377,
+  "reference_edges": 2470,
+  "seconds": 0.9
+ },
+ "pauses": {
+  "ok": true,
+  "units": 27,
+  "chip_ms": 14.94,
+  "image_bytes": 377,
+  "reference_edges": 8910,
+  "halt_wait_us": [
+   78.0,
+   171.5,
+   104.0,
+   46.7,
+   56.2,
+   144.0
+  ],
+  "seconds": 2.0
+ },
+ "wrong": {
+  "ok": true,
+  "why": "('1: 0xe687284f', '1: 0xe687284b')",
+  "chip_ms": 4.2,
+  "image_bytes": 377,
+  "reference_edges": 2470,
+  "seconds": 0.8
+ }
+}

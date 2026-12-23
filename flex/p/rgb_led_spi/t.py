@@ -3,6 +3,7 @@
 A halt in the middle of a string would latch half of it; it waits for the string's end.
 """
 MS, SPAN_US, STEP_NS = 3, 25, 5
+FASTEST = {'uio5': 25e6}
 JUDGE = {'x': ({'C': 'uio5', 'D': 'uo3'}, 'spi:clk=C:mosi=D,rgb_led_spi|rgb_led_spi')}
 
 

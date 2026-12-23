@@ -1,0 +1,36 @@
+{
+ "name": "sdcard_spi",
+ "doc": "SD card in SPI mode (SD Physical Layer Simplified Specification, chapter 7; the host's clock here is 1 MHz): the card. The bench is the\nhost: it sets the card up, writes a block and reads two, and checks every CRC.",
+ "speaks": {
+  "ok": true,
+  "units": 13,
+  "chip_ms": 15.55,
+  "image_bytes": 2702,
+  "reference_edges": 9256,
+  "seconds": 2.6
+ },
+ "pauses": {
+  "ok": true,
+  "units": 22,
+  "chip_ms": 58.62,
+  "image_bytes": 2702,
+  "reference_edges": 35097,
+  "halt_wait_us": [
+   3034.2,
+   2714.2,
+   2129.9,
+   4294.9,
+   1458.0,
+   654.1
+  ],
+  "seconds": 8.9
+ },
+ "wrong": {
+  "ok": true,
+  "why": "('Block data: [206, 104, 36, 25, 230, 65, 24, 165, 97, 7, 248, 128, 114, 50, 150, 239, 206, 104, 36, 25, 230, 65, 24, 165, 97, 7, 248, 128, 114, 50, 150, 239, 206, 104, 36, 25, 230, 65, 24, 165, 97, 7, ', 'Block data: [202, 104, 36, 25, 230, 65, 24, 165, 97, 7, 248, 128, 114, 50, 150, 239, 202, 104, 36, 25, 230, 65, 24, 165, 97, 7, 248, 128, 114, 50, 150, 239, 202, 104, 36, 25, 230, 65, 24, 165, 9",
+  "chip_ms": 15.55,
+  "image_bytes": 2702,
+  "reference_edges": 9256,
+  "seconds": 2.7
+ }
+}

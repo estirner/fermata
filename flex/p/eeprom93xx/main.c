@@ -1,5 +1,5 @@
 // The host of a 93C66 Microwire EEPROM (256 words of 16 bits): CS uo[0], SK
-// uo[1], DI uo[2], DO ui[3], 500 kHz. Enables writing, writes the payload as
+// uo[1], DI uo[2], DO ui[3], about 400 kHz. Enables writing, writes the payload as
 // eight words, waits for each to finish, reads them all in one go, disables.
 #include "flex.h"
 #define CS UO(0)
@@ -20,6 +20,7 @@ static uint32_t clock(uint32_t v, uint32_t n) {             // n bits out, first
     while (n--) {
         uint32_t o = BUSY | CS | (v >> n & 1 ? DI : 0);
         PINS_OUT = o;
+        t = or_now(t);
         until(t += HALF);
         PINS_OUT = o | SK;
         until(t += HALF);

@@ -1,7 +1,8 @@
-"""NXP PCA9571 output expander over I2C (its datasheet; UM10204, standard mode, 100 kHz): the host. The bench is the expander."""
+"""NXP PCA9571 output expander over I2C (its datasheet; UM10204, standard mode, 100 kHz): the host, at 88 kHz. The bench is the expander."""
 import peers
 
 MS, SPAN_US, firmware = 9, 180, ('differ', 'i2c_nacks')
+FASTEST = {'uio4': 100e3}
 JUDGE = {'x': ({'SCL': 'uio4', 'SDA': 'uio3'}, 'i2c:scl=SCL:sda=SDA,pca9571|pca9571')}
 
 

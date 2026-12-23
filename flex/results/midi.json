@@ -1,0 +1,36 @@
+{
+ "name": "midi",
+ "doc": "MIDI 1.0 (31250 baud): a keyboard that sends notes, controls, the timing clock and a system exclusive message.",
+ "speaks": {
+  "ok": true,
+  "units": 44,
+  "chip_ms": 48.2,
+  "image_bytes": 1366,
+  "reference_edges": 28869,
+  "seconds": 4.5
+ },
+ "pauses": {
+  "ok": true,
+  "units": 94,
+  "chip_ms": 112.81,
+  "image_bytes": 1366,
+  "reference_edges": 67633,
+  "halt_wait_us": [
+   889.8,
+   0.1,
+   10668.4,
+   727.1,
+   5577.1,
+   307.8
+  ],
+  "seconds": 11.9
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(0, 44, [\"system exclusive: for 'Non-Commercial' with payload 0x0c 0x00 0x0c 0x06 0x06 0x03 0x07 0x0d 0x0e 0x06 0x09 0x09 0x02 0x05 0x09 0x01 0x04 0x06 0x06 0x0f 0x0f 0x0d 0x01 0x08 0x02 0x0e 0x03 0x02 0x02 0x04 0x0d 0x03 \"])",
+  "chip_ms": 48.2,
+  "image_bytes": 1366,
+  "reference_edges": 28869,
+  "seconds": 3.9
+ }
+}

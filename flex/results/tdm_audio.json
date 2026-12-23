@@ -1,0 +1,36 @@
+{
+ "name": "tdm_audio",
+ "doc": "TDM audio, eight channels of 16 bits at 48 kHz (6.144 MHz bit clock, data one bit after the frame sync, as audio codecs take it): the\nsource of the samples. The bench is the codec and makes both clocks.",
+ "speaks": {
+  "ok": true,
+  "units": 89,
+  "chip_ms": 2.2,
+  "image_bytes": 426,
+  "reference_edges": 1269,
+  "seconds": 0.6
+ },
+ "pauses": {
+  "ok": true,
+  "units": 273,
+  "chip_ms": 8.61,
+  "image_bytes": 426,
+  "reference_edges": 5112,
+  "halt_wait_us": [
+   96.0,
+   303.4,
+   48.0,
+   71.3,
+   83.9,
+   229.0
+  ],
+  "seconds": 2.8
+ },
+ "wrong": {
+  "ok": true,
+  "why": "[['4060', 'b16c', '45e1', 'e472', '9e14', 'aa85', '9710', '9799'], ['4060', 'b16c', '45e1', 'e472', '9e14', 'aa85', '9710', '9799'], ['4060', 'b16c', '45e1', 'e472', '9e14', 'aa85', '9710', '9799']]",
+  "chip_ms": 2.2,
+  "image_bytes": 426,
+  "reference_edges": 1269,
+  "seconds": 0.8
+ }
+}

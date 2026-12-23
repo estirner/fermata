@@ -1,7 +1,8 @@
-"""93C66 EEPROM over Microwire (Microchip 93LC66: 1 MHz at 3.3 V): the host, at 500 kHz. The bench is the EEPROM; it takes
-100 us to program a word (a real one takes milliseconds).
+"""93C66 EEPROM over Microwire (Microchip 93LC66: 1 MHz at 3.3 V): the host, at about 400 kHz. The bench is the EEPROM; it takes 100 us to
+program a word (a real one takes milliseconds).
 """
 MS, SPAN_US, firmware = 4, 150, ('differ', 'rounds', 'polls')
+FASTEST = {'uo1': 1e6}
 JUDGE = {'x': ({'CS': 'uo0', 'SK': 'uo1', 'DI': 'uo2', 'DO': 'ui3'}, 'microwire:cs=CS:sk=SK:si=DI:so=DO,eeprom93xx|eeprom93xx'),
          'm': ({'CS': 'uo0', 'SK': 'uo1', 'DI': 'uo2', 'DO': 'ui3'}, 'microwire:cs=CS:sk=SK:si=DI:so=DO|microwire=status:warnings')}
 

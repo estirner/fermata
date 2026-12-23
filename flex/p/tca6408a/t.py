@@ -1,7 +1,8 @@
-"""TI TCA6408A input and output expander over I2C (SCPS192; UM10204, standard mode, 100 kHz): the host. The bench is the expander."""
+"""TI TCA6408A input and output expander over I2C (SCPS192; UM10204, standard mode, 100 kHz): the host, at 88 kHz. The bench is the expander."""
 import peers
 
 MS, SPAN_US, firmware = 17, 300, ('differ', 'i2c_nacks')
+FASTEST = {'uio4': 100e3}
 JUDGE = {'x': ({'SCL': 'uio4', 'SDA': 'uio3'}, 'i2c:scl=SCL:sda=SDA,tca6408a|tca6408a')}
 
 

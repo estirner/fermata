@@ -1,0 +1,39 @@
+{
+ "name": "ir_rc6",
+ "doc": "Philips RC-6 infrared remote control, mode 0 (36 kHz carrier, bits of 889 us, a frame every 107 ms): the remote. The bench is the\nreceiver module, which gives the decoder the light without its carrier. The chip runs at 16 MHz here: eight frames take 0.85 s.",
+ "speaks": {
+  "ok": true,
+  "units": 9,
+  "mhz": 16,
+  "chip_ms": 900.76,
+  "image_bytes": 808,
+  "reference_edges": 144069,
+  "seconds": 22.8
+ },
+ "pauses": {
+  "ok": true,
+  "units": 14,
+  "mhz": 16,
+  "chip_ms": 1578.57,
+  "image_bytes": 808,
+  "reference_edges": 252518,
+  "halt_wait_us": [
+   22714.2,
+   11683.0,
+   14801.3,
+   15285.9,
+   3087.9,
+   14299.6
+  ],
+  "seconds": 43.1
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(0, ['Synchronisation', 'Startbit', 'Field: 0', 'Toggle: 1', 'Address: 1D', 'Data: 7C'], ['Synchronisation', 'Startbit', 'Field: 0', 'Toggle: 1', 'Address: 19', 'Data: 7C'])",
+  "mhz": 16,
+  "chip_ms": 900.76,
+  "image_bytes": 808,
+  "reference_edges": 144069,
+  "seconds": 24.2
+ }
+}

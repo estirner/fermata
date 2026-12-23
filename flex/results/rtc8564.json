@@ -1,0 +1,39 @@
+{
+ "name": "rtc8564",
+ "doc": "Epson RTC-8564 real-time clock (its manual; 100 kHz I2C): the host, at 88 kHz. The bench is the clock chip; the payload goes through its\ntimer register, a byte in each round.",
+ "speaks": {
+  "ok": true,
+  "units": 18,
+  "chip_ms": 72.2,
+  "image_bytes": 1566,
+  "reference_edges": 43268,
+  "fastest_mhz": 0.0882,
+  "seconds": 4.8
+ },
+ "pauses": {
+  "ok": true,
+  "units": 36,
+  "chip_ms": 144.2,
+  "image_bytes": 1566,
+  "reference_edges": 86468,
+  "fastest_mhz": 0.0882,
+  "halt_wait_us": [
+   171.2,
+   867.8,
+   421.7,
+   377.9,
+   511.7,
+   709.8
+  ],
+  "seconds": 9.3
+ },
+ "wrong": {
+  "ok": true,
+  "why": "(0, ['Write register 00: 00', 'Write register 01: 11', 'Write register 02: 00', 'Write register 03: 23', 'Write register 04: 10', 'Write register 05: 23', 'Write register 06: 03', 'Write register 07: 12', 'Write register 08: 26', 'Write register 09: 80', 'Write register 0A: 80', 'Write register 0B: 80', 'Write register 0C: 80', 'Write register 0D: 00', 'Write register 0E: 81', 'Write register 0F: ",
+  "chip_ms": 72.2,
+  "image_bytes": 1566,
+  "reference_edges": 43268,
+  "fastest_mhz": 0.0882,
+  "seconds": 4.6
+ }
+}
