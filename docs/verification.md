@@ -358,7 +358,7 @@ start and stops if any of the chip's inputs floats when reset ends.
 - 10BASE-T reception between 12 and 13.5 ns of jitter loses some frames
   (section 3b).
 - Hardware: nothing here has met silicon, and the FPGA build (`fpga/`) has not
-  met a board; its timing is analysed and its netlist simulated. The demo
+  met a board; its timing is analysed, its top and its netlist simulated. The demo
   board's JTAG bridge is checked only against the simulation
   (`sim/bridge_check.py`).
 - The architecture tests leave out `E-jal-00` (123 KB of code), the CSR and

@@ -72,7 +72,7 @@ async def test_project(dut):
     dut.rst_n.value = 0                             # a real falling edge
     await Timer(1, 'us')
     dut.rst_n.value = 1
-    await Timer(1, 'us')
+    await Timer(int(os.environ.get('RESET_US', 1)), 'us')   # longer behind an FPGA board's reset (../fpga)
 
     dm = DebugModule(dut)
     await dm.start()

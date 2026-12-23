@@ -159,8 +159,8 @@ writes `flex/RESULTS.md`. `flex/README.md` has the rules, `docs/isa.md` section
 
 ## An FPGA board
 
-`fpga/build.sh [45|85]` makes a bitstream for the ECPIX-5, `fpga/test.sh` runs the
-short test on its netlist; `fpga/README.md`.
+`fpga/build.sh [45|85]` makes a bitstream for the ECPIX-5; `fpga/test.sh` runs the
+short test through the board's top and on the chip's netlist; `fpga/README.md`.
 
 ## Hardening
 

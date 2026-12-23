@@ -46,3 +46,6 @@ jobs:
             test/tb.fst
             test/results.xml
             test/output/*
+
+      - name: The same test through the FPGA board's top
+        run: fpga/test.sh board
