@@ -24,7 +24,7 @@ jobs:
       - name: Fetch the Liberty file
         if: matrix.proof == 'gate'
         run: |
-          curl -fsSLo "$RUNNER_TEMP/cells.lib" https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
+          curl --retry 5 --retry-all-errors -fsSLo "$RUNNER_TEMP/cells.lib" https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
           echo "LIBERTY=$RUNNER_TEMP/cells.lib" >> "$GITHUB_ENV"
 
       - name: Prove
